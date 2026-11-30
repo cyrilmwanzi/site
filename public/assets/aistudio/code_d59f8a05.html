@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get a Demo — Scace Operations Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#12372A',
+        'brand-forest-hover': '#0C281E',
+        'brand-forest-deep': '#162822',
+        'brand-forest-surface': '#1B3029',
+        'brand-lime': '#D9F56D',
+        'brand-lime-hover': '#C8E854',
+        'brand-on-lime': '#12241C',
+        'brand-surface': '#FFFFFF',
+        'brand-surface-sage': '#F3F5F3',
+        'brand-surface-muted': '#E9ECE9',
+        'brand-ink': '#111916',
+        'brand-ink-muted': '#525E59',
+        'brand-border': '#DCE2DE',
+        'brand-border-dark': '#2A4038',
+        'brand-on-dark': '#F7F9F8',
+        'brand-on-dark-muted': '#B6C4BE',
+        'success': '#15803D',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .hero-grid { background-image: linear-gradient(to right, rgba(18, 55, 42, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(18, 55, 42, 0.045) 1px, transparent 1px); background-size: 48px 48px; }
+  </style>
+</head>
+<body class="bg-brand-surface text-brand-ink font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-brand-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-brand-surface-sage/95 border-b border-brand-border px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a href="../scace-brand-home/ScaceBrandHome.html" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-sm bg-brand-forest text-brand-lime flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+          </div>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-ink">Scace</span>
+        </a>
+        <nav aria-label="Primary Site Navigation" class="flex items-center gap-8">
+          <a href="../scace-brand-solutions/ScaceBrandSolutions.html" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink-muted hover:text-brand-ink">Solutions</a>
+          <a href="../scace-brand-integrations/ScaceBrandIntegrations.html" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink-muted hover:text-brand-ink">Integrations</a>
+          <a href="../scace-brand-pricing/ScaceBrandPricing.html" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink-muted hover:text-brand-ink">Pricing</a>
+          <a href="./ScaceBrandDemo.html" aria-current="page" data-design-text-token="label-md" class="font-label text-label-md text-brand-forest underline decoration-brand-lime decoration-2 underline-offset-4">Get a Demo</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="../auth-sign-in/AuthSignIn.html" class="px-4 py-2 rounded-sm border border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-sage">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Log In</span>
+        </a>
+        <a href="../auth-sign-up/AuthSignUp.html" class="px-4 py-2 rounded-sm bg-brand-forest text-brand-surface hover:bg-brand-forest-hover">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Start Now</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 bg-brand-surface-sage hero-grid px-12 py-14">
+      <div class="max-w-[1060px] mx-auto grid grid-cols-12 gap-12 items-start">
+        <!-- Left Pitch -->
+        <div class="col-span-5 flex flex-col gap-6 pt-4">
+          <span class="inline-flex items-center self-start gap-1.5 px-3 py-1 rounded-full bg-brand-surface border border-brand-border">
+            <span class="material-symbols-outlined text-[14px] text-brand-forest" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-brand-ink uppercase">BOOK A WALKTHROUGH</span>
+          </span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-brand-ink text-balance">
+            See how Scace fits your <span class="underline decoration-brand-lime decoration-4 underline-offset-4">exact</span> workflow
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-brand-ink-muted text-pretty">
+            Schedule a tailored 25-minute session with our Nairobi solutions engineers. We&#39;ll map your branch transfers, POS terminals, and production BOMs—most teams go live within 48 hours.
+          </p>
+
+          <div class="bg-brand-surface border border-brand-border rounded-md p-5 flex flex-col gap-2.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-brand-forest uppercase">WHAT WE&#39;LL COVER</span>
+            <div class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>Multi-branch stock transfers &amp; supplier POs</div>
+            <div class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>M-Pesa STK Push &amp; KRA eTIMS counter checkout</div>
+            <div class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>Recipe BOMs &amp; Scace Workforce Android rosters</div>
+          </div>
+
+          <div class="bg-brand-surface border border-brand-border rounded-md p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxbPDtFPyijE2FWlKwUuApNFDRNNN9m1sUY0gGBdodwn3SCJp_z9l_HU54L_Upn7cwdwhU83v0T5Pfxg3TYH-ABOXxVeOoTYvkgbtDjvheMc14JZyeXPCSYdo-vAnqCKxHz4IEqmZO4aoJlPAMRDBwZpfAqsqQvLwzy-IDn35uXo7ubU1U8RX_38estd8wHOcw2dpsY5k5g-0AvksoNPVTlgTXbEYr3ku_s0YdI30JLdvZBFcH1b0Z" alt="Marcus Vance" class="w-10 h-10 rounded-full object-cover border border-brand-border">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-brand-ink">Marcus Vance</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink-muted">Solutions Lead · East Africa</p>
+              </div>
+            </div>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-brand-ink-muted">hello@scace.co.ke · +254 712 409 419</p>
+          </div>
+        </div>
+
+        <!-- Right Demo Booking Form -->
+        <div class="col-span-7 bg-brand-surface border border-brand-border rounded-lg p-8 flex flex-col gap-5">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-ink">Request a Personalized Demo</h2>
+
+          <div id="demoConfirm" class="hidden rounded-sm border border-success bg-success-container text-on-success-container px-4 py-3 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Demo request received! We&#39;ve sent calendar options to your email.</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="demoName" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink">Full Name</label>
+              <input id="demoName" type="text" placeholder="Elena Rostova" class="w-full rounded-sm border border-brand-border bg-brand-surface px-3.5 py-2.5 font-body text-body-md text-brand-ink focus:border-brand-forest focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="demoEmail" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink">Work Email</label>
+              <input id="demoEmail" type="email" placeholder="elena@company.co.ke" class="w-full rounded-sm border border-brand-border bg-brand-surface px-3.5 py-2.5 font-body text-body-md text-brand-ink focus:border-brand-forest focus:ring-0">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="demoCompany" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink">Company Name</label>
+              <input id="demoCompany" type="text" placeholder="Nairobi Bakehouse Ltd" class="w-full rounded-sm border border-brand-border bg-brand-surface px-3.5 py-2.5 font-body text-body-md text-brand-ink focus:border-brand-forest focus:ring-0">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="demoBranches" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink">Branches / Locations</label>
+              <select id="demoBranches" class="w-full rounded-sm border border-brand-border bg-brand-surface px-3.5 py-2.5 font-body text-body-md text-brand-ink focus:border-brand-forest focus:ring-0">
+                <option>1 – 2 locations</option>
+                <option selected>3 – 10 locations</option>
+                <option>10+ locations</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-brand-ink">Modules you want to see</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="flex items-center gap-2 p-2.5 rounded-sm border border-brand-border bg-brand-surface-sage cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 rounded text-brand-forest focus:ring-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink">Vektor ERP &amp; Stock</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-sm border border-brand-border bg-brand-surface-sage cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 rounded text-brand-forest focus:ring-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink">Scace POS &amp; M-Pesa</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-sm border border-brand-border bg-brand-surface-sage cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded text-brand-forest focus:ring-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink">Vektor Production</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-sm border border-brand-border bg-brand-surface-sage cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded text-brand-forest focus:ring-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink">Workforce Android</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" onclick="document.getElementById(&#39;demoConfirm&#39;).classList.remove(&#39;hidden&#39;)" class="w-full py-3 rounded-sm bg-brand-forest text-brand-surface hover:bg-brand-forest-hover mt-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Book Live Demo</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-forest-deep text-brand-on-dark px-12 pt-12 pb-8">
+      <div class="max-w-[1060px] mx-auto flex flex-col gap-8">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-sm bg-brand-lime text-brand-on-lime flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">layers</span>
+            </div>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-on-dark">Scace</span>
+          </div>
+          <div class="flex items-center gap-6">
+            <a href="../scace-brand-home/ScaceBrandHome.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Home</a>
+            <a href="../scace-brand-solutions/ScaceBrandSolutions.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Solutions</a>
+            <a href="../scace-brand-integrations/ScaceBrandIntegrations.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Integrations</a>
+            <a href="../scace-brand-pricing/ScaceBrandPricing.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Pricing</a>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-brand-border-dark flex items-center justify-between">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted">© 2026 Scace Operations Cloud. All rights reserved.</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-brand-on-dark-muted">Nairobi · Kampala · Kigali</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — Scace Operations Suite</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#12372A',
+        'brand-forest-hover': '#0C281E',
+        'brand-forest-deep': '#162822',
+        'brand-forest-surface': '#1B3029',
+        'brand-lime': '#D9F56D',
+        'brand-lime-hover': '#C8E854',
+        'brand-on-lime': '#12241C',
+        'brand-surface': '#FFFFFF',
+        'brand-surface-sage': '#F3F5F3',
+        'brand-surface-muted': '#E9ECE9',
+        'brand-ink': '#111916',
+        'brand-ink-muted': '#525E59',
+        'brand-border': '#DCE2DE',
+        'brand-border-dark': '#2A4038',
+        'brand-on-dark': '#F7F9F8',
+        'brand-on-dark-muted': '#B6C4BE',
+        'success': '#15803D',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .hero-grid { background-image: linear-gradient(to right, rgba(18, 55, 42, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(18, 55, 42, 0.045) 1px, transparent 1px); background-size: 48px 48px; }
+  </style>
+</head>
+<body class="bg-brand-surface text-brand-ink font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-brand-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-brand-surface-sage/95 border-b border-brand-border px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a href="../scace-brand-home/ScaceBrandHome.html" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-sm bg-brand-forest text-brand-lime flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+          </div>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-ink">Scace</span>
+        </a>
+        <nav aria-label="Primary Site Navigation" class="flex items-center gap-8">
+          <a href="../scace-brand-solutions/ScaceBrandSolutions.html" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink-muted hover:text-brand-ink">Solutions</a>
+          <a href="../scace-brand-integrations/ScaceBrandIntegrations.html" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink-muted hover:text-brand-ink">Integrations</a>
+          <a href="./ScaceBrandPricing.html" aria-current="page" data-design-text-token="label-md" class="font-label text-label-md text-brand-forest underline decoration-brand-lime decoration-2 underline-offset-4">Pricing</a>
+          <a href="../scace-brand-demo/ScaceBrandDemo.html" data-design-text-token="label-md" class="font-label text-label-md text-brand-ink-muted hover:text-brand-ink">Get a Demo</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="../auth-sign-in/AuthSignIn.html" class="px-4 py-2 rounded-sm border border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-sage">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Log In</span>
+        </a>
+        <a href="../auth-sign-up/AuthSignUp.html" class="px-4 py-2 rounded-sm bg-brand-forest text-brand-surface hover:bg-brand-forest-hover">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Start Now</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col">
+      <!-- Pricing Hero -->
+      <section class="bg-brand-surface-sage hero-grid border-b border-brand-border px-12 py-14">
+        <div class="max-w-[1060px] mx-auto flex flex-col items-center text-center gap-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-surface border border-brand-border">
+            <span class="material-symbols-outlined text-[14px] text-brand-forest" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-brand-ink uppercase">PRICING IN KSH</span>
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-brand-ink max-w-[660px] text-balance">
+            Transparent plans that <span class="underline decoration-brand-lime decoration-4 underline-offset-4">scale</span> with your branches
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-brand-ink-muted max-w-[540px] text-pretty">
+            Every plan includes a 14-day full-suite trial with M-Pesa STK Push, Workforce Android, and Scace Auth MFA included.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3-Tier Pricing Cards -->
+      <section class="px-12 py-14 bg-brand-surface">
+        <div class="max-w-[1060px] mx-auto flex flex-col gap-12">
+          <div class="grid grid-cols-3 gap-6 items-stretch">
+            <!-- Starter -->
+            <div class="bg-brand-surface-sage border border-brand-border rounded-lg p-8 flex flex-col justify-between gap-6 h-full">
+              <div class="flex flex-col gap-4">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-ink">Starter</h2>
+                <div class="flex items-baseline gap-1.5">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-brand-ink tabular-nums">Ksh 6,500</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink-muted">/ month</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink-muted text-pretty">For single-location retail shops and bakeries launching Scace POS and inventory.</p>
+                <ul class="flex flex-col gap-2.5 pt-3 border-t border-brand-border">
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>Up to 5 team members</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>1 branch &amp; 2 POS terminals</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>M-Pesa STK Push &amp; Workforce App</li>
+                </ul>
+              </div>
+              <a href="../auth-sign-up/AuthSignUp.html" class="w-full py-2.5 rounded-sm border border-brand-border bg-brand-surface text-brand-ink text-center hover:bg-brand-surface-muted">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Start Starter Trial</span>
+              </a>
+            </div>
+
+            <!-- Growth (Featured Forest Card) -->
+            <div class="bg-brand-forest-deep text-brand-on-dark border border-brand-forest rounded-lg p-8 flex flex-col justify-between gap-6 h-full">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-on-dark">Growth</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-lime text-brand-on-lime font-label text-label-sm">Most Popular</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-brand-on-dark tabular-nums">Ksh 18,500</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted">/ month</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted text-pretty">For multi-branch operations uniting Vektor ERP, POS, Production BOMs, and Android.</p>
+                <ul class="flex flex-col gap-2.5 pt-3 border-t border-brand-border-dark">
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-on-dark"><span class="material-symbols-outlined text-[16px] text-brand-lime" aria-hidden="true">check_circle</span>Up to 25 team members</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-on-dark"><span class="material-symbols-outlined text-[16px] text-brand-lime" aria-hidden="true">check_circle</span>5 branches &amp; 10 POS terminals</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-on-dark"><span class="material-symbols-outlined text-[16px] text-brand-lime" aria-hidden="true">check_circle</span>Vektor Production BOMs &amp; QC</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-on-dark"><span class="material-symbols-outlined text-[16px] text-brand-lime" aria-hidden="true">check_circle</span>KRA eTIMS &amp; QuickBooks sync</li>
+                </ul>
+              </div>
+              <a href="../auth-sign-up/AuthSignUp.html" class="w-full py-2.5 rounded-sm bg-brand-lime text-brand-on-lime text-center hover:bg-brand-lime-hover">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Start Growth Trial</span>
+              </a>
+            </div>
+
+            <!-- Enterprise -->
+            <div class="bg-brand-surface-sage border border-brand-border rounded-lg p-8 flex flex-col justify-between gap-6 h-full">
+              <div class="flex flex-col gap-4">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-ink">Enterprise</h2>
+                <div class="flex items-baseline gap-1.5">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-brand-ink tabular-nums">Ksh 45,000</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink-muted">/ month</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-brand-ink-muted text-pretty">For regional manufacturers and retail chains with custom integrations and SSO.</p>
+                <ul class="flex flex-col gap-2.5 pt-3 border-t border-brand-border">
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>Unlimited users, branches &amp; POS</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>SAML SSO &amp; Scace Auth MFA</li>
+                  <li class="flex items-center gap-2 font-body text-body-sm text-brand-ink"><span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>Webhooks, REST API &amp; 99.95% SLA</li>
+                </ul>
+              </div>
+              <a href="../scace-brand-demo/ScaceBrandDemo.html" class="w-full py-2.5 rounded-sm border border-brand-border bg-brand-surface text-brand-ink text-center hover:bg-brand-surface-muted">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Contact Sales</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Suite Capability Matrix -->
+          <div class="bg-brand-surface-sage border border-brand-border rounded-lg overflow-hidden">
+            <div class="px-8 py-5 border-b border-brand-border flex items-center justify-between bg-brand-surface">
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-ink">Suite Capability Comparison</h3>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-brand-ink-muted">Annual billing saves 20%</span>
+            </div>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-brand-border bg-brand-surface-sage">
+                  <th class="px-8 py-3.5 font-label text-label-sm text-brand-ink-muted uppercase">Module &amp; Capability</th>
+                  <th class="px-6 py-3.5 font-label text-label-sm text-brand-ink-muted uppercase">Starter</th>
+                  <th class="px-6 py-3.5 font-label text-label-sm text-brand-forest uppercase">Growth</th>
+                  <th class="px-6 py-3.5 font-label text-label-sm text-brand-ink-muted uppercase">Enterprise</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-brand-border bg-brand-surface font-body text-body-sm text-brand-ink">
+                <tr>
+                  <td class="px-8 py-3.5 font-medium">Vektor ERP · Multi-Branch Transfers &amp; POs</td>
+                  <td class="px-6 py-3.5 text-brand-ink-muted">1 Branch</td>
+                  <td class="px-6 py-3.5 font-semibold text-brand-forest">Up to 5 Branches</td>
+                  <td class="px-6 py-3.5">Unlimited</td>
+                </tr>
+                <tr>
+                  <td class="px-8 py-3.5 font-medium">Scace POS · M-Pesa STK &amp; KRA eTIMS</td>
+                  <td class="px-6 py-3.5 text-brand-ink-muted">2 Terminals</td>
+                  <td class="px-6 py-3.5 font-semibold text-brand-forest">10 Terminals</td>
+                  <td class="px-6 py-3.5">Unlimited</td>
+                </tr>
+                <tr>
+                  <td class="px-8 py-3.5 font-medium">Vektor Production · Recipes, BOMs &amp; Yield QC</td>
+                  <td class="px-6 py-3.5 text-brand-ink-muted">—</td>
+                  <td class="px-6 py-3.5 font-semibold text-brand-forest">Included</td>
+                  <td class="px-6 py-3.5">Included + Custom API</td>
+                </tr>
+                <tr>
+                  <td class="px-8 py-3.5 font-medium">Workforce Android &amp; Scace Auth MFA</td>
+                  <td class="px-6 py-3.5 text-brand-ink-muted">Up to 5 Staff</td>
+                  <td class="px-6 py-3.5 font-semibold text-brand-forest">Up to 25 Staff</td>
+                  <td class="px-6 py-3.5">Unlimited + SAML SSO</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-forest-deep text-brand-on-dark px-12 pt-12 pb-8">
+      <div class="max-w-[1060px] mx-auto flex flex-col gap-8">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-sm bg-brand-lime text-brand-on-lime flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">layers</span>
+            </div>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-brand-on-dark">Scace</span>
+          </div>
+          <div class="flex items-center gap-6">
+            <a href="../scace-brand-home/ScaceBrandHome.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Home</a>
+            <a href="../scace-brand-solutions/ScaceBrandSolutions.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Solutions</a>
+            <a href="../scace-brand-integrations/ScaceBrandIntegrations.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Integrations</a>
+            <a href="../scace-brand-demo/ScaceBrandDemo.html" data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark">Get a Demo</a>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-brand-border-dark flex items-center justify-between">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-brand-on-dark-muted">© 2026 Scace Operations Cloud. All rights reserved.</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-brand-on-dark-muted">Nairobi · Kampala · Kigali</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
