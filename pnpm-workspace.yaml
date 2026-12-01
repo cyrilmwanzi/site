@@ -1,0 +1,8 @@
+allowBuilds:
+  '@google/genai': true
+  core-js: true
+  esbuild: true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - '@posthog/core@1.69.6'
+  - posthog-js@1.456.3

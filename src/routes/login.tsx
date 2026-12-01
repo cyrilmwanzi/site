@@ -5,6 +5,8 @@ import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import {SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getSiteSettingsFn} from '@/server/cms.functions';
+import {identifyUser, trackEvent} from '@/lib/posthog';
+import {setSentryUser} from '@/lib/sentry';
 
 export const Route = createFileRoute('/login')({
   loader: () => getSiteSettingsFn(),
@@ -42,6 +44,9 @@ function LoginPage() {
         setError('Enter your password (at least 6 characters).');
         return;
       }
+      trackEvent('user_login_success', {mode: 'email'});
+      identifyUser(email.trim(), {loginMode: 'email'});
+      setSentryUser({email: email.trim()});
       setSignedInMessage(`Verified ${email.trim()}. Opening Vektor ERP workspace...`);
       setTimeout(() => {
         void navigate({to: '/erp'});
@@ -53,6 +58,7 @@ function LoginPage() {
       setError('Enter a 4-digit cashier terminal PIN.');
       return;
     }
+    trackEvent('user_login_success', {mode: 'pin'});
     setSignedInMessage('Terminal PIN accepted. Launching Scace POS counter...');
     setTimeout(() => {
       void navigate({to: '/pos'});

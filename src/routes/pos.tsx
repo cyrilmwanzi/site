@@ -15,6 +15,7 @@ import {buildRouteHead} from '@/lib/seo';
 import type {PosCatalogItem} from '@/lib/types';
 import {SEED_SITE_SETTINGS, SEED_SUITE_DATA} from '@/sanity/seed';
 import {getSuiteDataFn} from '@/server/cms.functions';
+import {trackEvent} from '@/lib/posthog';
 
 export const Route = createFileRoute('/pos')({
   loader: () => getSuiteDataFn(),
@@ -35,6 +36,12 @@ interface CartLine {
 
 function formatKsh(value: number): string {
   return `Ksh ${value.toLocaleString('en-KE')}`;
+}
+
+let receiptCounter = 100001;
+function createReceiptCode(): string {
+  receiptCounter += 1;
+  return `eTIMS-CU-${receiptCounter}`;
 }
 
 function PosRegisterPage() {
@@ -116,7 +123,14 @@ function PosRegisterPage() {
     if (cart.length === 0) {
       return;
     }
-    setReceiptCode(`eTIMS-CU-${Math.floor(100000 + Math.random() * 899999)}`);
+    const generatedReceipt = createReceiptCode();
+    trackEvent('pos_checkout_completed', {
+      method: 'mpesa_stk',
+      itemCount: cart.length,
+      totalKsh: subtotal,
+      receiptCode: generatedReceipt,
+    });
+    setReceiptCode(generatedReceipt);
     setCart([]);
   };
 

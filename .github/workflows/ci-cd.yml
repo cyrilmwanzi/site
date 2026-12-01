@@ -23,48 +23,47 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check for npm lockfile
-        id: lockfile
-        run: |
-          if [ -f package-lock.json ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: ${{ steps.lockfile.outputs.exists == 'true' && 'npm' || '' }}
+          cache: pnpm
 
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
           else
-            npm install --no-audit --no-fund
+            pnpm install
           fi
 
       - name: Check code formatting (Prettier)
-        run: npm run format:check
+        run: pnpm run format:check
 
       - name: Run linters (Oxlint & ESLint)
-        run: npm run lint
+        run: pnpm run lint
 
       - name: Run TypeScript typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Run Vitest suite
-        run: npm test
+        run: pnpm test
 
       - name: Build TanStack Start application
-        run: npm run build
+        run: pnpm run build
         env:
           APP_URL: ${{ vars.APP_URL || 'https://scace.co.ke' }}
           VITE_SANITY_PROJECT_ID: ${{ vars.VITE_SANITY_PROJECT_ID || '' }}
           VITE_SANITY_DATASET: ${{ vars.VITE_SANITY_DATASET || 'production' }}
           VITE_SANITY_API_VERSION: ${{ vars.VITE_SANITY_API_VERSION || '2025-02-01' }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN || '' }}
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY || '' }}
+          VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST || 'https://us.i.posthog.com' }}
 
   docker-publish:
     name: Build & Push Docker Image to GHCR
@@ -107,5 +106,8 @@ jobs:
             VITE_SANITY_PROJECT_ID=${{ vars.VITE_SANITY_PROJECT_ID || '' }}
             VITE_SANITY_DATASET=${{ vars.VITE_SANITY_DATASET || 'production' }}
             VITE_SANITY_API_VERSION=${{ vars.VITE_SANITY_API_VERSION || '2025-02-01' }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN || '' }}
+            VITE_POSTHOG_KEY=${{ vars.VITE_POSTHOG_KEY || '' }}
+            VITE_POSTHOG_HOST=${{ vars.VITE_POSTHOG_HOST || 'https://us.i.posthog.com' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -5,6 +5,7 @@ import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import {SEED_COMPARISON_ROWS, SEED_PRICING_TIERS, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getPricingPageFn} from '@/server/cms.functions';
+import {trackEvent} from '@/lib/posthog';
 
 export const Route = createFileRoute('/pricing')({
   loader: () => getPricingPageFn(),
@@ -58,7 +59,10 @@ function PricingPage() {
           <div className="bg-brand-surface border-brand-border mt-2 inline-flex items-center rounded-sm border p-1">
             <button
               type="button"
-              onClick={() => setAnnualBilling(false)}
+              onClick={() => {
+                setAnnualBilling(false);
+                trackEvent('pricing_billing_toggled', {billing: 'monthly'});
+              }}
               className={`font-label text-label-md rounded-xs px-4 py-1.5 whitespace-nowrap transition-colors duration-150 ${
                 !annualBilling
                   ? 'bg-brand-forest text-brand-surface'
@@ -69,7 +73,10 @@ function PricingPage() {
             </button>
             <button
               type="button"
-              onClick={() => setAnnualBilling(true)}
+              onClick={() => {
+                setAnnualBilling(true);
+                trackEvent('pricing_billing_toggled', {billing: 'annual'});
+              }}
               className={`font-label text-label-md rounded-xs px-4 py-1.5 whitespace-nowrap transition-colors duration-150 ${
                 annualBilling
                   ? 'bg-brand-forest text-brand-surface'
@@ -167,6 +174,14 @@ function PricingPage() {
 
                   <Link
                     to={tier.ctaTo as '/signup'}
+                    onClick={() => {
+                      trackEvent('pricing_tier_cta_clicked', {
+                        tierId: tier.id,
+                        tierName: tier.name,
+                        billing: annualBilling ? 'annual' : 'monthly',
+                        priceKsh: effectivePrice,
+                      });
+                    }}
                     className={
                       tier.featured
                         ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md w-full rounded-sm py-2.5 text-center transition-colors duration-150'

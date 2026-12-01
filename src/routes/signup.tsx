@@ -5,6 +5,8 @@ import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import {SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getSiteSettingsFn} from '@/server/cms.functions';
+import {identifyUser, trackEvent} from '@/lib/posthog';
+import {setSentryUser} from '@/lib/sentry';
 
 export const Route = createFileRoute('/signup')({
   loader: () => getSiteSettingsFn(),
@@ -47,6 +49,17 @@ function SignupPage() {
       setError('Enter your business or organization name.');
       return;
     }
+
+    trackEvent('user_signup_trial_started', {
+      plan,
+      organization: organization.trim(),
+    });
+    identifyUser(workEmail.trim(), {
+      name: fullName.trim(),
+      organization: organization.trim(),
+      plan,
+    });
+    setSentryUser({email: workEmail.trim()});
 
     setCreated(true);
     setTimeout(() => {

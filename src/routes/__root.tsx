@@ -1,6 +1,15 @@
-import {HeadContent, Link, Outlet, Scripts, createRootRoute} from '@tanstack/react-router';
-import type {ReactNode} from 'react';
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  Scripts,
+  createRootRoute,
+  useLocation,
+} from '@tanstack/react-router';
+import {type ReactNode, useEffect} from 'react';
 import appCss from '@/styles/app.css?url';
+import {Sentry, addBreadcrumb, captureException, initSentry} from '@/lib/sentry';
+import {initPostHog, trackPageView} from '@/lib/posthog';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -31,11 +40,43 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const location = useLocation();
+
+  useEffect(() => {
+    initSentry();
+    initPostHog();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const url = window.location.href;
+      trackPageView(url, {
+        path: location.pathname,
+        search: location.search,
+      });
+      addBreadcrumb({
+        category: 'navigation',
+        message: `Navigated to ${location.pathname}`,
+        level: 'info',
+        data: {
+          path: location.pathname,
+          search: location.search,
+        },
+      });
+    }
+  }, [location.pathname, location.search]);
+
   return (
     <RootDocument>
-      <Outlet />
+      <Sentry.ErrorBoundary fallback={SentryFallback}>
+        <Outlet />
+      </Sentry.ErrorBoundary>
     </RootDocument>
   );
+}
+
+function SentryFallback({error, resetError}: {error: unknown; resetError: () => void}) {
+  return <RouteErrorFallback error={error} reset={resetError} />;
 }
 
 function RootDocument({children}: Readonly<{children: ReactNode}>) {
@@ -53,6 +94,13 @@ function RootDocument({children}: Readonly<{children: ReactNode}>) {
 }
 
 function RouteErrorFallback({error, reset}: {error: unknown; reset: () => void}) {
+  useEffect(() => {
+    captureException(error, {
+      route: typeof window !== 'undefined' ? window.location.pathname : 'ssr',
+      location: typeof window !== 'undefined' ? window.location.href : undefined,
+    });
+  }, [error]);
+
   const message = error instanceof Error ? error.message : 'An unexpected error occurred.';
   return (
     <div className="bg-brand-surface-sage hero-grid flex min-h-screen items-center justify-center px-6">

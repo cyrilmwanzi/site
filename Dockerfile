@@ -1,10 +1,11 @@
-# Multi-stage production Dockerfile for Scace (TanStack Start + Nitro + Sanity CMS)
+# Multi-stage production Dockerfile for Scace (TanStack Start + Nitro + Sanity CMS + pnpm)
 FROM node:22-alpine AS base
 WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@12.25.1 --activate
 
 FROM base AS deps
-COPY package.json package-lock.json* .npmrc* ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
+RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
 
 FROM base AS builder
 WORKDIR /app
@@ -14,11 +15,17 @@ ARG APP_URL=https://scace.co.ke
 ARG VITE_SANITY_PROJECT_ID=""
 ARG VITE_SANITY_DATASET=production
 ARG VITE_SANITY_API_VERSION=2025-02-01
+ARG VITE_SENTRY_DSN=""
+ARG VITE_POSTHOG_KEY=""
+ARG VITE_POSTHOG_HOST="https://us.i.posthog.com"
 ENV APP_URL=${APP_URL}
 ENV VITE_SANITY_PROJECT_ID=${VITE_SANITY_PROJECT_ID}
 ENV VITE_SANITY_DATASET=${VITE_SANITY_DATASET}
 ENV VITE_SANITY_API_VERSION=${VITE_SANITY_API_VERSION}
-RUN npm run build
+ENV VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
+ENV VITE_POSTHOG_KEY=${VITE_POSTHOG_KEY}
+ENV VITE_POSTHOG_HOST=${VITE_POSTHOG_HOST}
+RUN pnpm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app

@@ -6,6 +6,7 @@ import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import {SEED_BLOG_POSTS, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getBlogsPageFn} from '@/server/cms.functions';
+import {trackEvent} from '@/lib/posthog';
 
 export const Route = createFileRoute('/blogs/')({
   loader: () => getBlogsPageFn(),
@@ -110,7 +111,10 @@ function BlogsIndexPage() {
                   <button
                     key={category}
                     type="button"
-                    onClick={() => setSelectedCategory(category)}
+                    onClick={() => {
+                      setSelectedCategory(category);
+                      trackEvent('blog_category_selected', {category});
+                    }}
                     className={`font-label text-label-md rounded-sm px-3.5 py-1.5 whitespace-nowrap transition-colors duration-150 ${
                       isSelected
                         ? 'bg-brand-forest text-brand-surface'

@@ -1,5 +1,6 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
+import {captureException} from '@/lib/sentry';
 import {getSanityWriteClient} from '@/sanity/client';
 import {isSanityConfigured} from '@/sanity/env';
 import {
@@ -98,6 +99,8 @@ export const submitDemoLeadFn = createServerFn({method: 'POST'})
           submittedAt,
         };
       } catch (err) {
+        captureException(err, {scope: 'Sanity demoLead write'});
+        // eslint-disable-next-line no-console
         console.error('Sanity demoLead write failed:', err);
       }
     }

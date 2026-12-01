@@ -11,3 +11,4 @@ coverage
 *.log
 .DS_Store
 public/assets/aistudio
+.pnpm-store

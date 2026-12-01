@@ -97,3 +97,26 @@ describe('Scace Seed Content & Blogs Completeness', () => {
     expect(missing).toBeNull();
   });
 });
+
+describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
+  it('handles Sentry exception capturing and message dispatch without crashing', async () => {
+    const {captureException, captureMessage, setSentryUser, addBreadcrumb} =
+      await import('@/lib/sentry');
+    expect(() => {
+      captureException(new Error('Test operational error'), {module: 'test'});
+      captureMessage('Test informational operational breadcrumb', 'info');
+      setSentryUser({id: 'usr-123', email: 'test@scace.co.ke'});
+      addBreadcrumb({category: 'test', message: 'Test breadcrumb'});
+    }).not.toThrow();
+  });
+
+  it('handles PostHog event tracking, pageviews, and user identification without crashing', async () => {
+    const {trackEvent, trackPageView, identifyUser, resetUser} = await import('@/lib/posthog');
+    expect(() => {
+      trackEvent('pricing_plan_selected', {tier: 'Growth'});
+      trackPageView('https://scace.co.ke/pricing', {path: '/pricing'});
+      identifyUser('cashier-001@scace.co.ke', {role: 'cashier'});
+      resetUser();
+    }).not.toThrow();
+  });
+});

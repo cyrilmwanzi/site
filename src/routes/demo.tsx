@@ -7,6 +7,8 @@ import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import {SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getSiteSettingsFn, submitDemoLeadFn} from '@/server/cms.functions';
+import {identifyUser, trackEvent} from '@/lib/posthog';
+import {captureException} from '@/lib/sentry';
 
 export const Route = createFileRoute('/demo')({
   loader: () => getSiteSettingsFn(),
@@ -48,9 +50,14 @@ function DemoPage() {
   } | null>(null);
 
   const toggleModule = (mod: string) => {
-    setSelectedModules((prev) =>
-      prev.includes(mod) ? prev.filter((item) => item !== mod) : [...prev, mod],
-    );
+    setSelectedModules((prev) => {
+      const isSelected = prev.includes(mod);
+      trackEvent('demo_module_toggled', {
+        module: mod,
+        action: isSelected ? 'deselected' : 'selected',
+      });
+      return isSelected ? prev.filter((item) => item !== mod) : [...prev, mod];
+    });
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -89,7 +96,22 @@ function DemoPage() {
         leadId: result.leadId,
         persistedToSanity: result.persistedToSanity,
       });
-    } catch {
+      trackEvent('demo_lead_submitted', {
+        branchCount,
+        moduleCount: selectedModules.length,
+        modules: selectedModules,
+        persistedToSanity: result.persistedToSanity,
+      });
+      identifyUser(workEmail.trim(), {
+        name: fullName.trim(),
+        company: companyName.trim(),
+        branchCount,
+      });
+    } catch (err) {
+      captureException(err, {
+        scope: 'demo_form_submission',
+        companyName: companyName.trim(),
+      });
       setErrorMessage('Unable to submit right now. Please verify your details and try again.');
     } finally {
       setSubmitting(false);
