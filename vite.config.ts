@@ -5,15 +5,45 @@ import fs from 'fs';
 import {nitro} from 'nitro/vite';
 import path from 'path';
 import {defineConfig} from 'vite';
-import viteTsConfigPaths from 'vite-tsconfig-paths';
 
 const siteHost = process.env.APP_URL || 'https://scace.co.ke';
 
 export default defineConfig({
+  resolve: {
+    tsconfigPaths: true,
+    dedupe: [
+      'react',
+      'react-dom',
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+      'motion',
+      'framer-motion',
+      '@tanstack/react-start',
+      '@tanstack/react-router',
+    ],
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+      'react-dom',
+      'react-dom/client',
+      'motion/react',
+      'framer-motion',
+      '@sentry/react',
+      'posthog-js',
+      'lucide-react',
+      '@sanity/client',
+      '@sanity/image-url',
+      'zod',
+      'sanity',
+      'sanity/structure',
+      '@sanity/vision',
+      'styled-components',
+    ],
+  },
   plugins: [
-    viteTsConfigPaths({
-      projects: ['./tsconfig.json'],
-    }),
     tailwindcss(),
     tanstackStart({
       sitemap: {
@@ -62,12 +92,12 @@ export default defineConfig({
         if (error) {
           return;
         }
-        const srcAssets = path.resolve(__dirname, 'src/assets');
+        const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
         if (!fs.existsSync(srcAssets)) {
           return;
         }
         for (const outRoot of ['dist', '.output/public']) {
-          const outDir = path.resolve(__dirname, outRoot);
+          const outDir = path.resolve(import.meta.dirname, outRoot);
           if (fs.existsSync(outDir)) {
             fs.cpSync(srcAssets, path.resolve(outDir, 'src/assets'), {
               recursive: true,
