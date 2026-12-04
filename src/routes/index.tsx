@@ -173,7 +173,7 @@ function HomePage() {
                 to="/erp"
                 className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md mt-2 rounded-sm px-5 py-2.5 whitespace-nowrap transition-colors duration-150"
               >
-                Explore Vektor ERP
+                Explore Scace ERP
               </Link>
             </div>
 

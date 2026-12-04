@@ -11,7 +11,7 @@ export const Route = createFileRoute('/production')({
   loader: () => getSuiteDataFn(),
   head: () =>
     buildRouteHead({
-      title: 'Vektor Production Floor — Recipe BOMs & Quality Yield',
+      title: 'Scace Production Floor — Recipe BOMs & Quality Yield',
       description:
         'Monitor manufacturing lines, automate raw-material BOM deductions, and approve batch quality control yield.',
       path: '/production',
@@ -58,7 +58,7 @@ function ProductionFloorPage() {
                 Solutions
               </Link>
               <span>/</span>
-              <span className="text-brand-forest">Vektor Production</span>
+              <span className="text-brand-forest">Scace Production</span>
             </div>
             <h1 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink">
               Production Floor, BOMs &amp; Batch QC

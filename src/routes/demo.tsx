@@ -16,16 +16,16 @@ export const Route = createFileRoute('/demo')({
     buildRouteHead({
       title: 'Get a Demo — Scace Operations Suite',
       description:
-        'Book a tailored 25-minute Scace walkthrough with our Nairobi solutions engineers for Vektor ERP, Scace POS, Production, and Workforce Android.',
+        'Book a tailored 25-minute Scace walkthrough with our Nairobi solutions engineers for Scace ERP, Scace POS, Production, and Workforce Android.',
       path: '/demo',
     }),
   component: DemoPage,
 });
 
 const MODULE_OPTIONS = [
-  'Vektor ERP & Stock',
+  'Scace ERP & Stock',
   'Scace POS & M-Pesa',
-  'Vektor Production',
+  'Scace Production',
   'Workforce Android',
 ] as const;
 
@@ -39,7 +39,7 @@ function DemoPage() {
   const [companyName, setCompanyName] = useState('');
   const [branchCount, setBranchCount] = useState('3 – 10 locations');
   const [selectedModules, setSelectedModules] = useState<string[]>([
-    'Vektor ERP & Stock',
+    'Scace ERP & Stock',
     'Scace POS & M-Pesa',
   ]);
   const [submitting, setSubmitting] = useState(false);

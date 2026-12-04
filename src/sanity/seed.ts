@@ -191,7 +191,7 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
   {
     id: 'erp',
     slug: 'erp',
-    code: '01 · VEKTOR ERP',
+    code: '01 · Scace ERP',
     title: 'Multi-Branch Inventory, Procurement & Ledger',
     description:
       'Gain complete control over stock across warehouses and retail outlets. Automate purchase orders, track inter-branch transfers with discrepancy logging, manage supplier payables, and provision POS hardware.',
@@ -222,7 +222,7 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
   {
     id: 'production',
     slug: 'production',
-    code: '03 · VEKTOR PRODUCTION',
+    code: '03 · Scace PRODUCTION',
     title: 'Recipe-Driven Manufacturing & Quality Yield',
     description:
       'Standardize production with multi-level Bills of Materials (BOMs) that automatically deduct raw ingredients, track work-in-progress across bakery and assembly stations, and enforce batch quality checks.',
@@ -327,7 +327,7 @@ export const SEED_INTEGRATIONS: IntegrationItem[] = [
     category: 'Commerce',
     badgeLabel: 'Commerce',
     description:
-      'Two-way stock level and online order sync directly into Vektor ERP fulfillment queues.',
+      'Two-way stock level and online order sync directly into Scace ERP fulfillment queues.',
     syncCadence: 'Sync: Two-way · 60s',
     iconKey: 'shopping',
   },
@@ -397,11 +397,11 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
     name: 'Growth',
     monthlyPriceKsh: 18500,
     description:
-      'For multi-branch operations uniting Vektor ERP, POS, Production BOMs, and Android.',
+      'For multi-branch operations uniting Scace ERP, POS, Production BOMs, and Android.',
     features: [
       'Up to 25 team members',
       '5 branches & 10 POS terminals',
-      'Vektor Production BOMs & QC',
+      'Scace Production BOMs & QC',
       'KRA eTIMS & QuickBooks sync',
     ],
     ctaLabel: 'Start Growth Trial',
@@ -427,7 +427,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
 export const SEED_COMPARISON_ROWS: ComparisonRowItem[] = [
   {
     id: 'row-erp',
-    capability: 'Vektor ERP · Multi-Branch Transfers & POs',
+    capability: 'Scace ERP · Multi-Branch Transfers & POs',
     starter: '1 Branch',
     growth: 'Up to 5 Branches',
     enterprise: 'Unlimited',
@@ -441,7 +441,7 @@ export const SEED_COMPARISON_ROWS: ComparisonRowItem[] = [
   },
   {
     id: 'row-prod',
-    capability: 'Vektor Production · Recipes, BOMs & Yield QC',
+    capability: 'Scace Production · Recipes, BOMs & Yield QC',
     starter: '—',
     growth: 'Included',
     enterprise: 'Included + Custom API',
@@ -744,26 +744,26 @@ export const SEED_BLOG_POSTS: BlogPostItem[] = [
         heading: 'The hidden cost of ghost stock in transit',
         paragraphs: [
           'When a central warehouse deducts 40 crates of cold-brew concentrate at 6:00 AM, the destination outlet often cannot sell them—or worse, receives all 40 on paper even when two arrived damaged.',
-          'Vektor ERP models transfers as explicit two-stage state transitions: Dispatch Reserve and Destination QC Sign-Off.',
+          'Scace ERP models transfers as explicit two-stage state transitions: Dispatch Reserve and Destination QC Sign-Off.',
         ],
       },
       {
         heading: 'Fast branch receiving from any counter tablet',
         paragraphs: [
-          'Branch supervisors open the pending manifest on Scace POS or Vektor ERP, tap Confirm Receipt, and flag any quantity discrepancy in real time. Finance sees clean Ksh ledger postings without waiting for end-of-month stocktakes.',
+          'Branch supervisors open the pending manifest on Scace POS or Scace ERP, tap Confirm Receipt, and flag any quantity discrepancy in real time. Finance sees clean Ksh ledger postings without waiting for end-of-month stocktakes.',
         ],
       },
     ],
     seoTitle: 'Zero-Variance Inter-Branch Stock Transfers — Scace Blog',
     seoDescription:
-      'How Vektor ERP enforces two-step dispatch and branch QC receiving to eliminate inter-branch stock shrinkage.',
+      'How Scace ERP enforces two-step dispatch and branch QC receiving to eliminate inter-branch stock shrinkage.',
   },
   {
     id: 'blog-recipe-bom-yield-control',
     slug: 'automating-bakery-raw-material-deduction-with-multi-level-boms',
     title: 'Automating Bakery & Commissary Raw-Material Deduction with Multi-Level BOMs',
     excerpt:
-      'Manual flour and butter tallies mask shrinkage until month-end margins collapse. See how Vektor Production ties deck-oven work orders to automatic ingredient drawdowns.',
+      'Manual flour and butter tallies mask shrinkage until month-end margins collapse. See how Scace Production ties deck-oven work orders to automatic ingredient drawdowns.',
     category: 'Production',
     publishedAt: '2026-11-09',
     readTime: '7 min read',
@@ -777,7 +777,7 @@ export const SEED_BLOG_POSTS: BlogPostItem[] = [
     coverMedia: {
       fallbackKey: 'scaceShowcase',
       fallbackInitials: 'SC',
-      alt: 'Artisan bakery production floor connected to Scace Vektor Production BOM ledger',
+      alt: 'Artisan bakery production floor connected to Scace Scace Production BOM ledger',
     },
     keyTakeaways: [
       'Split master dough mixes from finished retail SKUs using nested sub-assembly BOMs.',
@@ -789,7 +789,7 @@ export const SEED_BLOG_POSTS: BlogPostItem[] = [
         heading: 'Linking commissary batches directly to retail shelf stock',
         paragraphs: [
           'A single master sourdough batch feeds multiple loaf weights across four storefronts. Tracking those conversions manually in notebooks breaks down as soon as recipe quantities scale.',
-          'In Vektor Production, operators start Batch #B-409 on Line B, verify ingredient drawdowns, and log the final yield percentage before finished loaves become available to POS counters.',
+          'In Scace Production, operators start Batch #B-409 on Line B, verify ingredient drawdowns, and log the final yield percentage before finished loaves become available to POS counters.',
         ],
       },
       {
@@ -801,7 +801,7 @@ export const SEED_BLOG_POSTS: BlogPostItem[] = [
     ],
     seoTitle: 'Bakery Raw-Material Deduction with Multi-Level BOMs — Scace Blog',
     seoDescription:
-      'Automate commissary ingredient drawdowns and batch quality control yield tracking with Vektor Production.',
+      'Automate commissary ingredient drawdowns and batch quality control yield tracking with Scace Production.',
   },
   {
     id: 'blog-workforce-android-shift-handoffs',

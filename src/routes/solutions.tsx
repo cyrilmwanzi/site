@@ -13,7 +13,7 @@ export const Route = createFileRoute('/solutions')({
     buildRouteHead({
       title: 'Solutions — Scace Operations Suite',
       description:
-        'Five connected modules—Vektor ERP, Scace POS, Vektor Production, Workforce Android, and Scace Auth—built on one real-time ledger.',
+        'Five connected modules—Scace ERP, Scace POS, Scace Production, Workforce Android, and Scace Auth—built on one real-time ledger.',
       path: '/solutions',
     }),
   component: SolutionsPage,

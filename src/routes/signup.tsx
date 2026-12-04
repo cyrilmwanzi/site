@@ -92,7 +92,7 @@ function SignupPage() {
         {created && (
           <output className="border-success bg-success-container text-on-success-container font-label text-label-md flex items-center gap-2 rounded-sm border px-4 py-3">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Workspace provisioned for {organization}. Redirecting to Vektor ERP...</span>
+            <span>Workspace provisioned for {organization}. Redirecting to Scace ERP...</span>
           </output>
         )}
 

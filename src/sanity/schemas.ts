@@ -143,7 +143,7 @@ export const solutionModuleSchema = defineType({
   type: 'document',
   fields: [
     defineField({name: 'order', title: 'Display Order', type: 'number'}),
-    defineField({name: 'code', title: 'Module Code (e.g. 01 · VEKTOR ERP)', type: 'string'}),
+    defineField({name: 'code', title: 'Module Code (e.g. 01 · Scace ERP)', type: 'string'}),
     defineField({
       name: 'slug',
       title: 'Slug',

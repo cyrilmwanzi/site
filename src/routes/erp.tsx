@@ -13,7 +13,7 @@ export const Route = createFileRoute('/erp')({
   loader: () => getSuiteDataFn(),
   head: () =>
     buildRouteHead({
-      title: 'Vektor ERP Dashboard — Scace Operations Suite',
+      title: 'Scace ERP Dashboard — Scace Operations Suite',
       description:
         'Live multi-branch inventory valuation, inter-branch stock transfer approvals, and purchase order tracking in Ksh.',
       path: '/erp',
@@ -93,7 +93,7 @@ function ErpDashboardPage() {
                 Solutions
               </Link>
               <span>/</span>
-              <span className="text-brand-forest">Vektor ERP</span>
+              <span className="text-brand-forest">Scace ERP</span>
             </div>
             <h1 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink">
               Multi-Branch Inventory &amp; Ledger

@@ -205,7 +205,7 @@ export function SiteLayout({
                   hash="erp"
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
-                  Vektor ERP
+                  Scace ERP
                 </Link>
                 <Link
                   to="/solutions"
@@ -219,7 +219,7 @@ export function SiteLayout({
                   hash="production"
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
-                  Vektor Production
+                  Scace Production
                 </Link>
                 <Link
                   to="/solutions"

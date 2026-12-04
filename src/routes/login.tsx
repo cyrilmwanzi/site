@@ -47,7 +47,7 @@ function LoginPage() {
       trackEvent('user_login_success', {mode: 'email'});
       identifyUser(email.trim(), {loginMode: 'email'});
       setSentryUser({email: email.trim()});
-      setSignedInMessage(`Verified ${email.trim()}. Opening Vektor ERP workspace...`);
+      setSignedInMessage(`Verified ${email.trim()}. Opening Scace ERP workspace...`);
       setTimeout(() => {
         void navigate({to: '/erp'});
       }, 600);
@@ -80,7 +80,7 @@ function LoginPage() {
             Sign in to your workspace
           </h1>
           <p className="font-body text-body-sm text-brand-ink-muted">
-            Access Vektor ERP, Scace POS counters, or Production Line controls.
+            Access Scace ERP, Scace POS counters, or Production Line controls.
           </p>
         </div>
 
