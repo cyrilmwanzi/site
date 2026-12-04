@@ -6,6 +6,7 @@ import {
   createRootRoute,
   useLocation,
 } from '@tanstack/react-router';
+import {MotionConfig} from 'motion/react';
 import {type ReactNode, useEffect} from 'react';
 import appCss from '@/styles/app.css?url';
 import {Sentry, addBreadcrumb, captureException, initSentry} from '@/lib/sentry';
@@ -68,9 +69,11 @@ function RootComponent() {
 
   return (
     <RootDocument>
-      <Sentry.ErrorBoundary fallback={SentryFallback}>
-        <Outlet />
-      </Sentry.ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <Sentry.ErrorBoundary fallback={SentryFallback}>
+          <Outlet />
+        </Sentry.ErrorBoundary>
+      </MotionConfig>
     </RootDocument>
   );
 }

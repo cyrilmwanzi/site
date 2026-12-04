@@ -1,6 +1,13 @@
 import {createFileRoute, Link} from '@tanstack/react-router';
 import {ArrowRight, LayoutGrid, Network, Quote, Send, Zap} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useState} from 'react';
+import {
+  InteractiveCard,
+  RevealBlock,
+  SCACE_EASE,
+  SCACE_SPRING,
+} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {IntegrationIcon} from '@/components/ScaceIcon';
 import {SiteLayout} from '@/components/SiteLayout';
@@ -48,9 +55,15 @@ function HomePage() {
       <section className="bg-brand-surface-sage hero-grid border-brand-border border-b px-4 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12 lg:px-12">
         <div className="relative mx-auto flex max-w-[1060px] flex-col items-center text-center">
           {/* Floating Team Avatars (Desktop) */}
-          {home.avatars.map((avatar) => (
-            <div
+          {home.avatars.map((avatar, index) => (
+            <motion.div
               key={avatar.id}
+              animate={{y: [0, index % 2 === 0 ? -5 : 5, 0]}}
+              transition={{
+                duration: 4 + index * 0.6,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
               className={`absolute hidden items-center gap-1.5 lg:flex ${avatar.positionClass}`}
             >
               {avatar.arrowDirection === 'right' && (
@@ -73,45 +86,50 @@ function HomePage() {
               {avatar.arrowDirection === 'left' && (
                 <Send className="text-brand-forest h-3.5 w-3.5 -rotate-12" aria-hidden="true" />
               )}
-            </div>
+            </motion.div>
           ))}
 
-          <span className="bg-brand-surface border-brand-border mb-5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
-            <Zap className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
-            <span className="font-label text-label-sm text-brand-ink uppercase">
-              {home.heroEyebrow}
+          <RevealBlock immediate className="flex flex-col items-center">
+            <span className="bg-brand-surface border-brand-border mb-5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
+              <Zap className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
+              <span className="font-label text-label-sm text-brand-ink uppercase">
+                {home.heroEyebrow}
+              </span>
             </span>
-          </span>
 
-          <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-ink max-w-[740px] text-balance">
-            {home.heroHeadlinePrefix}{' '}
-            <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-              {home.heroHeadlineAccent}
-            </span>{' '}
-            {home.heroHeadlineSuffix}
-          </h1>
+            <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-ink max-w-[740px] text-balance">
+              {home.heroHeadlinePrefix}{' '}
+              <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
+                {home.heroHeadlineAccent}
+              </span>{' '}
+              {home.heroHeadlineSuffix}
+            </h1>
 
-          <p className="font-body text-body-md text-brand-ink-muted mt-5 max-w-[600px] text-pretty">
-            {home.heroDescription}
-          </p>
+            <p className="font-body text-body-md text-brand-ink-muted mt-5 max-w-[600px] text-pretty">
+              {home.heroDescription}
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to={home.primaryCtaTo as '/signup'}
-              className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg rounded-sm px-6 py-3 whitespace-nowrap transition-colors duration-150"
-            >
-              {home.primaryCtaLabel}
-            </Link>
-            <Link
-              to={home.secondaryCtaTo as '/demo'}
-              className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg rounded-sm border px-6 py-3 whitespace-nowrap transition-colors duration-150"
-            >
-              {home.secondaryCtaLabel}
-            </Link>
-          </div>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to={home.primaryCtaTo as '/signup'}
+                className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg rounded-sm px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+              >
+                {home.primaryCtaLabel}
+              </Link>
+              <Link
+                to={home.secondaryCtaTo as '/demo'}
+                className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg rounded-sm border px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+              >
+                {home.secondaryCtaLabel}
+              </Link>
+            </div>
+          </RevealBlock>
 
           {/* Partner Strip */}
-          <div className="border-brand-border/70 mt-10 flex w-full flex-col items-start justify-between gap-6 border-t pt-10 sm:mt-12 sm:pt-14 md:flex-row md:items-center">
+          <RevealBlock
+            delay={0.08}
+            className="border-brand-border/70 mt-10 flex w-full flex-col items-start justify-between gap-6 border-t pt-10 sm:mt-12 sm:pt-14 md:flex-row md:items-center"
+          >
             <span className="font-body text-body-sm text-brand-ink-muted text-left whitespace-pre-line">
               {home.partnerCaption}
             </span>
@@ -122,7 +140,7 @@ function HomePage() {
                 </span>
               ))}
             </div>
-          </div>
+          </RevealBlock>
         </div>
       </section>
 
@@ -190,14 +208,19 @@ function HomePage() {
                     const heightPct = Math.max(24, Math.round((point.amountKsh / maxAmount) * 100));
                     const isActive = point.month === selectedMonth;
                     return (
-                      <button
+                      <motion.button
                         key={point.month}
                         type="button"
                         onClick={() => setSelectedMonth(point.month)}
                         aria-label={`Inspect ${point.month}: ${point.label}`}
                         aria-pressed={isActive}
-                        style={{height: `${heightPct}%`}}
-                        className={`flex-1 rounded-t-sm transition-colors duration-150 ${
+                        initial={{height: '18%'}}
+                        whileInView={{height: `${heightPct}%`}}
+                        viewport={{once: true, amount: 0.1}}
+                        whileHover={{opacity: 0.92}}
+                        whileTap={{scaleY: 0.97}}
+                        transition={{duration: 0.35, ease: SCACE_EASE}}
+                        className={`flex-1 origin-bottom rounded-t-sm transition-colors duration-150 ${
                           isActive
                             ? 'bg-brand-forest'
                             : 'bg-brand-surface-muted hover:bg-brand-border'
@@ -221,14 +244,23 @@ function HomePage() {
                     );
                   })}
                 </div>
-                {activePoint && (
-                  <div className="text-mono-sm text-brand-ink-muted border-brand-border/50 flex items-center justify-between border-t pt-2 font-mono tabular-nums">
-                    <span>Selected: {activePoint.month} Ledger</span>
-                    <span className="text-brand-forest font-semibold">
-                      {activePoint.label} · {activePoint.branchesActive} Branches
-                    </span>
-                  </div>
-                )}
+                <AnimatePresence mode="wait">
+                  {activePoint && (
+                    <motion.div
+                      key={activePoint.month}
+                      initial={{opacity: 0, y: 4}}
+                      animate={{opacity: 1, y: 0}}
+                      exit={{opacity: 0, y: -4}}
+                      transition={{duration: 0.16, ease: SCACE_EASE}}
+                      className="text-mono-sm text-brand-ink-muted border-brand-border/50 flex items-center justify-between border-t pt-2 font-mono tabular-nums"
+                    >
+                      <span>Selected: {activePoint.month} Ledger</span>
+                      <span className="text-brand-forest font-semibold">
+                        {activePoint.label} · {activePoint.branchesActive} Branches
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -279,7 +311,11 @@ function HomePage() {
                             : 'bg-brand-surface-muted justify-start'
                         }`}
                       >
-                        <span className="bg-brand-surface h-4 w-4 rounded-full shadow-xs" />
+                        <motion.span
+                          layout
+                          transition={SCACE_SPRING}
+                          className="bg-brand-surface h-4 w-4 rounded-full shadow-xs"
+                        />
                       </button>
                     </div>
                   );
@@ -368,17 +404,18 @@ function HomePage() {
 
           {/* 2-Row White Integration Tiles */}
           <div className="grid w-full max-w-[820px] grid-cols-2 gap-3 pt-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-6">
-            {HOME_INTEGRATION_TILES.map((tile) => (
-              <div
+            {HOME_INTEGRATION_TILES.map((tile, idx) => (
+              <InteractiveCard
                 key={tile.name}
-                className="bg-brand-surface text-brand-ink flex flex-col items-center justify-center gap-1.5 rounded-md p-4"
+                delay={idx * 0.025}
+                className="bg-brand-surface text-brand-ink flex flex-col items-center justify-center gap-1.5 rounded-md p-4 transition-shadow duration-150 hover:shadow-md"
               >
                 <IntegrationIcon
                   iconKey={tile.iconKey}
                   className={`h-6 w-6 ${tile.greenIcon ? 'text-success' : 'text-brand-forest'}`}
                 />
                 <span className="font-label text-label-sm whitespace-nowrap">{tile.name}</span>
-              </div>
+              </InteractiveCard>
             ))}
           </div>
         </div>

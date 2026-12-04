@@ -323,20 +323,82 @@ export async function fetchHomePage(): Promise<HomePageData> {
   }
 }
 
+function normalizeSolutionDoc(doc: Partial<SolutionModuleItem>, index: number): SolutionModuleItem {
+  const fallback = SEED_SOLUTIONS[index % SEED_SOLUTIONS.length];
+  return {
+    id: doc.id || fallback.id,
+    slug: doc.slug || fallback.slug,
+    code: doc.code || fallback.code,
+    title: doc.title || fallback.title,
+    description: doc.description || fallback.description,
+    tags: asStringArray(doc.tags, fallback.tags),
+    metricLabel: doc.metricLabel || fallback.metricLabel,
+    metricBadge: doc.metricBadge || fallback.metricBadge,
+    metricValue: doc.metricValue || fallback.metricValue,
+    metricSubtext: doc.metricSubtext || fallback.metricSubtext,
+    ctaLabel: doc.ctaLabel || fallback.ctaLabel,
+    ctaTo: doc.ctaTo || fallback.ctaTo,
+    darkAccent: typeof doc.darkAccent === 'boolean' ? doc.darkAccent : fallback.darkAccent,
+    compactGroup: typeof doc.compactGroup === 'boolean' ? doc.compactGroup : fallback.compactGroup,
+  };
+}
+
+function normalizeIntegrationDoc(doc: Partial<IntegrationItem>, index: number): IntegrationItem {
+  const fallback = SEED_INTEGRATIONS[index % SEED_INTEGRATIONS.length];
+  return {
+    id: doc.id || fallback.id,
+    name: doc.name || fallback.name,
+    category: doc.category || fallback.category,
+    badgeLabel: doc.badgeLabel || fallback.badgeLabel,
+    isNativeBadge:
+      typeof doc.isNativeBadge === 'boolean' ? doc.isNativeBadge : fallback.isNativeBadge,
+    description: doc.description || fallback.description,
+    syncCadence: doc.syncCadence || fallback.syncCadence,
+    iconKey: doc.iconKey || fallback.iconKey,
+  };
+}
+
+function normalizePricingTierDoc(doc: Partial<PricingTierItem>, index: number): PricingTierItem {
+  const fallback = SEED_PRICING_TIERS[index % SEED_PRICING_TIERS.length];
+  return {
+    id: doc.id || fallback.id,
+    name: doc.name || fallback.name,
+    monthlyPriceKsh:
+      typeof doc.monthlyPriceKsh === 'number' ? doc.monthlyPriceKsh : fallback.monthlyPriceKsh,
+    description: doc.description || fallback.description,
+    features: asStringArray(doc.features, fallback.features),
+    ctaLabel: doc.ctaLabel || fallback.ctaLabel,
+    ctaTo: doc.ctaTo || fallback.ctaTo,
+    featured: typeof doc.featured === 'boolean' ? doc.featured : fallback.featured,
+    badgeText: doc.badgeText ?? fallback.badgeText,
+  };
+}
+
+function normalizeComparisonRowDoc(
+  doc: Partial<ComparisonRowItem>,
+  index: number,
+): ComparisonRowItem {
+  const fallback = SEED_COMPARISON_ROWS[index % SEED_COMPARISON_ROWS.length];
+  return {
+    id: doc.id || fallback.id,
+    capability: doc.capability || fallback.capability,
+    starter: doc.starter || fallback.starter,
+    growth: doc.growth || fallback.growth,
+    enterprise: doc.enterprise || fallback.enterprise,
+  };
+}
+
 export async function fetchSolutions(): Promise<SolutionModuleItem[]> {
   const client = getSanityReadClient();
   if (!client) {
     return SEED_SOLUTIONS;
   }
   try {
-    const docs = await client.fetch<SolutionModuleItem[]>(SOLUTIONS_QUERY);
+    const docs = await client.fetch<Partial<SolutionModuleItem>[]>(SOLUTIONS_QUERY);
     if (!Array.isArray(docs) || docs.length === 0) {
       return SEED_SOLUTIONS;
     }
-    return docs.map((mod) => ({
-      ...mod,
-      tags: asStringArray(mod.tags),
-    }));
+    return docs.map((mod, idx) => normalizeSolutionDoc(mod, idx));
   } catch {
     return SEED_SOLUTIONS;
   }
@@ -348,8 +410,11 @@ export async function fetchIntegrations(): Promise<IntegrationItem[]> {
     return SEED_INTEGRATIONS;
   }
   try {
-    const docs = await client.fetch<IntegrationItem[]>(INTEGRATIONS_QUERY);
-    return Array.isArray(docs) && docs.length ? docs : SEED_INTEGRATIONS;
+    const docs = await client.fetch<Partial<IntegrationItem>[]>(INTEGRATIONS_QUERY);
+    if (!Array.isArray(docs) || docs.length === 0) {
+      return SEED_INTEGRATIONS;
+    }
+    return docs.map((item, idx) => normalizeIntegrationDoc(item, idx));
   } catch {
     return SEED_INTEGRATIONS;
   }
@@ -368,17 +433,17 @@ export async function fetchPricingData(): Promise<{
   }
   try {
     const [tiers, comparisonRows] = await Promise.all([
-      client.fetch<PricingTierItem[]>(PRICING_TIERS_QUERY),
-      client.fetch<ComparisonRowItem[]>(COMPARISON_ROWS_QUERY),
+      client.fetch<Partial<PricingTierItem>[]>(PRICING_TIERS_QUERY),
+      client.fetch<Partial<ComparisonRowItem>[]>(COMPARISON_ROWS_QUERY),
     ]);
     return {
       tiers:
         Array.isArray(tiers) && tiers.length
-          ? tiers.map((tier) => ({...tier, features: asStringArray(tier.features)}))
+          ? tiers.map((tier, idx) => normalizePricingTierDoc(tier, idx))
           : SEED_PRICING_TIERS,
       comparisonRows:
         Array.isArray(comparisonRows) && comparisonRows.length
-          ? comparisonRows
+          ? comparisonRows.map((row, idx) => normalizeComparisonRowDoc(row, idx))
           : SEED_COMPARISON_ROWS,
     };
   } catch {

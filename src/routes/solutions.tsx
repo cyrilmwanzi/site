@@ -1,5 +1,6 @@
 import {createFileRoute, Link} from '@tanstack/react-router';
 import {LayoutGrid} from 'lucide-react';
+import {RevealBlock} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
@@ -29,7 +30,10 @@ function SolutionsPage() {
     <SiteLayout settings={settings}>
       {/* Solutions Hero */}
       <section className="bg-brand-surface-sage hero-grid border-brand-border border-b px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
-        <div className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center">
+        <RevealBlock
+          immediate
+          className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center"
+        >
           <span className="bg-brand-surface border-brand-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
             <LayoutGrid className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
             <span className="font-label text-label-sm text-brand-ink uppercase">PRODUCT SUITE</span>
@@ -45,7 +49,7 @@ function SolutionsPage() {
             Every Scace module shares one inventory ledger, Ksh currency engine, and team
             identity—built for retail chains, bakeries, warehouses, and field teams.
           </p>
-        </div>
+        </RevealBlock>
       </section>
 
       {/* Module Breakdowns */}
@@ -127,23 +131,24 @@ function SolutionsPage() {
             );
 
             return (
-              <div
-                key={mod.id}
-                id={mod.slug}
-                className="bg-brand-surface-sage border-brand-border grid grid-cols-1 items-center gap-8 rounded-lg border p-6 sm:p-8 lg:grid-cols-12"
-              >
-                {metricFirst ? (
-                  <>
-                    <div className="order-2 lg:order-1 lg:col-span-5">{metricBlock}</div>
-                    <div className="order-1 lg:order-2 lg:col-span-7">{descriptionBlock}</div>
-                  </>
-                ) : (
-                  <>
-                    {descriptionBlock}
-                    {metricBlock}
-                  </>
-                )}
-              </div>
+              <RevealBlock key={mod.id} delay={index * 0.04}>
+                <div
+                  id={mod.slug}
+                  className="bg-brand-surface-sage border-brand-border grid grid-cols-1 items-center gap-8 rounded-lg border p-6 transition-shadow duration-150 hover:shadow-sm sm:p-8 lg:grid-cols-12"
+                >
+                  {metricFirst ? (
+                    <>
+                      <div className="order-2 lg:order-1 lg:col-span-5">{metricBlock}</div>
+                      <div className="order-1 lg:order-2 lg:col-span-7">{descriptionBlock}</div>
+                    </>
+                  ) : (
+                    <>
+                      {descriptionBlock}
+                      {metricBlock}
+                    </>
+                  )}
+                </div>
+              </RevealBlock>
             );
           })}
 

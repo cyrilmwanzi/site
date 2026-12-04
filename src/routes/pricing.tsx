@@ -1,6 +1,13 @@
 import {createFileRoute, Link} from '@tanstack/react-router';
 import {Banknote, CheckCircle2} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useState} from 'react';
+import {
+  InteractiveCard,
+  RevealBlock,
+  SCACE_EASE,
+  SCACE_SPRING,
+} from '@/components/MotionPrimitives';
 import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import {SEED_COMPARISON_ROWS, SEED_PRICING_TIERS, SEED_SITE_SETTINGS} from '@/sanity/seed';
@@ -36,7 +43,10 @@ function PricingPage() {
     <SiteLayout settings={settings}>
       {/* Pricing Hero */}
       <section className="bg-brand-surface-sage hero-grid border-brand-border border-b px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
-        <div className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center">
+        <RevealBlock
+          immediate
+          className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center"
+        >
           <span className="bg-brand-surface border-brand-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
             <Banknote className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
             <span className="font-label text-label-sm text-brand-ink uppercase">
@@ -63,13 +73,18 @@ function PricingPage() {
                 setAnnualBilling(false);
                 trackEvent('pricing_billing_toggled', {billing: 'monthly'});
               }}
-              className={`font-label text-label-md rounded-xs px-4 py-1.5 whitespace-nowrap transition-colors duration-150 ${
-                !annualBilling
-                  ? 'bg-brand-forest text-brand-surface'
-                  : 'text-brand-ink-muted hover:text-brand-ink'
+              className={`font-label text-label-md relative rounded-xs px-4 py-1.5 whitespace-nowrap transition-colors duration-150 ${
+                !annualBilling ? 'text-brand-surface' : 'text-brand-ink-muted hover:text-brand-ink'
               }`}
             >
-              Monthly Billing
+              {!annualBilling && (
+                <motion.span
+                  layoutId="pricing-billing-pill"
+                  transition={SCACE_SPRING}
+                  className="bg-brand-forest absolute inset-0 rounded-xs"
+                />
+              )}
+              <span className="relative z-10">Monthly Billing</span>
             </button>
             <button
               type="button"
@@ -77,30 +92,36 @@ function PricingPage() {
                 setAnnualBilling(true);
                 trackEvent('pricing_billing_toggled', {billing: 'annual'});
               }}
-              className={`font-label text-label-md rounded-xs px-4 py-1.5 whitespace-nowrap transition-colors duration-150 ${
-                annualBilling
-                  ? 'bg-brand-forest text-brand-surface'
-                  : 'text-brand-ink-muted hover:text-brand-ink'
+              className={`font-label text-label-md relative rounded-xs px-4 py-1.5 whitespace-nowrap transition-colors duration-150 ${
+                annualBilling ? 'text-brand-surface' : 'text-brand-ink-muted hover:text-brand-ink'
               }`}
             >
-              Annual (Save 20%)
+              {annualBilling && (
+                <motion.span
+                  layoutId="pricing-billing-pill"
+                  transition={SCACE_SPRING}
+                  className="bg-brand-forest absolute inset-0 rounded-xs"
+                />
+              )}
+              <span className="relative z-10">Annual (Save 20%)</span>
             </button>
           </div>
-        </div>
+        </RevealBlock>
       </section>
 
       {/* 3-Tier Pricing Cards */}
       <section className="bg-brand-surface px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
         <div className="mx-auto flex max-w-[1060px] flex-col gap-12">
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-            {tiers.map((tier) => {
+            {tiers.map((tier, idx) => {
               const effectivePrice = annualBilling
                 ? Math.round(tier.monthlyPriceKsh * 0.8)
                 : tier.monthlyPriceKsh;
 
               return (
-                <div
+                <InteractiveCard
                   key={tier.id}
+                  delay={idx * 0.05}
                   className={
                     tier.featured
                       ? 'bg-brand-forest-deep text-brand-on-dark border-brand-forest flex h-full flex-col justify-between gap-6 rounded-lg border p-8'
@@ -124,13 +145,20 @@ function PricingPage() {
                     </div>
 
                     <div className="flex items-baseline gap-1.5">
-                      <span
-                        className={`font-headline text-headline-lg tabular-nums ${
-                          tier.featured ? 'text-brand-on-dark' : 'text-brand-ink'
-                        }`}
-                      >
-                        {formatKsh(effectivePrice)}
-                      </span>
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={`${tier.id}-${effectivePrice}`}
+                          initial={{opacity: 0, y: 4}}
+                          animate={{opacity: 1, y: 0}}
+                          exit={{opacity: 0, y: -4}}
+                          transition={{duration: 0.16, ease: SCACE_EASE}}
+                          className={`font-headline text-headline-lg tabular-nums ${
+                            tier.featured ? 'text-brand-on-dark' : 'text-brand-ink'
+                          }`}
+                        >
+                          {formatKsh(effectivePrice)}
+                        </motion.span>
+                      </AnimatePresence>
                       <span
                         className={`font-body text-body-sm ${
                           tier.featured ? 'text-brand-on-dark-muted' : 'text-brand-ink-muted'
@@ -190,7 +218,7 @@ function PricingPage() {
                   >
                     {tier.ctaLabel}
                   </Link>
-                </div>
+                </InteractiveCard>
               );
             })}
           </div>

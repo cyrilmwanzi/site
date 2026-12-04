@@ -1,6 +1,8 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {Network, Search} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
+import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {IntegrationIcon} from '@/components/ScaceIcon';
 import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
@@ -55,7 +57,10 @@ function IntegrationsPage() {
     <SiteLayout settings={settings}>
       {/* Dark Forest Hero */}
       <section className="bg-brand-forest-deep text-brand-on-dark px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
-        <div className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center">
+        <RevealBlock
+          immediate
+          className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center"
+        >
           <span className="bg-brand-forest-surface border-brand-border-dark inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
             <Network className="text-brand-lime h-3.5 w-3.5" aria-hidden="true" />
             <span className="font-label text-label-sm text-brand-on-dark uppercase">
@@ -73,7 +78,7 @@ function IntegrationsPage() {
             Native connectors for East African payments, tax compliance, accounting ledgers,
             e-commerce storefronts, and team messaging.
           </p>
-        </div>
+        </RevealBlock>
       </section>
 
       {/* Integration Directory */}
@@ -114,20 +119,32 @@ function IntegrationsPage() {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`font-label text-label-md rounded-sm px-3.5 py-1.5 whitespace-nowrap transition-colors duration-150 ${
+                  className={`font-label text-label-md relative rounded-sm px-3.5 py-1.5 whitespace-nowrap transition-colors duration-150 ${
                     isSelected
-                      ? 'bg-brand-forest text-brand-surface'
+                      ? 'text-brand-surface'
                       : 'bg-brand-surface-sage border-brand-border text-brand-ink-muted hover:text-brand-ink border'
                   }`}
                 >
-                  {category}
+                  {isSelected && (
+                    <motion.span
+                      layoutId="integrations-category-pill"
+                      transition={SCACE_SPRING}
+                      className="bg-brand-forest absolute inset-0 rounded-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
                 </button>
               );
             })}
           </div>
 
           {filtered.length === 0 ? (
-            <div className="bg-brand-surface-sage border-brand-border flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
+            <motion.div
+              initial={{opacity: 0, y: 8}}
+              animate={{opacity: 1, y: 0}}
+              transition={{duration: 0.2, ease: SCACE_EASE}}
+              className="bg-brand-surface-sage border-brand-border flex flex-col items-center gap-3 rounded-lg border p-10 text-center"
+            >
               <p className="font-title text-title-md text-brand-ink">
                 No connectors matched &ldquo;{searchTerm}&rdquo;
               </p>
@@ -137,51 +154,59 @@ function IntegrationsPage() {
                   setActiveCategory('All');
                   setSearchTerm('');
                 }}
-                className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm px-4 py-2"
+                className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm px-4 py-2 transition-transform duration-150 active:scale-[0.98]"
               >
                 Reset Filters
               </button>
-            </div>
+            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-brand-surface-sage border-brand-border flex flex-col justify-between gap-4 rounded-lg border p-6"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <div className="bg-brand-surface border-brand-border flex h-10 w-10 items-center justify-center rounded-sm border">
-                        <IntegrationIcon
-                          iconKey={item.iconKey}
-                          className={`h-5 w-5 ${
-                            item.iconKey === 'payments' || item.iconKey === 'chat'
-                              ? 'text-success'
-                              : 'text-brand-forest'
-                          }`}
-                        />
+            <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {filtered.map((item) => (
+                  <motion.div
+                    layout
+                    key={item.id}
+                    initial={{opacity: 0, scale: 0.97}}
+                    animate={{opacity: 1, scale: 1}}
+                    exit={{opacity: 0, scale: 0.97}}
+                    whileHover={{y: -3}}
+                    transition={{duration: 0.22, ease: SCACE_EASE}}
+                    className="bg-brand-surface-sage border-brand-border flex flex-col justify-between gap-4 rounded-lg border p-6 transition-shadow duration-150 hover:shadow-sm"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <div className="bg-brand-surface border-brand-border flex h-10 w-10 items-center justify-center rounded-sm border">
+                          <IntegrationIcon
+                            iconKey={item.iconKey}
+                            className={`h-5 w-5 ${
+                              item.iconKey === 'payments' || item.iconKey === 'chat'
+                                ? 'text-success'
+                                : 'text-brand-forest'
+                            }`}
+                          />
+                        </div>
+                        <span
+                          className={
+                            item.isNativeBadge
+                              ? 'bg-success-container text-on-success-container font-label text-label-sm rounded px-2 py-0.5'
+                              : 'bg-brand-surface border-brand-border font-label text-label-sm text-brand-ink rounded border px-2 py-0.5'
+                          }
+                        >
+                          {item.badgeLabel}
+                        </span>
                       </div>
-                      <span
-                        className={
-                          item.isNativeBadge
-                            ? 'bg-success-container text-on-success-container font-label text-label-sm rounded px-2 py-0.5'
-                            : 'bg-brand-surface border-brand-border font-label text-label-sm text-brand-ink rounded border px-2 py-0.5'
-                        }
-                      >
-                        {item.badgeLabel}
-                      </span>
+                      <h3 className="font-title text-title-md text-brand-ink">{item.name}</h3>
+                      <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
+                        {item.description}
+                      </p>
                     </div>
-                    <h3 className="font-title text-title-md text-brand-ink">{item.name}</h3>
-                    <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
-                      {item.description}
-                    </p>
-                  </div>
-                  <span className="text-mono-sm text-brand-ink-muted font-mono">
-                    {item.syncCadence}
-                  </span>
-                </div>
-              ))}
-            </div>
+                    <span className="text-mono-sm text-brand-ink-muted font-mono">
+                      {item.syncCadence}
+                    </span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </section>

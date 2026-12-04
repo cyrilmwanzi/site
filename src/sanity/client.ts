@@ -13,6 +13,7 @@ export function getSanityReadClient(): SanityClient | null {
       dataset: sanityEnv.dataset,
       apiVersion: sanityEnv.apiVersion,
       useCdn: true,
+      perspective: 'published',
     });
   }
   return cachedReadClient;
@@ -33,4 +34,48 @@ export function getSanityWriteClient(): SanityClient | null {
     token,
     useCdn: false,
   });
+}
+
+export async function verifySanityConnection(): Promise<{
+  configured: boolean;
+  reachable: boolean;
+  dataset: string;
+  apiVersion: string;
+  documentCount: number;
+  mode: 'live-cdn' | 'seed-fallback';
+}> {
+  const client = getSanityReadClient();
+  if (!client) {
+    return {
+      configured: false,
+      reachable: false,
+      dataset: sanityEnv.dataset,
+      apiVersion: sanityEnv.apiVersion,
+      documentCount: 0,
+      mode: 'seed-fallback',
+    };
+  }
+
+  try {
+    const count = await client.fetch<number>(
+      `count(*[_type in ["siteSettings", "homePage", "solutionModule", "integrationItem", "pricingTier", "pricingComparisonRow", "testimonial", "blogPost"]])`,
+    );
+    return {
+      configured: true,
+      reachable: true,
+      dataset: sanityEnv.dataset,
+      apiVersion: sanityEnv.apiVersion,
+      documentCount: typeof count === 'number' ? count : 0,
+      mode: 'live-cdn',
+    };
+  } catch {
+    return {
+      configured: true,
+      reachable: false,
+      dataset: sanityEnv.dataset,
+      apiVersion: sanityEnv.apiVersion,
+      documentCount: 0,
+      mode: 'seed-fallback',
+    };
+  }
 }

@@ -1,6 +1,8 @@
 import {Link, useRouterState} from '@tanstack/react-router';
 import {Layers, Menu, X} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useState, type ReactNode} from 'react';
+import {SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import type {SiteSettingsData} from '@/lib/types';
 import {SEED_SITE_SETTINGS} from '@/sanity/seed';
 
@@ -43,12 +45,12 @@ export function SiteLayout({
   }, [mobileMenuOpen]);
 
   return (
-    <div className="bg-brand-surface text-brand-ink font-body flex min-h-screen flex-col">
+    <div className="bg-brand-surface text-brand-ink font-body flex min-h-screen flex-col overflow-x-clip">
       {/* Top Navigation Bar */}
       <header className="bg-brand-surface-sage/95 border-brand-border sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b px-4 backdrop-blur-sm sm:px-8 lg:px-12">
         <div className="flex min-w-0 items-center gap-6 lg:gap-10">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-            <div className="bg-brand-forest text-brand-lime flex h-8 w-8 shrink-0 items-center justify-center rounded-sm">
+          <Link to="/" className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <div className="bg-brand-forest text-brand-lime flex h-8 w-8 shrink-0 items-center justify-center rounded-sm transition-transform duration-200 group-hover:scale-105">
               <Layers className="h-4 w-4" aria-hidden="true" />
             </div>
             <span className="font-headline text-headline-sm text-brand-ink">
@@ -68,13 +70,18 @@ export function SiteLayout({
                   key={item.to}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`font-label text-label-md shrink-0 whitespace-nowrap transition-colors duration-150 ${
-                    isActive
-                      ? 'text-brand-forest decoration-brand-lime underline decoration-2 underline-offset-4'
-                      : 'text-brand-ink-muted hover:text-brand-ink'
+                  className={`font-label text-label-md relative shrink-0 py-1 whitespace-nowrap transition-colors duration-150 ${
+                    isActive ? 'text-brand-forest' : 'text-brand-ink-muted hover:text-brand-ink'
                   }`}
                 >
                   {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="scace-active-nav"
+                      transition={SCACE_SPRING}
+                      className="bg-brand-lime absolute right-0 bottom-0 left-0 h-0.5 rounded-full"
+                    />
+                  )}
                 </Link>
               );
             })}
@@ -84,13 +91,13 @@ export function SiteLayout({
         <div className="hidden shrink-0 items-center gap-3 md:flex">
           <Link
             to="/login"
-            className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-sage font-label text-label-md shrink-0 rounded-sm border px-4 py-2 whitespace-nowrap transition-colors duration-150"
+            className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-sage font-label text-label-md shrink-0 rounded-sm border px-4 py-2 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
           >
             Log In
           </Link>
           <Link
             to="/signup"
-            className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md shrink-0 rounded-sm px-4 py-2 whitespace-nowrap transition-colors duration-150"
+            className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md shrink-0 rounded-sm px-4 py-2 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
           >
             Start Now
           </Link>
@@ -102,53 +109,72 @@ export function SiteLayout({
           onClick={() => setOpenedPath((prev) => (prev === pathname ? null : pathname))}
           aria-expanded={mobileMenuOpen}
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="border-brand-border bg-brand-surface text-brand-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border md:hidden"
+          className="border-brand-border bg-brand-surface text-brand-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border transition-transform duration-150 active:scale-95 md:hidden"
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </header>
 
       {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="border-brand-border bg-brand-surface-sage flex flex-col gap-3 border-b px-4 py-4 md:hidden">
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-2">
-            {NAV_LINKS.map((item) => {
-              const isActive =
-                pathname === item.to || (item.to === '/blogs' && pathname.startsWith('/blogs'));
-              return (
+      <AnimatePresence initial={false}>
+        {mobileMenuOpen && (
+          <motion.div
+            key="mobile-drawer"
+            initial={{opacity: 0, height: 0}}
+            animate={{opacity: 1, height: 'auto'}}
+            exit={{opacity: 0, height: 0}}
+            transition={{duration: 0.22, ease: SCACE_EASE}}
+            className="border-brand-border bg-brand-surface-sage overflow-hidden border-b md:hidden"
+          >
+            <div className="flex flex-col gap-3 px-4 py-4">
+              <nav aria-label="Mobile Navigation" className="flex flex-col gap-2">
+                {NAV_LINKS.map((item) => {
+                  const isActive =
+                    pathname === item.to || (item.to === '/blogs' && pathname.startsWith('/blogs'));
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`font-label text-label-lg rounded-sm px-3 py-2.5 transition-colors duration-150 ${
+                        isActive
+                          ? 'bg-brand-surface text-brand-forest border-brand-border border'
+                          : 'text-brand-ink hover:bg-brand-surface'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="border-brand-border grid grid-cols-2 gap-2.5 border-t pt-2">
                 <Link
-                  key={item.to}
-                  to={item.to}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`font-label text-label-lg rounded-sm px-3 py-2.5 ${
-                    isActive
-                      ? 'bg-brand-surface text-brand-forest border-brand-border border'
-                      : 'text-brand-ink hover:bg-brand-surface'
-                  }`}
+                  to="/login"
+                  className="border-brand-border bg-brand-surface text-brand-ink font-label text-label-md rounded-sm border py-2.5 text-center transition-colors duration-150"
                 >
-                  {item.label}
+                  Log In
                 </Link>
-              );
-            })}
-          </nav>
-          <div className="border-brand-border grid grid-cols-2 gap-2.5 border-t pt-2">
-            <Link
-              to="/login"
-              className="border-brand-border bg-brand-surface text-brand-ink font-label text-label-md rounded-sm border py-2.5 text-center"
-            >
-              Log In
-            </Link>
-            <Link
-              to="/signup"
-              className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm py-2.5 text-center"
-            >
-              Start Now
-            </Link>
-          </div>
-        </div>
-      )}
+                <Link
+                  to="/signup"
+                  className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm py-2.5 text-center transition-colors duration-150"
+                >
+                  Start Now
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <main className={mainClassName}>{children}</main>
+      <motion.main
+        key={pathname}
+        initial={{opacity: 0.96, y: 4}}
+        animate={{opacity: 1, y: 0}}
+        transition={{duration: 0.2, ease: SCACE_EASE}}
+        className={mainClassName}
+      >
+        {children}
+      </motion.main>
 
       {/* Footer */}
       {fullFooter ? (

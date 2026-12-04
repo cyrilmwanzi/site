@@ -1,6 +1,8 @@
 import {createFileRoute, Link} from '@tanstack/react-router';
 import {ArrowRight, BookOpen, Search} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
+import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
@@ -80,7 +82,10 @@ function BlogsIndexPage() {
     <SiteLayout settings={settings} fullFooter>
       {/* Editorial Hero */}
       <section className="bg-brand-surface-sage hero-grid border-brand-border border-b px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
-        <div className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center">
+        <RevealBlock
+          immediate
+          className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 text-center"
+        >
           <div className="text-mono-sm text-brand-forest inline-flex items-center gap-2 font-mono uppercase">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             <span>SCACE JOURNAL · OPERATIONS &amp; ENGINEERING</span>
@@ -96,7 +101,7 @@ function BlogsIndexPage() {
             Practical guides from East African retail operators and Scace engineers on M-Pesa
             reconciliation, eTIMS tax signing, recipe BOMs, and Android floor workflows.
           </p>
-        </div>
+        </RevealBlock>
       </section>
 
       {/* Main Content */}
@@ -115,13 +120,20 @@ function BlogsIndexPage() {
                       setSelectedCategory(category);
                       trackEvent('blog_category_selected', {category});
                     }}
-                    className={`font-label text-label-md rounded-sm px-3.5 py-1.5 whitespace-nowrap transition-colors duration-150 ${
+                    className={`font-label text-label-md relative rounded-sm px-3.5 py-1.5 whitespace-nowrap transition-colors duration-150 ${
                       isSelected
-                        ? 'bg-brand-forest text-brand-surface'
+                        ? 'text-brand-surface'
                         : 'bg-brand-surface-sage border-brand-border text-brand-ink-muted hover:text-brand-ink border'
                     }`}
                   >
-                    {category}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="blogs-category-pill"
+                        transition={SCACE_SPRING}
+                        className="bg-brand-forest absolute inset-0 rounded-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
                   </button>
                 );
               })}
@@ -217,7 +229,12 @@ function BlogsIndexPage() {
 
           {/* Article Grid or Empty State */}
           {filteredPosts.length === 0 ? (
-            <div className="bg-brand-surface-sage border-brand-border flex flex-col items-center gap-3 rounded-lg border p-10 text-center">
+            <motion.div
+              initial={{opacity: 0, y: 8}}
+              animate={{opacity: 1, y: 0}}
+              transition={{duration: 0.2, ease: SCACE_EASE}}
+              className="bg-brand-surface-sage border-brand-border flex flex-col items-center gap-3 rounded-lg border p-10 text-center"
+            >
               <p className="font-title text-title-md text-brand-ink">
                 No articles matched your current filters.
               </p>
@@ -227,80 +244,92 @@ function BlogsIndexPage() {
                   setSelectedCategory('All');
                   setSearchQuery('');
                 }}
-                className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm px-4 py-2"
+                className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm px-4 py-2 transition-transform duration-150 active:scale-[0.98]"
               >
                 Reset Blog Filters
               </button>
-            </div>
+            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {gridPosts.map((post) => (
-                <article
-                  key={post.id}
-                  className="bg-brand-surface-sage border-brand-border flex flex-col justify-between overflow-hidden rounded-lg border"
-                >
-                  <div>
-                    <Link to="/blogs/$slug" params={{slug: post.slug}} className="block">
-                      <OptimizedImage
-                        media={post.coverMedia}
-                        width={640}
-                        height={360}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="border-brand-border h-44 w-full border-b object-cover"
-                        fallbackClassName="h-44 w-full border-b border-brand-border text-headline-sm"
-                      />
-                    </Link>
-                    <div className="flex flex-col gap-2.5 p-6">
-                      <div className="text-mono-sm text-brand-forest flex flex-wrap items-center gap-1.5 font-mono uppercase tabular-nums">
-                        <span>{post.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-brand-ink-muted">{post.readTime}</span>
+            <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {gridPosts.map((post) => (
+                  <motion.article
+                    layout
+                    key={post.id}
+                    initial={{opacity: 0, scale: 0.97}}
+                    animate={{opacity: 1, scale: 1}}
+                    exit={{opacity: 0, scale: 0.97}}
+                    whileHover={{y: -3}}
+                    transition={{duration: 0.22, ease: SCACE_EASE}}
+                    className="group bg-brand-surface-sage border-brand-border flex flex-col justify-between overflow-hidden rounded-lg border transition-shadow duration-150 hover:shadow-sm"
+                  >
+                    <div>
+                      <Link
+                        to="/blogs/$slug"
+                        params={{slug: post.slug}}
+                        className="block overflow-hidden"
+                      >
+                        <OptimizedImage
+                          media={post.coverMedia}
+                          width={640}
+                          height={360}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="border-brand-border h-44 w-full border-b object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          fallbackClassName="h-44 w-full border-b border-brand-border text-headline-sm"
+                        />
+                      </Link>
+                      <div className="flex flex-col gap-2.5 p-6">
+                        <div className="text-mono-sm text-brand-forest flex flex-wrap items-center gap-1.5 font-mono uppercase tabular-nums">
+                          <span>{post.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-brand-ink-muted">{post.readTime}</span>
+                        </div>
+                        <h3 className="font-headline text-headline-sm text-brand-ink text-balance">
+                          <Link
+                            to="/blogs/$slug"
+                            params={{slug: post.slug}}
+                            className="hover:text-brand-forest transition-colors"
+                          >
+                            {post.title}
+                          </Link>
+                        </h3>
+                        <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
+                          {post.excerpt}
+                        </p>
                       </div>
-                      <h3 className="font-headline text-headline-sm text-brand-ink text-balance">
-                        <Link
-                          to="/blogs/$slug"
-                          params={{slug: post.slug}}
-                          className="hover:text-brand-forest transition-colors"
-                        >
-                          {post.title}
-                        </Link>
-                      </h3>
-                      <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
-                        {post.excerpt}
-                      </p>
                     </div>
-                  </div>
 
-                  <div className="border-brand-border flex items-center justify-between gap-3 border-t px-6 py-4">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <OptimizedImage
-                        media={post.authorMedia}
-                        width={56}
-                        height={56}
-                        className="border-brand-border h-7 w-7 shrink-0 rounded-full border object-cover"
-                        fallbackClassName="h-7 w-7 shrink-0 rounded-full border border-brand-border text-[10px]"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-label text-label-md text-brand-ink truncate">
-                          {post.authorName}
-                        </p>
-                        <p className="text-mono-sm text-brand-ink-muted font-mono tabular-nums">
-                          {formatPublishedDate(post.publishedAt)}
-                        </p>
+                    <div className="border-brand-border flex items-center justify-between gap-3 border-t px-6 py-4">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <OptimizedImage
+                          media={post.authorMedia}
+                          width={56}
+                          height={56}
+                          className="border-brand-border h-7 w-7 shrink-0 rounded-full border object-cover"
+                          fallbackClassName="h-7 w-7 shrink-0 rounded-full border border-brand-border text-[10px]"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-label text-label-md text-brand-ink truncate">
+                            {post.authorName}
+                          </p>
+                          <p className="text-mono-sm text-brand-ink-muted font-mono tabular-nums">
+                            {formatPublishedDate(post.publishedAt)}
+                          </p>
+                        </div>
                       </div>
+                      <Link
+                        to="/blogs/$slug"
+                        params={{slug: post.slug}}
+                        className="font-label text-label-md text-brand-forest inline-flex shrink-0 items-center gap-1 whitespace-nowrap hover:underline"
+                      >
+                        <span>Read</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
                     </div>
-                    <Link
-                      to="/blogs/$slug"
-                      params={{slug: post.slug}}
-                      className="font-label text-label-md text-brand-forest inline-flex shrink-0 items-center gap-1 whitespace-nowrap hover:underline"
-                    >
-                      <span>Read</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
+                  </motion.article>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
 
           {/* Editorial Bottom CTA */}

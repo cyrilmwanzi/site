@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {buildWebpImageUrl, buildWebpSrcSet} from '@/sanity/image';
 import {fetchBlogPostBySlug, fetchBlogPosts} from '@/sanity/queries';
 import {
@@ -118,5 +118,145 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
       identifyUser('cashier-001@scace.co.ke', {role: 'cashier'});
       resetUser();
     }).not.toThrow();
+  });
+});
+
+describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
+  it('registers all 9 Sanity document schemas with WebP hotspot image fields', async () => {
+    const {sanitySchemaTypes} = await import('@/sanity/schemas');
+    const names = sanitySchemaTypes.map((schema) => schema.name);
+    expect(names).toEqual([
+      'siteSettings',
+      'homePage',
+      'solutionModule',
+      'integrationItem',
+      'pricingTier',
+      'pricingComparisonRow',
+      'testimonial',
+      'demoLead',
+      'blogPost',
+    ]);
+    expect(new Set(names).size).toBe(9);
+  });
+
+  it('configures Sanity Studio at /studio with singleton structure filtering', async () => {
+    const {default: studioConfig} = await import('../../sanity.config');
+    const singleConfig = Array.isArray(studioConfig) ? studioConfig[0] : studioConfig;
+    expect(singleConfig.basePath).toBe('/studio');
+    expect(singleConfig.title).toBe('Scace Operations CMS');
+    expect(singleConfig.schema?.types).toHaveLength(9);
+    expect((singleConfig.plugins ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('reports seed-fallback diagnostics safely when SANITY_PROJECT_ID is unset', async () => {
+    const {verifySanityConnection} = await import('@/sanity/client');
+    const health = await verifySanityConnection();
+    expect(health.configured).toBe(false);
+    expect(health.reachable).toBe(false);
+    expect(health.mode).toBe('seed-fallback');
+    expect(health.documentCount).toBe(0);
+    expect(health.dataset).toBe('production');
+  });
+
+  it('returns complete fallback datasets for home, solutions, integrations, pricing, and site settings', async () => {
+    const {
+      fetchSiteSettings,
+      fetchHomePage,
+      fetchSolutions,
+      fetchIntegrations,
+      fetchPricingData,
+      fetchBlogSlugs,
+    } = await import('@/sanity/queries');
+
+    const [settings, home, solutions, integrations, pricing, slugs] = await Promise.all([
+      fetchSiteSettings(),
+      fetchHomePage(),
+      fetchSolutions(),
+      fetchIntegrations(),
+      fetchPricingData(),
+      fetchBlogSlugs(),
+    ]);
+
+    expect(settings.brandName).toBe('Scace');
+    expect(home.partners.length).toBeGreaterThan(0);
+    expect(solutions).toHaveLength(5);
+    expect(integrations).toHaveLength(9);
+    expect(pricing.tiers).toHaveLength(3);
+    expect(pricing.comparisonRows).toHaveLength(4);
+    expect(slugs).toHaveLength(4);
+  });
+
+  it('normalizes partial live Sanity documents and reports live-cdn health when configured', async () => {
+    vi.resetModules();
+    vi.stubEnv('VITE_SANITY_PROJECT_ID', 'scace-live-test');
+    vi.stubEnv('VITE_SANITY_DATASET', 'production');
+
+    const mockFetch = vi.fn(async (query: string) => {
+      if (query.startsWith('count(')) {
+        return 14;
+      }
+      if (query.includes('_type == "solutionModule"')) {
+        return [{id: 'sol-1', title: 'Custom ERP'}];
+      }
+      if (query.includes('_type == "integrationItem"')) {
+        return [{id: 'int-1', name: 'M-Pesa Daraja'}];
+      }
+      if (query.includes('_type == "pricingTier"')) {
+        return [{id: 'tier-1', name: 'Starter Custom'}];
+      }
+      if (query.includes('_type == "pricingComparisonRow"')) {
+        return [{id: 'row-1', capability: 'Branch Sync'}];
+      }
+      if (query.includes('_type == "blogPost"') && !query.includes('defined(slug.current)')) {
+        return [{slug: 'live-sanity-post', title: 'Live Sanity Operations Note'}];
+      }
+      if (query.includes('_type == "homePage"')) {
+        return {heroHeadlineAccent: 'commerce'};
+      }
+      return null;
+    });
+
+    vi.doMock('@sanity/client', () => ({
+      createClient: vi.fn(() => ({
+        fetch: mockFetch,
+      })),
+    }));
+
+    const {verifySanityConnection} = await import('@/sanity/client');
+    const {
+      fetchSolutions,
+      fetchIntegrations,
+      fetchPricingData,
+      fetchBlogPosts: fetchLiveBlogPosts,
+      fetchHomePage,
+    } = await import('@/sanity/queries');
+
+    const health = await verifySanityConnection();
+    expect(health.configured).toBe(true);
+    expect(health.reachable).toBe(true);
+    expect(health.mode).toBe('live-cdn');
+    expect(health.documentCount).toBe(14);
+
+    const [solutions, integrations, pricing, posts, home] = await Promise.all([
+      fetchSolutions(),
+      fetchIntegrations(),
+      fetchPricingData(),
+      fetchLiveBlogPosts(),
+      fetchHomePage(),
+    ]);
+
+    expect(solutions[0].title).toBe('Custom ERP');
+    expect(Array.isArray(solutions[0].tags)).toBe(true);
+    expect(integrations[0].name).toBe('M-Pesa Daraja');
+    expect(pricing.tiers[0].name).toBe('Starter Custom');
+    expect(Array.isArray(pricing.tiers[0].features)).toBe(true);
+    expect(pricing.comparisonRows[0].capability).toBe('Branch Sync');
+    expect(posts[0].slug).toBe('live-sanity-post');
+    expect(home.heroHeadlineAccent).toBe('commerce');
+    expect(home.partners.length).toBeGreaterThan(0);
+
+    vi.unstubAllEnvs();
+    vi.doUnmock('@sanity/client');
+    vi.resetModules();
   });
 });

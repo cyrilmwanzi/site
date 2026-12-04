@@ -1,6 +1,8 @@
 import {createFileRoute, Link} from '@tanstack/react-router';
 import {ArrowLeftRight, Building2, CheckCircle2, PackageCheck, Plus} from 'lucide-react';
+import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
+import {SCACE_EASE} from '@/components/MotionPrimitives';
 import {SiteLayout} from '@/components/SiteLayout';
 import {buildRouteHead} from '@/lib/seo';
 import type {StockTransferItem} from '@/lib/types';
@@ -125,49 +127,60 @@ function ErpDashboardPage() {
         </div>
 
         {/* Optional Create Transfer Drawer */}
-        {showCreateForm && (
-          <div className="bg-brand-surface border-brand-border flex flex-col items-stretch gap-4 rounded-lg border p-5 sm:flex-row sm:items-end">
-            <div className="flex flex-1 flex-col gap-1.5">
-              <label htmlFor="trSku" className="font-label text-label-sm text-brand-ink">
-                Manifest Summary (from Central Hub · Nairobi)
-              </label>
-              <input
-                id="trSku"
-                type="text"
-                value={newSkuSummary}
-                onChange={(e) => setNewSkuSummary(e.target.value)}
-                placeholder="e.g. Baker Flour 50kg (x10), Yeast 500g (x20)"
-                className="border-brand-border bg-brand-surface font-body text-body-sm text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3 py-2 focus:ring-0"
-              />
-            </div>
-            <div className="flex w-full flex-col gap-1.5 sm:w-56">
-              <label htmlFor="trDest" className="font-label text-label-sm text-brand-ink">
-                Destination Branch
-              </label>
-              <select
-                id="trDest"
-                value={newDestination}
-                onChange={(e) => setNewDestination(e.target.value)}
-                className="border-brand-border bg-brand-surface font-body text-body-sm text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3 py-2 focus:ring-0"
-              >
-                {branches
-                  .filter((b) => b.id !== 'nbo-central')
-                  .map((b) => (
-                    <option key={b.id} value={b.name}>
-                      {b.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-            <button
-              type="button"
-              onClick={handleCreateTransfer}
-              className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md rounded-sm px-4 py-2 whitespace-nowrap"
+        <AnimatePresence initial={false}>
+          {showCreateForm && (
+            <motion.div
+              key="erp-transfer-drawer"
+              initial={{opacity: 0, height: 0}}
+              animate={{opacity: 1, height: 'auto'}}
+              exit={{opacity: 0, height: 0}}
+              transition={{duration: 0.22, ease: SCACE_EASE}}
+              className="overflow-hidden"
             >
-              Dispatch Transfer
-            </button>
-          </div>
-        )}
+              <div className="bg-brand-surface border-brand-border flex flex-col items-stretch gap-4 rounded-lg border p-5 sm:flex-row sm:items-end">
+                <div className="flex flex-1 flex-col gap-1.5">
+                  <label htmlFor="trSku" className="font-label text-label-sm text-brand-ink">
+                    Manifest Summary (from Central Hub · Nairobi)
+                  </label>
+                  <input
+                    id="trSku"
+                    type="text"
+                    value={newSkuSummary}
+                    onChange={(e) => setNewSkuSummary(e.target.value)}
+                    placeholder="e.g. Baker Flour 50kg (x10), Yeast 500g (x20)"
+                    className="border-brand-border bg-brand-surface font-body text-body-sm text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3 py-2 focus:ring-0"
+                  />
+                </div>
+                <div className="flex w-full flex-col gap-1.5 sm:w-56">
+                  <label htmlFor="trDest" className="font-label text-label-sm text-brand-ink">
+                    Destination Branch
+                  </label>
+                  <select
+                    id="trDest"
+                    value={newDestination}
+                    onChange={(e) => setNewDestination(e.target.value)}
+                    className="border-brand-border bg-brand-surface font-body text-body-sm text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3 py-2 focus:ring-0"
+                  >
+                    {branches
+                      .filter((b) => b.id !== 'nbo-central')
+                      .map((b) => (
+                        <option key={b.id} value={b.name}>
+                          {b.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCreateTransfer}
+                  className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md rounded-sm px-4 py-2 whitespace-nowrap transition-transform duration-150 active:scale-[0.98]"
+                >
+                  Dispatch Transfer
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* KPI Summary Strip */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

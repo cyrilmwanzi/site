@@ -1,7 +1,7 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 import {captureException} from '@/lib/sentry';
-import {getSanityWriteClient} from '@/sanity/client';
+import {getSanityWriteClient, verifySanityConnection} from '@/sanity/client';
 import {isSanityConfigured} from '@/sanity/env';
 import {
   fetchBlogPostBySlug,
@@ -19,6 +19,10 @@ export const getSiteSettingsFn = createServerFn({method: 'GET'}).handler(async (
     settings: await fetchSiteSettings(),
     sanityConnected: isSanityConfigured(),
   };
+});
+
+export const getSanityHealthFn = createServerFn({method: 'GET'}).handler(async () => {
+  return verifySanityConnection();
 });
 
 export const getHomePageFn = createServerFn({method: 'GET'}).handler(async () => {

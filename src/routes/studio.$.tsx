@@ -11,6 +11,8 @@ import {
   SEED_SOLUTIONS,
 } from '@/sanity/seed';
 
+import {getSanityHealthFn} from '@/server/cms.functions';
+
 const StudioCanvas = lazy(async () => {
   const [{Studio}, {default: config}] = await Promise.all([
     import('sanity'),
@@ -28,6 +30,7 @@ const StudioCanvas = lazy(async () => {
 });
 
 export const Route = createFileRoute('/studio/$')({
+  loader: () => getSanityHealthFn(),
   head: () =>
     buildRouteHead({
       title: 'Sanity Studio — Scace Content Management',
@@ -39,6 +42,7 @@ export const Route = createFileRoute('/studio/$')({
 });
 
 function StudioRoutePage() {
+  const health = Route.useLoaderData();
   const configured = isSanityConfigured();
 
   if (!configured) {
@@ -65,7 +69,9 @@ function StudioRoutePage() {
           <div className="bg-brand-surface border-brand-border flex flex-col gap-4 rounded-lg border p-6 sm:p-8">
             <div className="text-mono-sm text-brand-forest flex items-center gap-2 font-mono">
               <Database className="h-4 w-4" aria-hidden="true" />
-              <span>SANITY STUDIO · LOCAL SEED FALLBACK ACTIVE</span>
+              <span>
+                SANITY STUDIO · {health.mode.toUpperCase()} · {health.dataset} ({health.apiVersion})
+              </span>
             </div>
             <h1 className="font-headline text-headline-md text-brand-ink">
               Connect your Sanity Project ID to enable live Studio editing at /studio
