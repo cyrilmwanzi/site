@@ -6,7 +6,7 @@ import {nitro} from 'nitro/vite';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-const siteHost = process.env.APP_URL || 'https://scace.co.ke';
+const siteHost = process.env.APP_URL || 'https://scace.io';
 
 export default defineConfig({
   resolve: {

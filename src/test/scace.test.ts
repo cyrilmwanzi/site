@@ -53,15 +53,15 @@ describe('Automated Sitemap & Robots.txt Generation', () => {
     const entries = buildPublicSitemapEntries(
       SEED_BLOG_POSTS.map((post) => ({slug: post.slug, publishedAt: post.publishedAt})),
     );
-    const xml = buildSitemapXml('https://scace.co.ke', entries, '2026-11-30');
+    const xml = buildSitemapXml('https://scace.io', entries, '2026-11-30');
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
-    expect(xml).toContain('<loc>https://scace.co.ke</loc>');
-    expect(xml).toContain('<loc>https://scace.co.ke/solutions</loc>');
-    expect(xml).toContain('<loc>https://scace.co.ke/integrations</loc>');
-    expect(xml).toContain('<loc>https://scace.co.ke/pricing</loc>');
-    expect(xml).toContain('<loc>https://scace.co.ke/blogs</loc>');
-    expect(xml).toContain(`<loc>https://scace.co.ke/blogs/${SEED_BLOG_POSTS[0].slug}</loc>`);
-    expect(xml).toContain('<loc>https://scace.co.ke/demo</loc>');
+    expect(xml).toContain('<loc>https://scace.io</loc>');
+    expect(xml).toContain('<loc>https://scace.io/solutions</loc>');
+    expect(xml).toContain('<loc>https://scace.io/integrations</loc>');
+    expect(xml).toContain('<loc>https://scace.io/pricing</loc>');
+    expect(xml).toContain('<loc>https://scace.io/blogs</loc>');
+    expect(xml).toContain(`<loc>https://scace.io/blogs/${SEED_BLOG_POSTS[0].slug}</loc>`);
+    expect(xml).toContain('<loc>https://scace.io/demo</loc>');
     expect(xml).toContain('<lastmod>2026-11-30</lastmod>');
   });
 
@@ -70,9 +70,9 @@ describe('Automated Sitemap & Robots.txt Generation', () => {
   });
 
   it('generates robots.txt disallowing studio/auth routes and linking sitemap', () => {
-    const robots = buildRobotsTxt('https://scace.co.ke');
+    const robots = buildRobotsTxt('https://scace.io');
     expect(robots).toContain('Disallow: /studio');
-    expect(robots).toContain('Sitemap: https://scace.co.ke/sitemap.xml');
+    expect(robots).toContain('Sitemap: https://scace.io/sitemap.xml');
   });
 });
 
@@ -105,7 +105,7 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
     expect(() => {
       captureException(new Error('Test operational error'), {module: 'test'});
       captureMessage('Test informational operational breadcrumb', 'info');
-      setSentryUser({id: 'usr-123', email: 'test@scace.co.ke'});
+      setSentryUser({id: 'usr-123', email: 'test@scace.io'});
       addBreadcrumb({category: 'test', message: 'Test breadcrumb'});
     }).not.toThrow();
   });
@@ -114,8 +114,8 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
     const {trackEvent, trackPageView, identifyUser, resetUser} = await import('@/lib/posthog');
     expect(() => {
       trackEvent('pricing_plan_selected', {tier: 'Growth'});
-      trackPageView('https://scace.co.ke/pricing', {path: '/pricing'});
-      identifyUser('cashier-001@scace.co.ke', {role: 'cashier'});
+      trackPageView('https://scace.io/pricing', {path: '/pricing'});
+      identifyUser('cashier-001@scace.io', {role: 'cashier'});
       resetUser();
     }).not.toThrow();
   });

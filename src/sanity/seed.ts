@@ -11,7 +11,7 @@ import type {
 
 export const SEED_SITE_SETTINGS: SiteSettingsData = {
   brandName: 'Scace',
-  contactEmail: 'hello@scace.co.ke',
+  contactEmail: 'info@scace.io',
   contactPhone: '+254 712 409 419',
   regionsLabel: 'Nairobi · Kampala · Kigali',
   copyrightText: '© 2026 Scace Operations Cloud. All rights reserved.',

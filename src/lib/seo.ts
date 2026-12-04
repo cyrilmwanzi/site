@@ -8,7 +8,7 @@ export interface RouteSeoInput {
   jsonLd?: Record<string, unknown>;
 }
 
-const DEFAULT_SITE_URL = 'https://scace.co.ke';
+const DEFAULT_SITE_URL = 'https://scace.io';
 
 export function getCanonicalBaseUrl(): string {
   if (typeof process !== 'undefined' && process.env?.APP_URL) {
@@ -78,7 +78,7 @@ export const SCACE_ORGANIZATION_JSONLD = {
   provider: {
     '@type': 'Organization',
     name: 'Scace Operations Cloud',
-    email: 'hello@scace.co.ke',
+    email: 'info@scace.io',
     telephone: '+254 712 409 419',
     areaServed: ['KE', 'UG', 'RW'],
   },

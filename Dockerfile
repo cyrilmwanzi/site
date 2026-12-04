@@ -11,7 +11,7 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG APP_URL=https://scace.co.ke
+ARG APP_URL=https://scace.io
 ARG VITE_SANITY_PROJECT_ID=""
 ARG VITE_SANITY_DATASET=production
 ARG VITE_SANITY_API_VERSION=2025-02-01
