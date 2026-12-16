@@ -1,7 +1,7 @@
 services:
   app:
     image: ${IMAGE:-ghcr.io/site/site:latest}
-    container_name: scace-app
+    container_name: scace-site
     restart: unless-stopped
     pull_policy: always
     environment:

@@ -401,5 +401,8 @@ describe('Docker Compose Production & Reverse Proxy Deployment', () => {
     // Verify healthcheck and internal network for reverse proxy
     expect(composeContent).toContain('healthcheck:');
     expect(composeContent).toContain('proxy_net');
+
+    // Verify container name
+    expect(composeContent).toContain('container_name: scace-site');
   });
 });
