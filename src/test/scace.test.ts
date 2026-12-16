@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import {describe, expect, it, vi} from 'vitest';
 import {mergeRouteSeo} from '@/lib/seo';
 import {buildWebpImageUrl, buildWebpSrcSet} from '@/sanity/image';
@@ -375,5 +377,29 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     vi.unstubAllEnvs();
     vi.doUnmock('@sanity/client');
     vi.resetModules();
+  });
+});
+
+describe('Docker Compose Production & Reverse Proxy Deployment', () => {
+  it('defines a valid docker-compose.yml pulling the image from ghcr.io without exposing ports', () => {
+    const composePath = path.resolve(process.cwd(), 'docker-compose.yml');
+    expect(fs.existsSync(composePath)).toBe(true);
+
+    const composeContent = fs.readFileSync(composePath, 'utf8');
+
+    // Verify it pulls from ghcr.io
+    expect(composeContent).toContain('ghcr.io');
+    expect(composeContent).toMatch(/image:\s*\$\{IMAGE:-ghcr\.io\/[^}]+\}/);
+
+    // Verify pull policy is always to pull latest image from ghcr.io
+    expect(composeContent).toContain('pull_policy: always');
+
+    // Verify ports are not exposed or published to the host
+    expect(composeContent).not.toMatch(/^\s*ports:\s*$/m);
+    expect(composeContent).not.toMatch(/^\s*expose:\s*$/m);
+
+    // Verify healthcheck and internal network for reverse proxy
+    expect(composeContent).toContain('healthcheck:');
+    expect(composeContent).toContain('proxy_net');
   });
 });

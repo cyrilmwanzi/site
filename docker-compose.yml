@@ -1,0 +1,34 @@
+services:
+  app:
+    image: ${IMAGE:-ghcr.io/site/site:latest}
+    container_name: scace-app
+    restart: unless-stopped
+    pull_policy: always
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOST=0.0.0.0
+      - APP_URL=${APP_URL:-https://scace.io}
+      - VITE_SANITY_PROJECT_ID=${VITE_SANITY_PROJECT_ID:-}
+      - VITE_SANITY_DATASET=${VITE_SANITY_DATASET:-production}
+      - VITE_SANITY_API_VERSION=${VITE_SANITY_API_VERSION:-2025-02-01}
+      - SANITY_API_TOKEN=${SANITY_API_TOKEN:-}
+      - VITE_SENTRY_DSN=${VITE_SENTRY_DSN:-}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - VITE_POSTHOG_KEY=${VITE_POSTHOG_KEY:-}
+      - VITE_POSTHOG_HOST=${VITE_POSTHOG_HOST:-https://us.i.posthog.com}
+    # Ports are intentionally not published or exposed to the host machine.
+    # The application is deployed behind a reverse proxy (e.g. Nginx, Traefik, Caddy)
+    # which routes incoming HTTP/HTTPS traffic to this container on port 3000 via the shared network.
+    networks:
+      - proxy_net
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/robots.txt']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  proxy_net:
+    name: ${PROXY_NETWORK:-proxy_net}
