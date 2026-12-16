@@ -143,7 +143,7 @@ export const SEED_HOME_PAGE: HomePageData = {
   heroDescription:
     'Replace disconnected spreadsheets and legacy tills. Scace connects multi-branch inventory, M-Pesa-native POS registers, recipe-driven manufacturing, Android shift rosters, and enterprise authentication in one real-time ledger.',
   primaryCtaLabel: 'Start 14-Day Free Trial',
-  primaryCtaTo: 'https://auth.scace.io/signup',
+  primaryCtaTo: 'https://auth.scace.io/sign-up',
   secondaryCtaLabel: 'Schedule Live Demo',
   secondaryCtaTo: '/demo',
   partnerCaption: 'Powering 148+ high-volume\nretail & manufacturing teams',
@@ -538,7 +538,7 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
     metricValue: '100% Scoped',
     metricSubtext: 'Audit-logged across branches',
     ctaLabel: 'Explore Access Portal',
-    ctaTo: 'https://auth.scace.io/login',
+    ctaTo: 'https://auth.scace.io/sign-in',
     compactGroup: true,
   },
 ];
@@ -1054,7 +1054,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
       'M-Pesa STK Push & Workforce App',
     ],
     ctaLabel: 'Start Starter Trial',
-    ctaTo: 'https://auth.scace.io/signup',
+    ctaTo: 'https://auth.scace.io/sign-up',
   },
   {
     id: 'growth',
@@ -1069,7 +1069,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
       'KRA eTIMS & QuickBooks sync',
     ],
     ctaLabel: 'Start Growth Trial',
-    ctaTo: 'https://auth.scace.io/signup',
+    ctaTo: 'https://auth.scace.io/sign-up',
     featured: true,
     badgeText: 'Most Popular',
   },

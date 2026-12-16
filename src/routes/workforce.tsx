@@ -208,7 +208,7 @@ function WorkforcePage() {
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'workforce_hero',
@@ -216,7 +216,7 @@ function WorkforcePage() {
                   });
                   trackNavigationClick({
                     label: workforce.primaryCtaLabel,
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'hero',
                   });
                 }}
@@ -847,7 +847,7 @@ function WorkforcePage() {
             </div>
             <div className="flex flex-col gap-3">
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'workforce_bottom_card',
@@ -855,7 +855,7 @@ function WorkforcePage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day Free Trial',
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'cta_banner',
                   });
                 }}

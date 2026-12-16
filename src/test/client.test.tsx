@@ -172,11 +172,14 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     expect(container.textContent).toContain('Live Multi-Branch Snapshot');
     expect(container.textContent).not.toContain('Something interrupted this view');
 
-    // Verify header auth links route to external auth.scace.io
-    const loginHref = container.querySelector('a[href="https://auth.scace.io/login"]');
-    const signupHref = container.querySelector('a[href="https://auth.scace.io/signup"]');
+    // Verify header auth links route to external auth.scace.io/sign-in and /sign-up
+    const loginHref = container.querySelector('a[href="https://auth.scace.io/sign-in"]');
+    const signupHref = container.querySelector('a[href="https://auth.scace.io/sign-up"]');
     expect(loginHref).toBeTruthy();
     expect(signupHref).toBeTruthy();
+    expect(container.querySelector('a[href="/studio"]')).toBeNull();
+    expect(container.textContent).not.toContain('Sanity Studio CMS');
+    expect(container.textContent).not.toContain('CMS Studio');
 
     // Verify mobile navigation renders as a fixed overlay drawer on toggle
     const mobileMenuBtn = container.querySelector('button[aria-label="Open navigation menu"]');

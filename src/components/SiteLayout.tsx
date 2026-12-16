@@ -453,13 +453,6 @@ export function SiteLayout({
                 >
                   All Options
                 </Link>
-                <Link
-                  to="/studio/$"
-                  params={{_splat: ''}}
-                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
-                >
-                  Sanity Studio CMS
-                </Link>
               </div>
 
               <div className="flex flex-col gap-2.5 lg:col-span-2">
@@ -555,13 +548,6 @@ export function SiteLayout({
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Get a Demo
-                </Link>
-                <Link
-                  to="/studio/$"
-                  params={{_splat: ''}}
-                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
-                >
-                  CMS Studio
                 </Link>
               </div>
             </div>

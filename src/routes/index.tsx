@@ -991,11 +991,11 @@ function HomePage() {
               Schedule Live Demo
             </Link>
             <a
-              href="https://auth.scace.io/signup"
+              href="https://auth.scace.io/sign-up"
               onClick={() =>
                 trackNavigationClick({
                   label: 'Start 14-Day Free Trial',
-                  destination: 'https://auth.scace.io/signup',
+                  destination: 'https://auth.scace.io/sign-up',
                   area: 'cta_banner',
                 })
               }

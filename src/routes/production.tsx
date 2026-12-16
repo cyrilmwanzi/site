@@ -299,7 +299,7 @@ function ProductionFloorPage() {
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'production_hero',
@@ -307,7 +307,7 @@ function ProductionFloorPage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day Production Trial',
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'hero',
                   });
                 }}
@@ -891,7 +891,7 @@ function ProductionFloorPage() {
             </div>
             <div className="flex flex-col gap-3">
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'production_bottom_card',
@@ -899,7 +899,7 @@ function ProductionFloorPage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day Free Trial',
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'cta_banner',
                   });
                 }}

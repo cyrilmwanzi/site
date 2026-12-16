@@ -153,11 +153,11 @@ function IndustryDetailPage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() =>
                   trackNavigationClick({
                     label: 'Start 14-Day Trial',
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'hero',
                   })
                 }

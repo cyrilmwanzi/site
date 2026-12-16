@@ -350,14 +350,14 @@ function BlogsIndexPage() {
           <div className="bg-brand-forest-deep text-brand-on-dark flex flex-col items-start justify-between gap-6 rounded-xl p-6 sm:p-8 md:flex-row md:items-center">
             <div className="flex flex-col gap-1.5">
               <span className="text-mono-sm text-brand-lime font-mono uppercase">
-                SANITY CMS + LIVE WALKTHROUGH
+                LIVE OPERATIONS WALKTHROUGH
               </span>
               <h2 className="font-headline text-headline-md text-brand-on-dark text-balance">
                 Want to see these workflows running across your branches?
               </h2>
               <p className="font-body text-body-sm text-brand-on-dark-muted max-w-[540px]">
-                Book a 25-minute technical walkthrough or publish new articles directly from Scace
-                Sanity Studio.
+                Book a 25-minute technical walkthrough with our Kenyan team or explore how each
+                Scace module fits your floor.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">

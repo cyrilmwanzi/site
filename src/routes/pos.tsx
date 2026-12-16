@@ -317,7 +317,7 @@ function PosRegisterPage() {
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'pos_hero',
@@ -325,7 +325,7 @@ function PosRegisterPage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day POS Trial',
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'hero',
                   });
                 }}
@@ -943,7 +943,7 @@ function PosRegisterPage() {
             </div>
             <div className="flex flex-col gap-3">
               <a
-                href="https://auth.scace.io/signup"
+                href="https://auth.scace.io/sign-up"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'pos_bottom_card',
@@ -951,7 +951,7 @@ function PosRegisterPage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day Free Trial',
-                    destination: 'https://auth.scace.io/signup',
+                    destination: 'https://auth.scace.io/sign-up',
                     area: 'cta_banner',
                   });
                 }}

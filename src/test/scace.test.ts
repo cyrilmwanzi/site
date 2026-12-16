@@ -123,8 +123,9 @@ describe('Scace Seed Content, Industries & Blogs Completeness', () => {
     expect(SEED_SOLUTIONS).toHaveLength(6);
     expect(SEED_SOLUTIONS.some((mod) => mod.id === 'erp')).toBe(false);
     expect(SEED_SOLUTIONS.find((mod) => mod.id === 'auth')?.ctaTo).toBe(
-      'https://auth.scace.io/login',
+      'https://auth.scace.io/sign-in',
     );
+    expect(SEED_HOME_PAGE.primaryCtaTo).toBe('https://auth.scace.io/sign-up');
     expect(SEED_WORKFORCE_PAGE.features).toHaveLength(4);
     expect(SEED_INDUSTRIES).toHaveLength(4);
     expect(SEED_INTEGRATIONS).toHaveLength(9);
@@ -192,7 +193,7 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
       trackPageView('https://scace.io/industries/bakery', {path: '/industries/bakery'});
       trackNavigationClick({
         label: 'Start 14-Day Free Trial',
-        destination: '/signup',
+        destination: 'https://auth.scace.io/sign-up',
         area: 'hero',
       });
       flushCurrentRouteDwell('pagehide');

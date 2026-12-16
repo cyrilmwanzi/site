@@ -547,7 +547,7 @@ function SolutionsPage() {
                   Book a Storefront Walkthrough
                 </Link>
                 <a
-                  href="https://auth.scace.io/signup"
+                  href="https://auth.scace.io/sign-up"
                   className="border-brand-border bg-brand-surface-sage text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
                 >
                   Start 14-Day Free Trial
