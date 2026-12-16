@@ -152,19 +152,19 @@ function IndustryDetailPage() {
                 <span>Walk Through This Setup</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                to="/signup"
+              <a
+                href="https://auth.scace.io/signup"
                 onClick={() =>
                   trackNavigationClick({
                     label: 'Start 14-Day Trial',
-                    destination: '/signup',
+                    destination: 'https://auth.scace.io/signup',
                     area: 'hero',
                   })
                 }
                 className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg inline-flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-colors"
               >
                 Start 14-Day Free Trial
-              </Link>
+              </a>
             </div>
           </RevealBlock>
 

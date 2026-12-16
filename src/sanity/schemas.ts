@@ -604,11 +604,113 @@ export const blogPostSchema = defineType({
   ],
 });
 
+export const workforcePageSchema = defineType({
+  name: 'workforcePage',
+  title: 'Workforce Android Page',
+  type: 'document',
+  fields: [
+    defineField({name: 'heroEyebrow', title: 'Hero Eyebrow', type: 'string'}),
+    defineField({name: 'heroHeadlinePrefix', title: 'Hero Headline Prefix', type: 'string'}),
+    defineField({
+      name: 'heroHeadlineAccent',
+      title: 'Hero Headline Underlined Word',
+      type: 'string',
+    }),
+    defineField({name: 'heroHeadlineSuffix', title: 'Hero Headline Suffix', type: 'string'}),
+    defineField({name: 'heroDescription', title: 'Hero Description', type: 'text', rows: 3}),
+    defineField({name: 'primaryCtaLabel', title: 'Primary CTA Label', type: 'string'}),
+    defineField({name: 'secondaryCtaLabel', title: 'Secondary CTA Label', type: 'string'}),
+    defineField({name: 'androidVersionBadge', title: 'Android Companion Label', type: 'string'}),
+    defineField({name: 'deviceBranchLabel', title: 'Preview Device Branch Label', type: 'string'}),
+    defineField({name: 'featuresEyebrow', title: 'Features Section Eyebrow', type: 'string'}),
+    defineField({name: 'featuresHeadline', title: 'Features Section Headline', type: 'string'}),
+    defineField({
+      name: 'featuresDescription',
+      title: 'Features Section Description',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'features',
+      title: 'Workforce Feature Pillars',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'id', title: 'Feature ID', type: 'string'}),
+            defineField({name: 'tag', title: 'Short Category Label', type: 'string'}),
+            defineField({name: 'title', title: 'Feature Title', type: 'string'}),
+            defineField({name: 'description', title: 'Feature Explanation', type: 'text', rows: 3}),
+            defineField({name: 'metricLabel', title: 'Metric Label', type: 'string'}),
+            defineField({name: 'metricValue', title: 'Metric Value', type: 'string'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({name: 'floorConsoleEyebrow', title: 'Console Section Eyebrow', type: 'string'}),
+    defineField({name: 'floorConsoleHeadline', title: 'Console Section Headline', type: 'string'}),
+    defineField({
+      name: 'floorConsoleDescription',
+      title: 'Console Section Description',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'checklistTemplates',
+      title: 'Android Shift Checklist Items',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'id', title: 'Checklist Item ID', type: 'string'}),
+            defineField({name: 'title', title: 'Checklist Task', type: 'string'}),
+            defineField({
+              name: 'windowLabel',
+              title: 'Shift Window (e.g. 05:30 AM)',
+              type: 'string',
+            }),
+            defineField({name: 'station', title: 'Station / Area', type: 'string'}),
+            defineField({name: 'completed', title: 'Default Completed', type: 'boolean'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({name: 'proofQuote', title: 'Operations Testimonial Quote', type: 'text', rows: 3}),
+    defineField({name: 'proofAuthor', title: 'Testimonial Author', type: 'string'}),
+    defineField({name: 'proofRole', title: 'Author Role & Organization', type: 'string'}),
+    defineField({
+      name: 'proofAvatar',
+      title: 'Testimonial Author Portrait (Served as WebP)',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Alternative Text', type: 'string'})],
+    }),
+    defineField({
+      name: 'showcaseImage',
+      title: 'Floor Operations Showcase Image (Served as WebP)',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Alternative Text', type: 'string'})],
+    }),
+    defineField({name: 'ctaEyebrow', title: 'Bottom CTA Eyebrow', type: 'string'}),
+    defineField({name: 'ctaHeadline', title: 'Bottom CTA Headline', type: 'string'}),
+    defineField({name: 'ctaDescription', title: 'Bottom CTA Description', type: 'text', rows: 2}),
+    defineField({
+      name: 'seo',
+      title: 'Workforce Page SEO & OpenGraph',
+      type: 'seoMetadata',
+    }),
+  ],
+});
+
 export const sanitySchemaTypes = [
   seoMetadataSchema,
   siteSettingsSchema,
   pageSeoSchema,
   homePageSchema,
+  workforcePageSchema,
   solutionModuleSchema,
   industryPageSchema,
   integrationItemSchema,

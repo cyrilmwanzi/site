@@ -15,6 +15,7 @@ import {
   fetchSiteSettings,
   fetchSolutions,
   fetchSuiteOperationalData,
+  fetchWorkforcePage,
 } from '@/sanity/queries';
 
 export const getSiteSettingsFn = createServerFn({method: 'GET'}).handler(async () => {
@@ -107,6 +108,16 @@ export const getSuiteDataFn = createServerFn({method: 'GET'})
     ]);
     return {settings, suite, seo};
   });
+
+export const getWorkforcePageFn = createServerFn({method: 'GET'}).handler(async () => {
+  const [settings, suite, workforce, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchSuiteOperationalData(),
+    fetchWorkforcePage(),
+    fetchPageSeo('/workforce'),
+  ]);
+  return {settings, suite, workforce, seo};
+});
 
 export const getDemoPageFn = createServerFn({method: 'GET'}).handler(async () => {
   const [settings, seo] = await Promise.all([fetchSiteSettings(), fetchPageSeo('/demo')]);

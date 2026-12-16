@@ -316,8 +316,8 @@ function PosRegisterPage() {
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-              <Link
-                to="/signup"
+              <a
+                href="https://auth.scace.io/signup"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'pos_hero',
@@ -325,7 +325,7 @@ function PosRegisterPage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day POS Trial',
-                    destination: '/signup',
+                    destination: 'https://auth.scace.io/signup',
                     area: 'hero',
                   });
                 }}
@@ -333,7 +333,7 @@ function PosRegisterPage() {
               >
                 <span>Start 14-Day POS Trial</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
+              </a>
               <button
                 type="button"
                 onClick={scrollToSandbox}
@@ -942,8 +942,8 @@ function PosRegisterPage() {
               </p>
             </div>
             <div className="flex flex-col gap-3">
-              <Link
-                to="/signup"
+              <a
+                href="https://auth.scace.io/signup"
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'pos_bottom_card',
@@ -951,14 +951,14 @@ function PosRegisterPage() {
                   });
                   trackNavigationClick({
                     label: 'Start 14-Day Free Trial',
-                    destination: '/signup',
+                    destination: 'https://auth.scace.io/signup',
                     area: 'cta_banner',
                   });
                 }}
                 className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm px-5 py-3 font-semibold whitespace-nowrap transition-colors"
               >
                 Start 14-Day Free Trial
-              </Link>
+              </a>
               <Link
                 to="/demo"
                 onClick={() => {

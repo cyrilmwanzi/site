@@ -17,6 +17,7 @@ import {
   SEED_PRICING_TIERS,
   SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
+  SEED_WORKFORCE_PAGE,
 } from '@/sanity/seed';
 import {
   buildPublicSitemapEntries,
@@ -119,6 +120,10 @@ describe('Scace Seed Content, Industries & Blogs Completeness', () => {
   it('contains 6 non-ERP modular options, 4 industry playbooks, 9 integrations, 3 pricing tiers, and comparison rows', () => {
     expect(SEED_SOLUTIONS).toHaveLength(6);
     expect(SEED_SOLUTIONS.some((mod) => mod.id === 'erp')).toBe(false);
+    expect(SEED_SOLUTIONS.find((mod) => mod.id === 'auth')?.ctaTo).toBe(
+      'https://auth.scace.io/login',
+    );
+    expect(SEED_WORKFORCE_PAGE.features).toHaveLength(4);
     expect(SEED_INDUSTRIES).toHaveLength(4);
     expect(SEED_INTEGRATIONS).toHaveLength(9);
     expect(SEED_PRICING_TIERS).toHaveLength(3);
@@ -196,7 +201,7 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
 });
 
 describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
-  it('registers all 12 Sanity schemas including seoMetadata, pageSeo, and industryPage', async () => {
+  it('registers all 13 Sanity schemas including workforcePage, seoMetadata, pageSeo, and industryPage', async () => {
     const {sanitySchemaTypes} = await import('@/sanity/schemas');
     const names = sanitySchemaTypes.map((schema) => schema.name);
     expect(names).toEqual([
@@ -204,6 +209,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       'siteSettings',
       'pageSeo',
       'homePage',
+      'workforcePage',
       'solutionModule',
       'industryPage',
       'integrationItem',
@@ -213,7 +219,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       'demoLead',
       'blogPost',
     ]);
-    expect(new Set(names).size).toBe(12);
+    expect(new Set(names).size).toBe(13);
   });
 
   it('configures Sanity Studio at /studio with singleton structure filtering', async () => {
@@ -221,7 +227,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     const singleConfig = Array.isArray(studioConfig) ? studioConfig[0] : studioConfig;
     expect(singleConfig.basePath).toBe('/studio');
     expect(singleConfig.title).toBe('Scace Operations CMS');
-    expect(singleConfig.schema?.types).toHaveLength(12);
+    expect(singleConfig.schema?.types).toHaveLength(13);
     expect((singleConfig.plugins ?? []).length).toBeGreaterThanOrEqual(2);
   });
 
@@ -239,6 +245,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     const {
       fetchSiteSettings,
       fetchHomePage,
+      fetchWorkforcePage,
       fetchSolutions,
       fetchIndustries: fetchSeedIndustries,
       fetchIntegrations,
@@ -247,20 +254,31 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       fetchIndustrySlugs,
     } = await import('@/sanity/queries');
 
-    const [settings, home, solutions, industries, integrations, pricing, slugs, indSlugs] =
-      await Promise.all([
-        fetchSiteSettings(),
-        fetchHomePage(),
-        fetchSolutions(),
-        fetchSeedIndustries(),
-        fetchIntegrations(),
-        fetchPricingData(),
-        fetchBlogSlugs(),
-        fetchIndustrySlugs(),
-      ]);
+    const [
+      settings,
+      home,
+      workforce,
+      solutions,
+      industries,
+      integrations,
+      pricing,
+      slugs,
+      indSlugs,
+    ] = await Promise.all([
+      fetchSiteSettings(),
+      fetchHomePage(),
+      fetchWorkforcePage(),
+      fetchSolutions(),
+      fetchSeedIndustries(),
+      fetchIntegrations(),
+      fetchPricingData(),
+      fetchBlogSlugs(),
+      fetchIndustrySlugs(),
+    ]);
 
     expect(settings.brandName).toBe('Scace');
     expect(home.partners.length).toBeGreaterThan(0);
+    expect(workforce.features).toHaveLength(4);
     expect(solutions).toHaveLength(6);
     expect(industries).toHaveLength(4);
     expect(integrations).toHaveLength(9);
@@ -300,6 +318,9 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       if (query.includes('_type == "homePage"')) {
         return {heroHeadlineAccent: 'commerce'};
       }
+      if (query.includes('_type == "workforcePage"')) {
+        return {heroHeadlineAccent: 'rosters', androidVersionBadge: 'Android 14 Live'};
+      }
       return null;
     });
 
@@ -317,6 +338,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       fetchPricingData,
       fetchBlogPosts: fetchLiveBlogPosts,
       fetchHomePage,
+      fetchWorkforcePage,
     } = await import('@/sanity/queries');
 
     const health = await verifySanityConnection();
@@ -325,14 +347,16 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     expect(health.mode).toBe('live-cdn');
     expect(health.documentCount).toBe(18);
 
-    const [solutions, industries, integrations, pricing, posts, home] = await Promise.all([
-      fetchSolutions(),
-      fetchLiveIndustries(),
-      fetchIntegrations(),
-      fetchPricingData(),
-      fetchLiveBlogPosts(),
-      fetchHomePage(),
-    ]);
+    const [solutions, industries, integrations, pricing, posts, home, workforce] =
+      await Promise.all([
+        fetchSolutions(),
+        fetchLiveIndustries(),
+        fetchIntegrations(),
+        fetchPricingData(),
+        fetchLiveBlogPosts(),
+        fetchHomePage(),
+        fetchWorkforcePage(),
+      ]);
 
     expect(solutions[0].title).toBe('Custom POS');
     expect(Array.isArray(solutions[0].tags)).toBe(true);
@@ -344,6 +368,9 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     expect(posts[0].slug).toBe('live-sanity-post');
     expect(home.heroHeadlineAccent).toBe('commerce');
     expect(home.partners.length).toBeGreaterThan(0);
+    expect(workforce.heroHeadlineAccent).toBe('rosters');
+    expect(workforce.androidVersionBadge).toBe('Android 14 Live');
+    expect(workforce.features.length).toBeGreaterThan(0);
 
     vi.unstubAllEnvs();
     vi.doUnmock('@sanity/client');

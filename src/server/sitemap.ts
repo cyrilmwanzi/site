@@ -88,8 +88,6 @@ export function buildRobotsTxt(baseUrl: string): string {
     'User-agent: *',
     'Allow: /',
     'Disallow: /studio',
-    'Disallow: /login',
-    'Disallow: /signup',
     '',
     `Sitemap: ${normalizedBase}/sitemap.xml`,
     '',

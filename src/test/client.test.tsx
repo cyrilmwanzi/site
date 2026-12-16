@@ -14,6 +14,7 @@ import {
   SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
   SEED_SUITE_DATA,
+  SEED_WORKFORCE_PAGE,
 } from '@/sanity/seed';
 
 vi.mock('@/server/cms.functions', () => ({
@@ -69,6 +70,12 @@ vi.mock('@/server/cms.functions', () => ({
     settings: SEED_SITE_SETTINGS,
     suite: SEED_SUITE_DATA,
     seo: input?.data?.routePath ? (SEED_PAGE_SEO[input.data.routePath] ?? null) : null,
+  })),
+  getWorkforcePageFn: vi.fn(async () => ({
+    settings: SEED_SITE_SETTINGS,
+    suite: SEED_SUITE_DATA,
+    workforce: SEED_WORKFORCE_PAGE,
+    seo: SEED_PAGE_SEO['/workforce'],
   })),
   getDemoPageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
@@ -155,6 +162,26 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     expect(container.textContent).toContain('Scace');
     expect(container.textContent).toContain('Live Multi-Branch Snapshot');
     expect(container.textContent).not.toContain('Something interrupted this view');
+
+    // Verify header auth links route to external auth.scace.io
+    const loginHref = container.querySelector('a[href="https://auth.scace.io/login"]');
+    const signupHref = container.querySelector('a[href="https://auth.scace.io/signup"]');
+    expect(loginHref).toBeTruthy();
+    expect(signupHref).toBeTruthy();
+
+    // Verify mobile navigation renders as a fixed overlay drawer on toggle
+    const mobileMenuBtn = container.querySelector('button[aria-label="Open navigation menu"]');
+    expect(mobileMenuBtn).toBeTruthy();
+    await act(async () => {
+      (mobileMenuBtn as HTMLButtonElement | null)?.click();
+    });
+    const overlay = container.querySelector('[data-testid="mobile-nav-overlay"]');
+    expect(overlay).toBeTruthy();
+    expect(overlay?.className).toContain('fixed inset-0');
+    const closeMenuBtn = overlay?.querySelector('button[aria-label="Close navigation menu"]');
+    await act(async () => {
+      (closeMenuBtn as HTMLButtonElement | null)?.click();
+    });
 
     const westlandsTab = Array.from(container.querySelectorAll('button')).find((btn) =>
       btn.textContent?.includes('Westlands'),
@@ -285,6 +312,30 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
       approveQcBtn?.click();
     });
     expect(container.textContent).toContain('Batch QC Approved · Released to ERP Inventory');
+
+    await act(async () => {
+      await router.navigate({to: '/workforce'});
+    });
+    expect(container.textContent).toContain('Keep every branch shift,');
+    expect(container.textContent).toContain('Branch-Geofenced Biometric Clock-Ins');
+    expect(container.textContent).toContain('Amina Wanjiku');
+
+    const tasksTab = Array.from(container.querySelectorAll('button[role="tab"]')).find((btn) =>
+      btn.textContent?.includes('Tasks'),
+    );
+    expect(tasksTab).toBeTruthy();
+    await act(async () => {
+      (tasksTab as HTMLButtonElement | null)?.click();
+    });
+    expect(container.textContent).toContain('Morning Floor Checklist');
+
+    const approveSwapBtn = Array.from(container.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('Approve Shift Swap'),
+    );
+    expect(approveSwapBtn).toBeTruthy();
+    await act(async () => {
+      approveSwapBtn?.click();
+    });
 
     await act(async () => {
       await router.navigate({to: '/studio/$', params: {_splat: ''}});

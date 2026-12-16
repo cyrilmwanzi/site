@@ -405,24 +405,45 @@ function SolutionsPage() {
                       </p>
                     </div>
 
-                    <Link
-                      to={mod.ctaTo as '/pos'}
-                      onClick={() =>
-                        trackNavigationClick({
-                          label: mod.ctaLabel,
-                          destination: mod.ctaTo,
-                          area: 'section',
-                        })
-                      }
-                      className={`font-label text-label-md mt-1 flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 whitespace-nowrap transition-colors ${
-                        mod.darkAccent
-                          ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-semibold'
-                          : 'bg-brand-forest text-brand-surface hover:bg-brand-forest-hover'
-                      }`}
-                    >
-                      <span>{mod.ctaLabel}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+                    {mod.ctaTo.startsWith('http') ? (
+                      <a
+                        href={mod.ctaTo}
+                        onClick={() =>
+                          trackNavigationClick({
+                            label: mod.ctaLabel,
+                            destination: mod.ctaTo,
+                            area: 'section',
+                          })
+                        }
+                        className={`font-label text-label-md mt-1 flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 whitespace-nowrap transition-colors ${
+                          mod.darkAccent
+                            ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-semibold'
+                            : 'bg-brand-forest text-brand-surface hover:bg-brand-forest-hover'
+                        }`}
+                      >
+                        <span>{mod.ctaLabel}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link
+                        to={mod.ctaTo as '/pos'}
+                        onClick={() =>
+                          trackNavigationClick({
+                            label: mod.ctaLabel,
+                            destination: mod.ctaTo,
+                            area: 'section',
+                          })
+                        }
+                        className={`font-label text-label-md mt-1 flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 whitespace-nowrap transition-colors ${
+                          mod.darkAccent
+                            ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-semibold'
+                            : 'bg-brand-forest text-brand-surface hover:bg-brand-forest-hover'
+                        }`}
+                      >
+                        <span>{mod.ctaLabel}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
                   </div>
                 </motion.article>
               ))}
@@ -525,12 +546,12 @@ function SolutionsPage() {
                 >
                   Book a Storefront Walkthrough
                 </Link>
-                <Link
-                  to="/signup"
+                <a
+                  href="https://auth.scace.io/signup"
                   className="border-brand-border bg-brand-surface-sage text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
                 >
                   Start 14-Day Free Trial
-                </Link>
+                </a>
               </div>
             </div>
             <div className="min-h-[240px] lg:col-span-6">

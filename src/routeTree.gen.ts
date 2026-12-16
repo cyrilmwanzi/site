@@ -13,12 +13,10 @@ import { Route as IndexRouteImport } from './routes/index';
 import { Route as DemoRouteImport } from './routes/demo';
 import { Route as ErpRouteImport } from './routes/erp';
 import { Route as IntegrationsRouteImport } from './routes/integrations';
-import { Route as LoginRouteImport } from './routes/login';
 import { Route as PosRouteImport } from './routes/pos';
 import { Route as PricingRouteImport } from './routes/pricing';
 import { Route as ProductionRouteImport } from './routes/production';
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt';
-import { Route as SignupRouteImport } from './routes/signup';
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
 import { Route as SolutionsRouteImport } from './routes/solutions';
 import { Route as WorkforceRouteImport } from './routes/workforce';
@@ -48,11 +46,6 @@ const IntegrationsRoute = IntegrationsRouteImport.update({
   path: '/integrations',
   getParentRoute: () => rootRouteImport,
 } as any);
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any);
 const PosRoute = PosRouteImport.update({
   id: '/pos',
   path: '/pos',
@@ -71,11 +64,6 @@ const ProductionRoute = ProductionRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any);
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any);
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -124,12 +112,10 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
-  '/login': typeof LoginRoute;
   '/pos': typeof PosRoute;
   '/pricing': typeof PricingRoute;
   '/production': typeof ProductionRoute;
   '/robots.txt': typeof RobotsDottxtRoute;
-  '/signup': typeof SignupRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/solutions': typeof SolutionsRoute;
   '/workforce': typeof WorkforceRoute;
@@ -144,12 +130,10 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
-  '/login': typeof LoginRoute;
   '/pos': typeof PosRoute;
   '/pricing': typeof PricingRoute;
   '/production': typeof ProductionRoute;
   '/robots.txt': typeof RobotsDottxtRoute;
-  '/signup': typeof SignupRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/solutions': typeof SolutionsRoute;
   '/workforce': typeof WorkforceRoute;
@@ -165,12 +149,10 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
-  '/login': typeof LoginRoute;
   '/pos': typeof PosRoute;
   '/pricing': typeof PricingRoute;
   '/production': typeof ProductionRoute;
   '/robots.txt': typeof RobotsDottxtRoute;
-  '/signup': typeof SignupRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/solutions': typeof SolutionsRoute;
   '/workforce': typeof WorkforceRoute;
@@ -187,12 +169,10 @@ export interface FileRouteTypes {
     | '/demo'
     | '/erp'
     | '/integrations'
-    | '/login'
     | '/pos'
     | '/pricing'
     | '/production'
     | '/robots.txt'
-    | '/signup'
     | '/sitemap.xml'
     | '/solutions'
     | '/workforce'
@@ -207,12 +187,10 @@ export interface FileRouteTypes {
     | '/demo'
     | '/erp'
     | '/integrations'
-    | '/login'
     | '/pos'
     | '/pricing'
     | '/production'
     | '/robots.txt'
-    | '/signup'
     | '/sitemap.xml'
     | '/solutions'
     | '/workforce'
@@ -227,12 +205,10 @@ export interface FileRouteTypes {
     | '/demo'
     | '/erp'
     | '/integrations'
-    | '/login'
     | '/pos'
     | '/pricing'
     | '/production'
     | '/robots.txt'
-    | '/signup'
     | '/sitemap.xml'
     | '/solutions'
     | '/workforce'
@@ -248,12 +224,10 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute;
   ErpRoute: typeof ErpRoute;
   IntegrationsRoute: typeof IntegrationsRoute;
-  LoginRoute: typeof LoginRoute;
   PosRoute: typeof PosRoute;
   PricingRoute: typeof PricingRoute;
   ProductionRoute: typeof ProductionRoute;
   RobotsDottxtRoute: typeof RobotsDottxtRoute;
-  SignupRoute: typeof SignupRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
   SolutionsRoute: typeof SolutionsRoute;
   WorkforceRoute: typeof WorkforceRoute;
@@ -294,13 +268,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntegrationsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    '/login': {
-      id: '/login';
-      path: '/login';
-      fullPath: '/login';
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
     '/pos': {
       id: '/pos';
       path: '/pos';
@@ -327,13 +294,6 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt';
       fullPath: '/robots.txt';
       preLoaderRoute: typeof RobotsDottxtRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    '/signup': {
-      id: '/signup';
-      path: '/signup';
-      fullPath: '/signup';
-      preLoaderRoute: typeof SignupRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/sitemap.xml': {
@@ -400,12 +360,10 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   ErpRoute: ErpRoute,
   IntegrationsRoute: IntegrationsRoute,
-  LoginRoute: LoginRoute,
   PosRoute: PosRoute,
   PricingRoute: PricingRoute,
   ProductionRoute: ProductionRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
-  SignupRoute: SignupRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SolutionsRoute: SolutionsRoute,
   WorkforceRoute: WorkforceRoute,

@@ -280,6 +280,52 @@ export interface WorkforceShiftItem {
   swapRequested?: boolean;
 }
 
+export interface WorkforceFeatureCard {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  metricLabel: string;
+  metricValue: string;
+}
+
+export interface WorkforceChecklistPreview {
+  id: string;
+  title: string;
+  windowLabel: string;
+  station: string;
+  completed: boolean;
+}
+
+export interface WorkforcePageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
+  androidVersionBadge: string;
+  deviceBranchLabel: string;
+  featuresEyebrow: string;
+  featuresHeadline: string;
+  featuresDescription: string;
+  features: WorkforceFeatureCard[];
+  floorConsoleEyebrow: string;
+  floorConsoleHeadline: string;
+  floorConsoleDescription: string;
+  checklistTemplates: WorkforceChecklistPreview[];
+  proofQuote: string;
+  proofAuthor: string;
+  proofRole: string;
+  proofMedia: MediaSource;
+  ctaEyebrow: string;
+  ctaHeadline: string;
+  ctaDescription: string;
+  showcaseMedia: MediaSource;
+  seo?: SanitySeoFields;
+}
+
 export interface DemoLeadInput {
   fullName: string;
   workEmail: string;

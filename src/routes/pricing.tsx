@@ -214,24 +214,45 @@ function PricingPage() {
                     </ul>
                   </div>
 
-                  <Link
-                    to={tier.ctaTo as '/signup'}
-                    onClick={() => {
-                      trackEvent('pricing_tier_cta_clicked', {
-                        tierId: tier.id,
-                        tierName: tier.name,
-                        billing: annualBilling ? 'annual' : 'monthly',
-                        priceKsh: effectivePrice,
-                      });
-                    }}
-                    className={
-                      tier.featured
-                        ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md w-full rounded-sm py-2.5 text-center transition-colors duration-150'
-                        : 'border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md w-full rounded-sm border py-2.5 text-center transition-colors duration-150'
-                    }
-                  >
-                    {tier.ctaLabel}
-                  </Link>
+                  {tier.ctaTo.startsWith('http') ? (
+                    <a
+                      href={tier.ctaTo}
+                      onClick={() => {
+                        trackEvent('pricing_tier_cta_clicked', {
+                          tierId: tier.id,
+                          tierName: tier.name,
+                          billing: annualBilling ? 'annual' : 'monthly',
+                          priceKsh: effectivePrice,
+                        });
+                      }}
+                      className={
+                        tier.featured
+                          ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md w-full rounded-sm py-2.5 text-center transition-colors duration-150'
+                          : 'border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md w-full rounded-sm border py-2.5 text-center transition-colors duration-150'
+                      }
+                    >
+                      {tier.ctaLabel}
+                    </a>
+                  ) : (
+                    <Link
+                      to={tier.ctaTo as '/demo'}
+                      onClick={() => {
+                        trackEvent('pricing_tier_cta_clicked', {
+                          tierId: tier.id,
+                          tierName: tier.name,
+                          billing: annualBilling ? 'annual' : 'monthly',
+                          priceKsh: effectivePrice,
+                        });
+                      }}
+                      className={
+                        tier.featured
+                          ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md w-full rounded-sm py-2.5 text-center transition-colors duration-150'
+                          : 'border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md w-full rounded-sm border py-2.5 text-center transition-colors duration-150'
+                      }
+                    >
+                      {tier.ctaLabel}
+                    </Link>
+                  )}
                 </InteractiveCard>
               );
             })}

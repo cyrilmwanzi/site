@@ -9,6 +9,7 @@ import type {
   SiteSettingsData,
   SolutionModuleItem,
   SuiteOperationalData,
+  WorkforcePageData,
 } from '@/lib/types';
 
 export const SEED_SITE_SETTINGS: SiteSettingsData = {
@@ -142,7 +143,7 @@ export const SEED_HOME_PAGE: HomePageData = {
   heroDescription:
     'Replace disconnected spreadsheets and legacy tills. Scace connects multi-branch inventory, M-Pesa-native POS registers, recipe-driven manufacturing, Android shift rosters, and enterprise authentication in one real-time ledger.',
   primaryCtaLabel: 'Start 14-Day Free Trial',
-  primaryCtaTo: '/signup',
+  primaryCtaTo: 'https://auth.scace.io/signup',
   secondaryCtaLabel: 'Schedule Live Demo',
   secondaryCtaTo: '/demo',
   partnerCaption: 'Powering 148+ high-volume\nretail & manufacturing teams',
@@ -302,6 +303,114 @@ export const SEED_HOME_PAGE: HomePageData = {
   seo: SEED_PAGE_SEO['/'],
 };
 
+export const SEED_WORKFORCE_PAGE: WorkforcePageData = {
+  heroEyebrow: 'SCACE WORKFORCE ANDROID',
+  heroHeadlinePrefix: 'Keep every branch shift,',
+  heroHeadlineAccent: 'checklist',
+  heroHeadlineSuffix: '& swap aligned on Android',
+  heroDescription:
+    'Built for fast-moving counter cashiers, 5 AM bakers, kitchen teams, and depot dispatchers. Enforce geofenced biometric clock-ins, guide opening and closing checklists, approve shift swaps in one tap, and keep working offline in low-signal commissaries.',
+  primaryCtaLabel: 'Start 14-Day Workforce Trial',
+  secondaryCtaLabel: 'Try Android Preview',
+  androidVersionBadge: 'Android 10+ · Offline Sync Ready',
+  deviceBranchLabel: 'Westlands Retail · Nairobi',
+  featuresEyebrow: 'FLOOR OPERATIONS ON ANDROID',
+  featuresHeadline: 'Designed so frontline teams adopt it in ten minutes',
+  featuresDescription:
+    'Replace WhatsApp roster threads and clipboard sign-in sheets with structured mobile workflows connected straight to Scace POS and payroll.',
+  features: [
+    {
+      id: 'wf-geofence',
+      tag: '01 · ATTENDANCE & PAYROLL',
+      title: 'Branch-Geofenced Biometric Clock-Ins',
+      description:
+        'Staff clock in using Android fingerprint or face unlock only inside your verified branch radius—ending buddy punching and exporting clean Ksh shift hours.',
+      metricLabel: 'Payroll Prep Speed',
+      metricValue: '4x Faster',
+    },
+    {
+      id: 'wf-checklists',
+      tag: '02 · OPENING & CLOSING SOPs',
+      title: 'Guided Floor Checklists by Station',
+      description:
+        'Surface time-windowed tasks automatically at shift start: preheat deck ovens, verify KRA eTIMS thermal rolls, log cold-room temps, and count cash floats.',
+      metricLabel: 'SOP Completion',
+      metricValue: '98.6%',
+    },
+    {
+      id: 'wf-swaps',
+      tag: '03 · ROSTERS & POS PIN SYNC',
+      title: 'One-Tap Shift Swaps with Automatic POS Access',
+      description:
+        'Peers propose shift coverage right on Android. When a branch supervisor approves, the replacement cashier inherits terminal PIN permissions for that exact window.',
+      metricLabel: 'Approval Latency',
+      metricValue: '< 15 sec',
+    },
+    {
+      id: 'wf-offline',
+      tag: '04 · FIELD RELIABILITY',
+      title: 'Offline-Tolerant Queue for Basements & Depots',
+      description:
+        'Walk-in chillers and basement bakeries drop cellular signal. Workforce Android persists timestamps and task completions locally and replays cleanly once online.',
+      metricLabel: 'Data Loss Tolerance',
+      metricValue: '0 Dropped',
+    },
+  ],
+  floorConsoleEyebrow: 'SUPERVISOR CONSOLE & ROSTER',
+  floorConsoleHeadline: 'Live shift attendance & floor readiness across branches',
+  floorConsoleDescription:
+    'Test how managers monitor biometric clock-ins, verify completed checklists, and authorize pending shift swaps across East African outlets.',
+  checklistTemplates: [
+    {
+      id: 'chk-1',
+      title: 'Verify KRA eTIMS CU unit online & thermal paper loaded',
+      windowLabel: '07:15 EAT',
+      station: 'Till 01 & Till 02',
+      completed: true,
+    },
+    {
+      id: 'chk-2',
+      title: 'Confirm cold-room dairy sensor between 2°C – 4°C',
+      windowLabel: '07:30 EAT',
+      station: 'Back Chiller',
+      completed: true,
+    },
+    {
+      id: 'chk-3',
+      title: 'Verify incoming Central Hub croissant manifest (TRF-418)',
+      windowLabel: '08:00 EAT',
+      station: 'Receiving Bay',
+      completed: false,
+    },
+    {
+      id: 'chk-4',
+      title: 'Mid-day M-Pesa STK float & drawer variance check',
+      windowLabel: '13:00 EAT',
+      station: 'Floor Supervisor',
+      completed: false,
+    },
+  ],
+  proofQuote:
+    '“WhatsApp shift swaps used to leave tills locked or opening checklists skipped. With Scace Workforce Android, every cashier clocks in at the door and knows their exact tasks before the morning rush.”',
+  proofAuthor: 'Amina Wanjiku',
+  proofRole: 'Operations Lead, Savannah Mart · Nairobi',
+  proofMedia: {
+    fallbackKey: 'aminaAvatar',
+    fallbackInitials: 'AW',
+    alt: 'Amina Wanjiku, Operations Lead at Savannah Mart',
+  },
+  ctaEyebrow: 'DEPLOY TO YOUR TEAM',
+  ctaHeadline: 'Roll out Workforce Android across every branch in one afternoon',
+  ctaDescription:
+    'Included free inside every Starter, Growth, and Enterprise Scace plan with zero extra per-device licensing.',
+  showcaseMedia: {
+    fallbackKey: 'scaceShowcase',
+    fallbackInitials: 'SC',
+    alt: 'Retail floor team coordinating shifts and checklists on Scace Workforce Android',
+  },
+  seo: SEED_PAGE_SEO['/workforce'],
+};
+
 export const SEED_SOLUTIONS: SolutionModuleItem[] = [
   {
     id: 'pos',
@@ -429,7 +538,7 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
     metricValue: '100% Scoped',
     metricSubtext: 'Audit-logged across branches',
     ctaLabel: 'Explore Access Portal',
-    ctaTo: '/login',
+    ctaTo: 'https://auth.scace.io/login',
     compactGroup: true,
   },
 ];
@@ -945,7 +1054,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
       'M-Pesa STK Push & Workforce App',
     ],
     ctaLabel: 'Start Starter Trial',
-    ctaTo: '/signup',
+    ctaTo: 'https://auth.scace.io/signup',
   },
   {
     id: 'growth',
@@ -960,7 +1069,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
       'KRA eTIMS & QuickBooks sync',
     ],
     ctaLabel: 'Start Growth Trial',
-    ctaTo: '/signup',
+    ctaTo: 'https://auth.scace.io/signup',
     featured: true,
     badgeText: 'Most Popular',
   },

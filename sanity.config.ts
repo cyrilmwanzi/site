@@ -4,7 +4,7 @@ import {structureTool} from 'sanity/structure';
 import {sanityEnv} from './src/sanity/env';
 import {sanitySchemaTypes} from './src/sanity/schemas';
 
-const singletonTypes = new Set(['siteSettings', 'homePage']);
+const singletonTypes = new Set(['siteSettings', 'homePage', 'workforcePage']);
 
 export default defineConfig({
   name: 'scace-studio',
@@ -26,6 +26,10 @@ export default defineConfig({
               .title('Home Page')
               .id('homePage')
               .child(S.document().schemaType('homePage').documentId('homePage')),
+            S.listItem()
+              .title('Workforce Android Page')
+              .id('workforcePage')
+              .child(S.document().schemaType('workforcePage').documentId('workforcePage')),
             S.divider(),
             ...(S.documentTypeListItems() ?? []).filter(
               (listItem) => !singletonTypes.has(listItem.getId() ?? ''),

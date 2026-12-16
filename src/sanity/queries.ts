@@ -16,6 +16,9 @@ import type {
   SolutionCategory,
   SolutionModuleItem,
   SuiteOperationalData,
+  WorkforceChecklistPreview,
+  WorkforceFeatureCard,
+  WorkforcePageData,
 } from '@/lib/types';
 import {getSanityReadClient} from './client';
 import {
@@ -29,6 +32,7 @@ import {
   SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
   SEED_SUITE_DATA,
+  SEED_WORKFORCE_PAGE,
 } from './seed';
 
 const SEO_PROJECTION = `{
@@ -90,6 +94,35 @@ const HOME_PAGE_QUERY = `*[_type == "homePage"][0]{
     authorRole,
     avatar
   }
+}`;
+
+const WORKFORCE_PAGE_QUERY = `*[_type == "workforcePage"][0]{
+  heroEyebrow,
+  heroHeadlinePrefix,
+  heroHeadlineAccent,
+  heroHeadlineSuffix,
+  heroDescription,
+  primaryCtaLabel,
+  secondaryCtaLabel,
+  androidVersionBadge,
+  deviceBranchLabel,
+  featuresEyebrow,
+  featuresHeadline,
+  featuresDescription,
+  features,
+  floorConsoleEyebrow,
+  floorConsoleHeadline,
+  floorConsoleDescription,
+  checklistTemplates,
+  proofQuote,
+  proofAuthor,
+  proofRole,
+  proofAvatar,
+  showcaseImage,
+  ctaEyebrow,
+  ctaHeadline,
+  ctaDescription,
+  seo ${SEO_PROJECTION}
 }`;
 
 const SOLUTIONS_QUERY = `*[_type == "solutionModule"] | order(order asc){
@@ -587,6 +620,105 @@ export async function fetchHomePage(): Promise<HomePageData> {
     };
   } catch {
     return SEED_HOME_PAGE;
+  }
+}
+
+function normalizeWorkforceFeatures(value: unknown): WorkforceFeatureCard[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return SEED_WORKFORCE_PAGE.features;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry, idx) => {
+      const fallback = SEED_WORKFORCE_PAGE.features[idx % SEED_WORKFORCE_PAGE.features.length];
+      return {
+        id: typeof entry.id === 'string' && entry.id ? entry.id : fallback.id,
+        tag: typeof entry.tag === 'string' && entry.tag ? entry.tag : fallback.tag,
+        title: typeof entry.title === 'string' && entry.title ? entry.title : fallback.title,
+        description:
+          typeof entry.description === 'string' && entry.description
+            ? entry.description
+            : fallback.description,
+        metricLabel:
+          typeof entry.metricLabel === 'string' && entry.metricLabel
+            ? entry.metricLabel
+            : fallback.metricLabel,
+        metricValue:
+          typeof entry.metricValue === 'string' && entry.metricValue
+            ? entry.metricValue
+            : fallback.metricValue,
+      };
+    });
+  return parsed.length ? parsed : SEED_WORKFORCE_PAGE.features;
+}
+
+function normalizeWorkforceChecklist(value: unknown): WorkforceChecklistPreview[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return SEED_WORKFORCE_PAGE.checklistTemplates;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry, idx) => {
+      const fallback =
+        SEED_WORKFORCE_PAGE.checklistTemplates[idx % SEED_WORKFORCE_PAGE.checklistTemplates.length];
+      return {
+        id: typeof entry.id === 'string' && entry.id ? entry.id : fallback.id,
+        title: typeof entry.title === 'string' && entry.title ? entry.title : fallback.title,
+        windowLabel:
+          typeof entry.windowLabel === 'string' && entry.windowLabel
+            ? entry.windowLabel
+            : fallback.windowLabel,
+        station:
+          typeof entry.station === 'string' && entry.station ? entry.station : fallback.station,
+        completed: typeof entry.completed === 'boolean' ? entry.completed : fallback.completed,
+      };
+    });
+  return parsed.length ? parsed : SEED_WORKFORCE_PAGE.checklistTemplates;
+}
+
+export async function fetchWorkforcePage(): Promise<WorkforcePageData> {
+  const client = getSanityReadClient();
+  if (!client) {
+    return SEED_WORKFORCE_PAGE;
+  }
+  try {
+    const doc = await client.fetch<
+      | (Partial<WorkforcePageData> & {
+          proofAvatar?: SanityImageAsset | null;
+          showcaseImage?: SanityImageAsset | null;
+        })
+      | null
+    >(WORKFORCE_PAGE_QUERY);
+    if (!doc) {
+      return SEED_WORKFORCE_PAGE;
+    }
+    return {
+      ...SEED_WORKFORCE_PAGE,
+      ...doc,
+      features: normalizeWorkforceFeatures(doc.features),
+      checklistTemplates: normalizeWorkforceChecklist(doc.checklistTemplates),
+      proofMedia: doc.proofAvatar
+        ? {
+            ...SEED_WORKFORCE_PAGE.proofMedia,
+            sanityImage: doc.proofAvatar,
+            alt: doc.proofAvatar.alt || SEED_WORKFORCE_PAGE.proofMedia.alt,
+          }
+        : SEED_WORKFORCE_PAGE.proofMedia,
+      showcaseMedia: doc.showcaseImage
+        ? {
+            ...SEED_WORKFORCE_PAGE.showcaseMedia,
+            sanityImage: doc.showcaseImage,
+            alt: doc.showcaseImage.alt || SEED_WORKFORCE_PAGE.showcaseMedia.alt,
+          }
+        : SEED_WORKFORCE_PAGE.showcaseMedia,
+      seo: normalizeSeoFields(doc.seo, SEED_WORKFORCE_PAGE.seo),
+    };
+  } catch {
+    return SEED_WORKFORCE_PAGE;
   }
 }
 

@@ -206,20 +206,37 @@ function HomePage() {
               </p>
 
               <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-                <Link
-                  to={home.primaryCtaTo as '/signup'}
-                  onClick={() =>
-                    trackNavigationClick({
-                      label: home.primaryCtaLabel,
-                      destination: home.primaryCtaTo,
-                      area: 'hero',
-                    })
-                  }
-                  className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
-                >
-                  <span>{home.primaryCtaLabel}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </Link>
+                {home.primaryCtaTo.startsWith('http') ? (
+                  <a
+                    href={home.primaryCtaTo}
+                    onClick={() =>
+                      trackNavigationClick({
+                        label: home.primaryCtaLabel,
+                        destination: home.primaryCtaTo,
+                        area: 'hero',
+                      })
+                    }
+                    className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+                  >
+                    <span>{home.primaryCtaLabel}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link
+                    to={home.primaryCtaTo as '/demo'}
+                    onClick={() =>
+                      trackNavigationClick({
+                        label: home.primaryCtaLabel,
+                        destination: home.primaryCtaTo,
+                        area: 'hero',
+                      })
+                    }
+                    className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+                  >
+                    <span>{home.primaryCtaLabel}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                )}
                 <Link
                   to={home.secondaryCtaTo as '/demo'}
                   onClick={() =>
@@ -973,19 +990,19 @@ function HomePage() {
             >
               Schedule Live Demo
             </Link>
-            <Link
-              to="/signup"
+            <a
+              href="https://auth.scace.io/signup"
               onClick={() =>
                 trackNavigationClick({
                   label: 'Start 14-Day Free Trial',
-                  destination: '/signup',
+                  destination: 'https://auth.scace.io/signup',
                   area: 'cta_banner',
                 })
               }
               className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm px-6 py-3 font-semibold whitespace-nowrap transition-colors"
             >
               Start 14-Day Free Trial
-            </Link>
+            </a>
           </div>
         </div>
       </section>
