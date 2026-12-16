@@ -2,40 +2,59 @@ import {createFileRoute, Link} from '@tanstack/react-router';
 import {ArrowLeft, ArrowRight, CheckCircle2} from 'lucide-react';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
+import {buildBreadcrumbJsonLd, mergeRouteSeo} from '@/lib/seo';
 import {SEED_BLOG_POSTS, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getBlogPostPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/blogs/$slug')({
   loader: ({params}) => getBlogPostPageFn({data: {slug: params.slug}}),
   head: ({loaderData, params}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
     const post = loaderData?.post;
-    const title = post?.seoTitle || (post ? `${post.title} — Scace Blog` : 'Article — Scace Blog');
+    const title =
+      post?.seo?.metaTitle ||
+      post?.seoTitle ||
+      (post ? `${post.title} — Scace Blog` : 'Article — Scace Blog');
     const description =
+      post?.seo?.metaDescription ||
       post?.seoDescription ||
       post?.excerpt ||
       'Operational engineering and retail workflows from Scace Operations Cloud.';
-    return buildRouteHead({
-      title,
-      description,
+
+    return mergeRouteSeo({
+      sanitySeo: post?.seo,
+      settings,
+      fallbackTitle: title,
+      fallbackDescription: description,
       path: `/blogs/${params.slug}`,
       ogType: 'article',
+      coverImage: post?.coverMedia?.sanityImage ?? null,
       jsonLd: post
-        ? {
-            '@context': 'https://schema.org',
-            '@type': 'BlogPosting',
-            headline: post.title,
-            description,
-            datePublished: post.publishedAt,
-            author: {
-              '@type': 'Person',
-              name: post.authorName,
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BlogPosting',
+              headline: post.title,
+              description,
+              datePublished: post.publishedAt,
+              author: {
+                '@type': 'Person',
+                name: post.authorName,
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: settings.brandName || 'Scace Operations Cloud',
+              },
             },
-            publisher: {
-              '@type': 'Organization',
-              name: 'Scace Operations Cloud',
-            },
-          }
+            buildBreadcrumbJsonLd(
+              [
+                {name: 'Home', path: '/'},
+                {name: 'Blogs', path: '/blogs'},
+                {name: post.title, path: `/blogs/${post.slug}`},
+              ],
+              settings.siteUrl,
+            ),
+          ]
         : undefined,
     });
   },

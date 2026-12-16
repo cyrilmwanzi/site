@@ -2,20 +2,36 @@ import {createFileRoute, Link} from '@tanstack/react-router';
 import {CheckCircle2, Clock, Smartphone, UserCheck} from 'lucide-react';
 import {useState} from 'react';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
+import {trackEvent} from '@/lib/posthog';
+import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
 import type {WorkforceShiftItem} from '@/lib/types';
 import {SEED_SITE_SETTINGS, SEED_SUITE_DATA} from '@/sanity/seed';
 import {getSuiteDataFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/workforce')({
-  loader: () => getSuiteDataFn(),
-  head: () =>
-    buildRouteHead({
-      title: 'Workforce Android — Shifts, Tasks & Branch Attendance',
-      description:
+  loader: () => getSuiteDataFn({data: {routePath: '/workforce'}}),
+  head: ({loaderData}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    return mergeRouteSeo({
+      sanitySeo: loaderData?.seo,
+      settings,
+      fallbackTitle: 'Workforce Android — Shifts, Tasks & Branch Attendance | Scace',
+      fallbackDescription:
         'Coordinate shift rosters, biometric clock-ins, task checklists, and supervisor swap approvals with Scace Workforce Android.',
       path: '/workforce',
-    }),
+      jsonLd: [
+        SCACE_ORGANIZATION_JSONLD,
+        buildBreadcrumbJsonLd(
+          [
+            {name: 'Home', path: '/'},
+            {name: 'Solutions', path: '/solutions'},
+            {name: 'Workforce Android', path: '/workforce'},
+          ],
+          settings.siteUrl,
+        ),
+      ],
+    });
+  },
   component: WorkforcePage,
 });
 
@@ -28,10 +44,22 @@ function WorkforcePage() {
   const [shifts, setShifts] = useState<WorkforceShiftItem[]>(initialShifts);
 
   const toggleClockIn = (id: string) => {
-    setShifts((prev) => prev.map((sh) => (sh.id === id ? {...sh, clockedIn: !sh.clockedIn} : sh)));
+    setShifts((prev) =>
+      prev.map((sh) => {
+        if (sh.id !== id) return sh;
+        const nextClockedIn = !sh.clockedIn;
+        trackEvent('workforce_clock_toggled', {
+          shiftId: id,
+          staffName: sh.staffName,
+          clockedIn: nextClockedIn,
+        });
+        return {...sh, clockedIn: nextClockedIn};
+      }),
+    );
   };
 
   const approveSwap = (id: string) => {
+    trackEvent('workforce_swap_approved', {shiftId: id});
     setShifts((prev) => prev.map((sh) => (sh.id === id ? {...sh, swapRequested: false} : sh)));
   };
 

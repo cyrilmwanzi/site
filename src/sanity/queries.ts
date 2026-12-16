@@ -4,10 +4,16 @@ import type {
   BlogSectionItem,
   ComparisonRowItem,
   HomePageData,
+  IndustryPainSolution,
+  IndustryProfileItem,
+  IndustryWorkflowStep,
   IntegrationItem,
+  PageSeoDocument,
   PricingTierItem,
   SanityImageAsset,
+  SanitySeoFields,
   SiteSettingsData,
+  SolutionCategory,
   SolutionModuleItem,
   SuiteOperationalData,
 } from '@/lib/types';
@@ -16,12 +22,23 @@ import {
   SEED_BLOG_POSTS,
   SEED_COMPARISON_ROWS,
   SEED_HOME_PAGE,
+  SEED_INDUSTRIES,
   SEED_INTEGRATIONS,
+  SEED_PAGE_SEO,
   SEED_PRICING_TIERS,
   SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
   SEED_SUITE_DATA,
 } from './seed';
+
+const SEO_PROJECTION = `{
+  metaTitle,
+  metaDescription,
+  focusKeywords,
+  ogImage,
+  canonicalPath,
+  noIndex
+}`;
 
 const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   brandName,
@@ -29,8 +46,17 @@ const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   contactPhone,
   regionsLabel,
   copyrightText,
+  siteUrl,
+  twitterHandle,
   defaultSeoTitle,
-  defaultSeoDescription
+  defaultSeoDescription,
+  defaultOgImage
+}`;
+
+const PAGE_SEO_BY_ROUTE_QUERY = `*[_type == "pageSeo" && routePath == $routePath][0]{
+  routePath,
+  pageLabel,
+  seo ${SEO_PROJECTION}
 }`;
 
 const HOME_PAGE_QUERY = `*[_type == "homePage"][0]{
@@ -57,6 +83,7 @@ const HOME_PAGE_QUERY = `*[_type == "homePage"][0]{
   integrationsDescription,
   showcaseImage,
   stats,
+  seo ${SEO_PROJECTION},
   "testimonial": featuredTestimonial->{
     quote,
     authorName,
@@ -69,8 +96,10 @@ const SOLUTIONS_QUERY = `*[_type == "solutionModule"] | order(order asc){
   "id": _id,
   "slug": slug.current,
   code,
+  category,
   title,
   description,
+  highlights,
   tags,
   metricLabel,
   metricBadge,
@@ -79,7 +108,51 @@ const SOLUTIONS_QUERY = `*[_type == "solutionModule"] | order(order asc){
   ctaLabel,
   ctaTo,
   darkAccent,
-  compactGroup
+  compactGroup,
+  seo ${SEO_PROJECTION}
+}`;
+
+const INDUSTRIES_QUERY = `*[_type == "industryPage"] | order(order asc){
+  "id": _id,
+  "slug": slug.current,
+  name,
+  tagline,
+  headline,
+  summary,
+  coverImage,
+  heroMetrics,
+  recommendedModules,
+  painSolutions,
+  dailyWorkflow,
+  testimonialQuote,
+  testimonialAuthor,
+  testimonialRole,
+  publishedAt,
+  seo ${SEO_PROJECTION}
+}`;
+
+const INDUSTRY_BY_SLUG_QUERY = `*[_type == "industryPage" && slug.current == $slug][0]{
+  "id": _id,
+  "slug": slug.current,
+  name,
+  tagline,
+  headline,
+  summary,
+  coverImage,
+  heroMetrics,
+  recommendedModules,
+  painSolutions,
+  dailyWorkflow,
+  testimonialQuote,
+  testimonialAuthor,
+  testimonialRole,
+  publishedAt,
+  seo ${SEO_PROJECTION}
+}`;
+
+const INDUSTRY_SLUGS_QUERY = `*[_type == "industryPage" && defined(slug.current)] | order(order asc){
+  "slug": slug.current,
+  publishedAt
 }`;
 
 const INTEGRATIONS_QUERY = `*[_type == "integrationItem"] | order(order asc){
@@ -128,6 +201,7 @@ const BLOG_POSTS_QUERY = `*[_type == "blogPost"] | order(publishedAt desc){
   coverImage,
   keyTakeaways,
   sections,
+  seo ${SEO_PROJECTION},
   seoTitle,
   seoDescription
 }`;
@@ -147,6 +221,7 @@ const BLOG_POST_BY_SLUG_QUERY = `*[_type == "blogPost" && slug.current == $slug]
   coverImage,
   keyTakeaways,
   sections,
+  seo ${SEO_PROJECTION},
   seoTitle,
   seoDescription
 }`;
@@ -171,8 +246,28 @@ interface SanityBlogDoc {
   coverImage?: SanityImageAsset | null;
   keyTakeaways?: unknown;
   sections?: unknown;
+  seo?: SanitySeoFields | null;
   seoTitle?: string;
   seoDescription?: string;
+}
+
+interface SanityIndustryDoc {
+  id?: string;
+  slug?: string;
+  name?: string;
+  tagline?: string;
+  headline?: string;
+  summary?: string;
+  coverImage?: SanityImageAsset | null;
+  heroMetrics?: unknown;
+  recommendedModules?: unknown;
+  painSolutions?: unknown;
+  dailyWorkflow?: unknown;
+  testimonialQuote?: string;
+  testimonialAuthor?: string;
+  testimonialRole?: string;
+  publishedAt?: string;
+  seo?: SanitySeoFields | null;
 }
 
 const VALID_BLOG_CATEGORIES: BlogCategory[] = [
@@ -182,6 +277,12 @@ const VALID_BLOG_CATEGORIES: BlogCategory[] = [
   'Workforce',
 ];
 
+const VALID_SOLUTION_CATEGORIES: SolutionCategory[] = [
+  'Front-of-House & Retail',
+  'Manufacturing & Supply',
+  'People & Compliance',
+];
+
 function asStringArray(value: unknown, fallback: string[] = []): string[] {
   if (!Array.isArray(value)) {
     return fallback;
@@ -189,11 +290,38 @@ function asStringArray(value: unknown, fallback: string[] = []): string[] {
   return value.filter((item): item is string => typeof item === 'string' && item.length > 0);
 }
 
+function normalizeSeoFields(
+  seo?: SanitySeoFields | null,
+  fallback?: SanitySeoFields,
+): SanitySeoFields | undefined {
+  if (!seo && !fallback) {
+    return undefined;
+  }
+  return {
+    metaTitle: seo?.metaTitle || fallback?.metaTitle,
+    metaDescription: seo?.metaDescription || fallback?.metaDescription,
+    focusKeywords: asStringArray(seo?.focusKeywords, fallback?.focusKeywords ?? []),
+    ogImage: seo?.ogImage ?? fallback?.ogImage ?? null,
+    canonicalPath: seo?.canonicalPath || fallback?.canonicalPath,
+    noIndex: typeof seo?.noIndex === 'boolean' ? seo.noIndex : fallback?.noIndex,
+  };
+}
+
 function normalizeBlogCategory(value: unknown): BlogCategory {
   if (typeof value === 'string' && VALID_BLOG_CATEGORIES.includes(value as BlogCategory)) {
     return value as BlogCategory;
   }
   return 'Inventory & ERP';
+}
+
+function normalizeSolutionCategory(
+  value: unknown,
+  fallback?: SolutionCategory,
+): SolutionCategory | undefined {
+  if (typeof value === 'string' && VALID_SOLUTION_CATEGORIES.includes(value as SolutionCategory)) {
+    return value as SolutionCategory;
+  }
+  return fallback;
 }
 
 function normalizeBlogSections(value: unknown): BlogSectionItem[] {
@@ -223,6 +351,9 @@ function normalizeBlogDoc(doc: SanityBlogDoc): BlogPostItem | null {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
 
+  const seoTitle = doc.seo?.metaTitle || doc.seoTitle;
+  const seoDescription = doc.seo?.metaDescription || doc.seoDescription;
+
   return {
     id: doc.id || doc.slug,
     slug: doc.slug,
@@ -248,8 +379,118 @@ function normalizeBlogDoc(doc: SanityBlogDoc): BlogPostItem | null {
     },
     keyTakeaways: asStringArray(doc.keyTakeaways),
     sections: normalizeBlogSections(doc.sections),
-    seoTitle: doc.seoTitle,
-    seoDescription: doc.seoDescription,
+    seoTitle,
+    seoDescription,
+    seo: normalizeSeoFields(doc.seo, {
+      metaTitle: seoTitle,
+      metaDescription: seoDescription,
+      ogImage: doc.coverImage ?? null,
+      canonicalPath: `/blogs/${doc.slug}`,
+    }),
+  };
+}
+
+function normalizeIndustryMetrics(
+  value: unknown,
+  fallback: Array<{value: string; label: string}>,
+): Array<{value: string; label: string}> {
+  if (!Array.isArray(value) || value.length === 0) {
+    return fallback;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry) => ({
+      value: typeof entry.value === 'string' ? entry.value : '',
+      label: typeof entry.label === 'string' ? entry.label : '',
+    }))
+    .filter((item) => item.value.length > 0 && item.label.length > 0);
+  return parsed.length ? parsed : fallback;
+}
+
+function normalizePainSolutions(
+  value: unknown,
+  fallback: IndustryPainSolution[],
+): IndustryPainSolution[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return fallback;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry) => ({
+      challenge: typeof entry.challenge === 'string' ? entry.challenge : '',
+      howScaceFits: typeof entry.howScaceFits === 'string' ? entry.howScaceFits : '',
+      impactMetric: typeof entry.impactMetric === 'string' ? entry.impactMetric : '',
+    }))
+    .filter((item) => item.challenge.length > 0 && item.howScaceFits.length > 0);
+  return parsed.length ? parsed : fallback;
+}
+
+function normalizeDailyWorkflow(
+  value: unknown,
+  fallback: IndustryWorkflowStep[],
+): IndustryWorkflowStep[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return fallback;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry) => ({
+      timeWindow: typeof entry.timeWindow === 'string' ? entry.timeWindow : 'Shift Window',
+      stageTitle: typeof entry.stageTitle === 'string' ? entry.stageTitle : 'Operational Step',
+      scaceModule: typeof entry.scaceModule === 'string' ? entry.scaceModule : 'Scace Platform',
+      operationalAction: typeof entry.operationalAction === 'string' ? entry.operationalAction : '',
+      outcome: typeof entry.outcome === 'string' ? entry.outcome : '',
+    }))
+    .filter((item) => item.operationalAction.length > 0);
+  return parsed.length ? parsed : fallback;
+}
+
+function normalizeIndustryDoc(
+  doc: SanityIndustryDoc,
+  fallbackIndex = 0,
+): IndustryProfileItem | null {
+  if (!doc.slug || (!doc.name && !doc.headline)) {
+    return null;
+  }
+  const matchedSeed =
+    SEED_INDUSTRIES.find((item) => item.slug === doc.slug) ??
+    SEED_INDUSTRIES[fallbackIndex % SEED_INDUSTRIES.length];
+
+  const name = doc.name || matchedSeed.name;
+
+  return {
+    id: doc.id || matchedSeed.id,
+    slug: doc.slug,
+    name,
+    tagline: doc.tagline || matchedSeed.tagline,
+    headline: doc.headline || matchedSeed.headline,
+    summary: doc.summary || matchedSeed.summary,
+    heroMetrics: normalizeIndustryMetrics(doc.heroMetrics, matchedSeed.heroMetrics),
+    recommendedModules: asStringArray(doc.recommendedModules, matchedSeed.recommendedModules),
+    painSolutions: normalizePainSolutions(doc.painSolutions, matchedSeed.painSolutions),
+    dailyWorkflow: normalizeDailyWorkflow(doc.dailyWorkflow, matchedSeed.dailyWorkflow),
+    testimonialQuote: doc.testimonialQuote || matchedSeed.testimonialQuote,
+    testimonialAuthor: doc.testimonialAuthor || matchedSeed.testimonialAuthor,
+    testimonialRole: doc.testimonialRole || matchedSeed.testimonialRole,
+    coverMedia: doc.coverImage
+      ? {
+          sanityImage: doc.coverImage,
+          fallbackKey: matchedSeed.coverMedia.fallbackKey,
+          fallbackInitials: matchedSeed.coverMedia.fallbackInitials,
+          alt: doc.coverImage.alt || name,
+        }
+      : matchedSeed.coverMedia,
+    publishedAt: doc.publishedAt ? doc.publishedAt.slice(0, 10) : matchedSeed.publishedAt,
+    seo: normalizeSeoFields(doc.seo, {
+      ...matchedSeed.seo,
+      ogImage: doc.coverImage ?? matchedSeed.seo?.ogImage ?? null,
+    }),
   };
 }
 
@@ -266,6 +507,31 @@ export async function fetchSiteSettings(): Promise<SiteSettingsData> {
     return {...SEED_SITE_SETTINGS, ...doc};
   } catch {
     return SEED_SITE_SETTINGS;
+  }
+}
+
+export async function fetchPageSeo(routePath: string): Promise<PageSeoDocument | null> {
+  const seed = SEED_PAGE_SEO[routePath] ?? null;
+  const client = getSanityReadClient();
+  if (!client) {
+    return seed;
+  }
+  try {
+    const doc = await client.fetch<{
+      routePath?: string;
+      pageLabel?: string;
+      seo?: SanitySeoFields | null;
+    } | null>(PAGE_SEO_BY_ROUTE_QUERY, {routePath});
+    if (!doc) {
+      return seed;
+    }
+    return {
+      routePath: doc.routePath || routePath,
+      pageLabel: doc.pageLabel || seed?.pageLabel,
+      ...normalizeSeoFields(doc.seo, seed ?? undefined),
+    };
+  } catch {
+    return seed;
   }
 }
 
@@ -317,6 +583,7 @@ export async function fetchHomePage(): Promise<HomePageData> {
             alt: doc.showcaseImage.alt || SEED_HOME_PAGE.showcaseMedia.alt,
           }
         : SEED_HOME_PAGE.showcaseMedia,
+      seo: normalizeSeoFields(doc.seo, SEED_HOME_PAGE.seo),
     };
   } catch {
     return SEED_HOME_PAGE;
@@ -329,8 +596,10 @@ function normalizeSolutionDoc(doc: Partial<SolutionModuleItem>, index: number): 
     id: doc.id || fallback.id,
     slug: doc.slug || fallback.slug,
     code: doc.code || fallback.code,
+    category: normalizeSolutionCategory(doc.category, fallback.category),
     title: doc.title || fallback.title,
     description: doc.description || fallback.description,
+    highlights: asStringArray(doc.highlights, fallback.highlights ?? []),
     tags: asStringArray(doc.tags, fallback.tags),
     metricLabel: doc.metricLabel || fallback.metricLabel,
     metricBadge: doc.metricBadge || fallback.metricBadge,
@@ -340,6 +609,7 @@ function normalizeSolutionDoc(doc: Partial<SolutionModuleItem>, index: number): 
     ctaTo: doc.ctaTo || fallback.ctaTo,
     darkAccent: typeof doc.darkAccent === 'boolean' ? doc.darkAccent : fallback.darkAccent,
     compactGroup: typeof doc.compactGroup === 'boolean' ? doc.compactGroup : fallback.compactGroup,
+    seo: normalizeSeoFields(doc.seo, fallback.seo),
   };
 }
 
@@ -401,6 +671,69 @@ export async function fetchSolutions(): Promise<SolutionModuleItem[]> {
     return docs.map((mod, idx) => normalizeSolutionDoc(mod, idx));
   } catch {
     return SEED_SOLUTIONS;
+  }
+}
+
+export async function fetchIndustries(): Promise<IndustryProfileItem[]> {
+  const client = getSanityReadClient();
+  if (!client) {
+    return SEED_INDUSTRIES;
+  }
+  try {
+    const docs = await client.fetch<SanityIndustryDoc[]>(INDUSTRIES_QUERY);
+    if (!Array.isArray(docs) || docs.length === 0) {
+      return SEED_INDUSTRIES;
+    }
+    const normalized = docs
+      .map((doc, idx) => normalizeIndustryDoc(doc, idx))
+      .filter((item): item is IndustryProfileItem => item !== null);
+    return normalized.length ? normalized : SEED_INDUSTRIES;
+  } catch {
+    return SEED_INDUSTRIES;
+  }
+}
+
+export async function fetchIndustryBySlug(slug: string): Promise<IndustryProfileItem | null> {
+  const seedFallback = SEED_INDUSTRIES.find((item) => item.slug === slug) ?? null;
+  const client = getSanityReadClient();
+  if (!client) {
+    return seedFallback;
+  }
+  try {
+    const doc = await client.fetch<SanityIndustryDoc | null>(INDUSTRY_BY_SLUG_QUERY, {slug});
+    if (!doc) {
+      return seedFallback;
+    }
+    return normalizeIndustryDoc(doc) ?? seedFallback;
+  } catch {
+    return seedFallback;
+  }
+}
+
+export async function fetchIndustrySlugs(): Promise<Array<{slug: string; publishedAt?: string}>> {
+  const seedSlugs = SEED_INDUSTRIES.map((ind) => ({
+    slug: ind.slug,
+    publishedAt: ind.publishedAt,
+  }));
+  const client = getSanityReadClient();
+  if (!client) {
+    return seedSlugs;
+  }
+  try {
+    const docs =
+      await client.fetch<Array<{slug?: string; publishedAt?: string}>>(INDUSTRY_SLUGS_QUERY);
+    if (!Array.isArray(docs) || docs.length === 0) {
+      return seedSlugs;
+    }
+    const normalized = docs
+      .filter((item): item is {slug: string; publishedAt?: string} => Boolean(item?.slug))
+      .map((item) => ({
+        slug: item.slug,
+        publishedAt: item.publishedAt ? item.publishedAt.slice(0, 10) : undefined,
+      }));
+    return normalized.length ? normalized : seedSlugs;
+  } catch {
+    return seedSlugs;
   }
 }
 

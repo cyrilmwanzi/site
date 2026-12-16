@@ -8,6 +8,7 @@ export interface SitemapEntry {
 export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
   {path: '/', changefreq: 'weekly', priority: 1.0},
   {path: '/solutions', changefreq: 'weekly', priority: 0.9},
+  {path: '/industries', changefreq: 'weekly', priority: 0.9},
   {path: '/integrations', changefreq: 'weekly', priority: 0.85},
   {path: '/pricing', changefreq: 'weekly', priority: 0.9},
   {path: '/blogs', changefreq: 'weekly', priority: 0.85},
@@ -20,15 +21,26 @@ export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
 
 export function buildPublicSitemapEntries(
   blogPosts: Array<{slug: string; publishedAt?: string}> = [],
+  industries: Array<{slug: string; publishedAt?: string}> = [],
 ): SitemapEntry[] {
   const safePosts = Array.isArray(blogPosts) ? blogPosts : [];
+  const safeIndustries = Array.isArray(industries) ? industries : [];
+
+  const industryEntries: SitemapEntry[] = safeIndustries.map((industry) => ({
+    path: `/industries/${industry.slug}`,
+    changefreq: 'weekly',
+    priority: 0.85,
+    lastmod: industry.publishedAt,
+  }));
+
   const blogEntries: SitemapEntry[] = safePosts.map((post) => ({
     path: `/blogs/${post.slug}`,
     changefreq: 'monthly',
     priority: 0.75,
     lastmod: post.publishedAt,
   }));
-  return [...PUBLIC_SITEMAP_ENTRIES, ...blogEntries];
+
+  return [...PUBLIC_SITEMAP_ENTRIES, ...industryEntries, ...blogEntries];
 }
 
 function escapeXml(value: string): string {

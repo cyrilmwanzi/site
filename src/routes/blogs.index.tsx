@@ -5,20 +5,34 @@ import {useMemo, useState} from 'react';
 import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
+import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
 import {SEED_BLOG_POSTS, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getBlogsPageFn} from '@/server/cms.functions';
 import {trackEvent} from '@/lib/posthog';
 
 export const Route = createFileRoute('/blogs/')({
   loader: () => getBlogsPageFn(),
-  head: () =>
-    buildRouteHead({
-      title: 'Blogs & Operations Playbooks — Scace',
-      description:
-        'Field playbooks on M-Pesa Daraja reconciliation, KRA eTIMS compliance, multi-branch ERP transfers, bakery BOMs, and Android workforce operations.',
+  head: ({loaderData}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    return mergeRouteSeo({
+      sanitySeo: loaderData?.seo,
+      settings,
+      fallbackTitle: 'Operations Playbooks & Engineering Blog — Scace',
+      fallbackDescription:
+        'Field playbooks on M-Pesa Daraja reconciliation, KRA eTIMS compliance, multi-branch stock transfers, bakery BOMs, and Android workforce operations.',
       path: '/blogs',
-    }),
+      jsonLd: [
+        SCACE_ORGANIZATION_JSONLD,
+        buildBreadcrumbJsonLd(
+          [
+            {name: 'Home', path: '/'},
+            {name: 'Blogs', path: '/blogs'},
+          ],
+          settings.siteUrl,
+        ),
+      ],
+    });
+  },
   component: BlogsIndexPage,
 });
 

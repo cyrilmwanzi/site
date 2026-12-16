@@ -7,7 +7,10 @@ import {
   fetchBlogPostBySlug,
   fetchBlogPosts,
   fetchHomePage,
+  fetchIndustries,
+  fetchIndustryBySlug,
   fetchIntegrations,
+  fetchPageSeo,
   fetchPricingData,
   fetchSiteSettings,
   fetchSolutions,
@@ -26,33 +29,97 @@ export const getSanityHealthFn = createServerFn({method: 'GET'}).handler(async (
 });
 
 export const getHomePageFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, home] = await Promise.all([fetchSiteSettings(), fetchHomePage()]);
-  return {settings, home};
+  const [settings, home, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchHomePage(),
+    fetchPageSeo('/'),
+  ]);
+  return {settings, home, seo};
 });
 
 export const getSolutionsPageFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, modules] = await Promise.all([fetchSiteSettings(), fetchSolutions()]);
-  return {settings, modules};
+  const [settings, modules, industries, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchSolutions(),
+    fetchIndustries(),
+    fetchPageSeo('/solutions'),
+  ]);
+  return {settings, modules, industries, seo};
 });
 
+export const getIndustriesPageFn = createServerFn({method: 'GET'}).handler(async () => {
+  const [settings, industries, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchIndustries(),
+    fetchPageSeo('/industries'),
+  ]);
+  return {settings, industries, seo};
+});
+
+const industrySlugSchema = z.object({
+  slug: z.string().trim().min(1).max(160),
+});
+
+export const getIndustryPageFn = createServerFn({method: 'GET'})
+  .validator((input: unknown) => industrySlugSchema.parse(input))
+  .handler(async ({data}) => {
+    const [settings, industry, allIndustries] = await Promise.all([
+      fetchSiteSettings(),
+      fetchIndustryBySlug(data.slug),
+      fetchIndustries(),
+    ]);
+    const otherIndustries = allIndustries.filter((item) => item.slug !== data.slug);
+    return {settings, industry, otherIndustries};
+  });
+
 export const getIntegrationsPageFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, integrations] = await Promise.all([fetchSiteSettings(), fetchIntegrations()]);
-  return {settings, integrations};
+  const [settings, integrations, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchIntegrations(),
+    fetchPageSeo('/integrations'),
+  ]);
+  return {settings, integrations, seo};
 });
 
 export const getPricingPageFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, pricing] = await Promise.all([fetchSiteSettings(), fetchPricingData()]);
-  return {settings, ...pricing};
+  const [settings, pricing, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchPricingData(),
+    fetchPageSeo('/pricing'),
+  ]);
+  return {settings, ...pricing, seo};
 });
 
-export const getSuiteDataFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, suite] = await Promise.all([fetchSiteSettings(), fetchSuiteOperationalData()]);
-  return {settings, suite};
+const suiteRouteSchema = z
+  .object({
+    routePath: z.string().trim().optional(),
+  })
+  .optional();
+
+export const getSuiteDataFn = createServerFn({method: 'GET'})
+  .validator((input: unknown) => suiteRouteSchema.parse(input))
+  .handler(async ({data}) => {
+    const routePath = data?.routePath;
+    const [settings, suite, seo] = await Promise.all([
+      fetchSiteSettings(),
+      fetchSuiteOperationalData(),
+      routePath ? fetchPageSeo(routePath) : Promise.resolve(null),
+    ]);
+    return {settings, suite, seo};
+  });
+
+export const getDemoPageFn = createServerFn({method: 'GET'}).handler(async () => {
+  const [settings, seo] = await Promise.all([fetchSiteSettings(), fetchPageSeo('/demo')]);
+  return {settings, seo};
 });
 
 export const getBlogsPageFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, posts] = await Promise.all([fetchSiteSettings(), fetchBlogPosts()]);
-  return {settings, posts};
+  const [settings, posts, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchBlogPosts(),
+    fetchPageSeo('/blogs'),
+  ]);
+  return {settings, posts, seo};
 });
 
 const blogSlugSchema = z.object({
@@ -76,7 +143,8 @@ const demoLeadSchema = z.object({
   workEmail: z.string().trim().email('Please enter a valid work email address.'),
   companyName: z.string().trim().min(2, 'Please enter your company name.'),
   branchCount: z.string().trim().min(1),
-  selectedModules: z.array(z.string().trim()).min(1, 'Select at least one Scace module.'),
+  industryFocus: z.string().trim().optional(),
+  selectedModules: z.array(z.string().trim()).min(1, 'Select at least one Scace option.'),
 });
 
 export const submitDemoLeadFn = createServerFn({method: 'POST'})
@@ -93,6 +161,7 @@ export const submitDemoLeadFn = createServerFn({method: 'POST'})
           workEmail: data.workEmail,
           companyName: data.companyName,
           branchCount: data.branchCount,
+          industryFocus: data.industryFocus || undefined,
           selectedModules: data.selectedModules,
           submittedAt,
         });

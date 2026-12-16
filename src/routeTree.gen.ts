@@ -24,6 +24,8 @@ import { Route as SolutionsRouteImport } from './routes/solutions';
 import { Route as WorkforceRouteImport } from './routes/workforce';
 import { Route as BlogsIndexRouteImport } from './routes/blogs.index';
 import { Route as BlogsSlugRouteImport } from './routes/blogs.$slug';
+import { Route as IndustriesIndexRouteImport } from './routes/industries.index';
+import { Route as IndustriesSlugRouteImport } from './routes/industries.$slug';
 import { Route as StudioSplatRouteImport } from './routes/studio.$';
 
 const IndexRoute = IndexRouteImport.update({
@@ -101,6 +103,16 @@ const BlogsSlugRoute = BlogsSlugRouteImport.update({
   path: '/blogs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any);
+const IndustriesIndexRoute = IndustriesIndexRouteImport.update({
+  id: '/industries/',
+  path: '/industries/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const IndustriesSlugRoute = IndustriesSlugRouteImport.update({
+  id: '/industries/$slug',
+  path: '/industries/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const StudioSplatRoute = StudioSplatRouteImport.update({
   id: '/studio/$',
   path: '/studio/$',
@@ -122,8 +134,10 @@ export interface FileRoutesByFullPath {
   '/solutions': typeof SolutionsRoute;
   '/workforce': typeof WorkforceRoute;
   '/blogs/$slug': typeof BlogsSlugRoute;
+  '/industries/$slug': typeof IndustriesSlugRoute;
   '/studio/$': typeof StudioSplatRoute;
   '/blogs/': typeof BlogsIndexRoute;
+  '/industries/': typeof IndustriesIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -140,8 +154,10 @@ export interface FileRoutesByTo {
   '/solutions': typeof SolutionsRoute;
   '/workforce': typeof WorkforceRoute;
   '/blogs/$slug': typeof BlogsSlugRoute;
+  '/industries/$slug': typeof IndustriesSlugRoute;
   '/studio/$': typeof StudioSplatRoute;
   '/blogs': typeof BlogsIndexRoute;
+  '/industries': typeof IndustriesIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -159,8 +175,10 @@ export interface FileRoutesById {
   '/solutions': typeof SolutionsRoute;
   '/workforce': typeof WorkforceRoute;
   '/blogs/$slug': typeof BlogsSlugRoute;
+  '/industries/$slug': typeof IndustriesSlugRoute;
   '/studio/$': typeof StudioSplatRoute;
   '/blogs/': typeof BlogsIndexRoute;
+  '/industries/': typeof IndustriesIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -179,8 +197,10 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/workforce'
     | '/blogs/$slug'
+    | '/industries/$slug'
     | '/studio/$'
-    | '/blogs/';
+    | '/blogs/'
+    | '/industries/';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -197,8 +217,10 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/workforce'
     | '/blogs/$slug'
+    | '/industries/$slug'
     | '/studio/$'
-    | '/blogs';
+    | '/blogs'
+    | '/industries';
   id:
     | '__root__'
     | '/'
@@ -215,8 +237,10 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/workforce'
     | '/blogs/$slug'
+    | '/industries/$slug'
     | '/studio/$'
-    | '/blogs/';
+    | '/blogs/'
+    | '/industries/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -234,8 +258,10 @@ export interface RootRouteChildren {
   SolutionsRoute: typeof SolutionsRoute;
   WorkforceRoute: typeof WorkforceRoute;
   BlogsSlugRoute: typeof BlogsSlugRoute;
+  IndustriesSlugRoute: typeof IndustriesSlugRoute;
   StudioSplatRoute: typeof StudioSplatRoute;
   BlogsIndexRoute: typeof BlogsIndexRoute;
+  IndustriesIndexRoute: typeof IndustriesIndexRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -345,6 +371,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogsSlugRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/industries/': {
+      id: '/industries/';
+      path: '/industries';
+      fullPath: '/industries/';
+      preLoaderRoute: typeof IndustriesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/industries/$slug': {
+      id: '/industries/$slug';
+      path: '/industries/$slug';
+      fullPath: '/industries/$slug';
+      preLoaderRoute: typeof IndustriesSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/studio/$': {
       id: '/studio/$';
       path: '/studio/$';
@@ -370,8 +410,10 @@ const rootRouteChildren: RootRouteChildren = {
   SolutionsRoute: SolutionsRoute,
   WorkforceRoute: WorkforceRoute,
   BlogsSlugRoute: BlogsSlugRoute,
+  IndustriesSlugRoute: IndustriesSlugRoute,
   StudioSplatRoute: StudioSplatRoute,
   BlogsIndexRoute: BlogsIndexRoute,
+  IndustriesIndexRoute: IndustriesIndexRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

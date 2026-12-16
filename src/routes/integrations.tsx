@@ -5,19 +5,34 @@ import {useMemo, useState} from 'react';
 import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {IntegrationIcon} from '@/components/ScaceIcon';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
+import {trackEvent} from '@/lib/posthog';
+import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
 import {SEED_INTEGRATIONS, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getIntegrationsPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/integrations')({
   loader: () => getIntegrationsPageFn(),
-  head: () =>
-    buildRouteHead({
-      title: 'Integrations — Scace Operations Suite',
-      description:
+  head: ({loaderData}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    return mergeRouteSeo({
+      sanitySeo: loaderData?.seo,
+      settings,
+      fallbackTitle: 'Integrations — M-Pesa, KRA eTIMS, QuickBooks & API | Scace',
+      fallbackDescription:
         'Connect M-Pesa Daraja, KRA eTIMS, WhatsApp Business, QuickBooks, Xero, Shopify, Airtel Money, Slack, and REST Webhooks.',
       path: '/integrations',
-    }),
+      jsonLd: [
+        SCACE_ORGANIZATION_JSONLD,
+        buildBreadcrumbJsonLd(
+          [
+            {name: 'Home', path: '/'},
+            {name: 'Integrations', path: '/integrations'},
+          ],
+          settings.siteUrl,
+        ),
+      ],
+    });
+  },
   component: IntegrationsPage,
 });
 
@@ -118,7 +133,10 @@ function IntegrationsPage() {
                 <button
                   key={category}
                   type="button"
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => {
+                    setActiveCategory(category);
+                    trackEvent('integrations_category_selected', {category});
+                  }}
                   className={`font-label text-label-md relative rounded-sm px-3.5 py-1.5 whitespace-nowrap transition-colors duration-150 ${
                     isSelected
                       ? 'text-brand-surface'

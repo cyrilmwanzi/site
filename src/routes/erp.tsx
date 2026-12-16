@@ -4,20 +4,31 @@ import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
 import {SCACE_EASE} from '@/components/MotionPrimitives';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
+import {trackEvent, trackNavigationClick} from '@/lib/posthog';
+import {buildBreadcrumbJsonLd, mergeRouteSeo} from '@/lib/seo';
 import type {StockTransferItem} from '@/lib/types';
 import {SEED_SITE_SETTINGS, SEED_SUITE_DATA} from '@/sanity/seed';
 import {getSuiteDataFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/erp')({
   loader: () => getSuiteDataFn(),
-  head: () =>
-    buildRouteHead({
-      title: 'Scace ERP Dashboard — Scace Operations Suite',
-      description:
+  head: ({loaderData}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    return mergeRouteSeo({
+      settings,
+      fallbackTitle: 'Core Operations Ledger — Multi-Branch Stock & Transfers | Scace',
+      fallbackDescription:
         'Live multi-branch inventory valuation, inter-branch stock transfer approvals, and purchase order tracking in Ksh.',
       path: '/erp',
-    }),
+      jsonLd: buildBreadcrumbJsonLd(
+        [
+          {name: 'Home', path: '/'},
+          {name: 'Core Operations Ledger', path: '/erp'},
+        ],
+        settings.siteUrl,
+      ),
+    });
+  },
   component: ErpDashboardPage,
 });
 
@@ -60,6 +71,7 @@ function ErpDashboardPage() {
   }, [visibleBranches]);
 
   const handleApproveTransfer = (id: string) => {
+    trackEvent('erp_transfer_approved', {transferId: id});
     setTransfers((prev) => prev.map((tr) => (tr.id === id ? {...tr, status: 'Approved'} : tr)));
   };
 
@@ -77,6 +89,10 @@ function ErpDashboardPage() {
       valueKsh: 84000,
       status: 'Pending Receipt',
     };
+    trackEvent('erp_transfer_dispatched', {
+      destination: newDestination,
+      reference: created.reference,
+    });
     setTransfers((prev) => [created, ...prev]);
     setNewSkuSummary('');
     setShowCreateForm(false);
@@ -104,7 +120,10 @@ function ErpDashboardPage() {
             <select
               aria-label="Filter by branch"
               value={selectedBranchId}
-              onChange={(e) => setSelectedBranchId(e.target.value)}
+              onChange={(e) => {
+                setSelectedBranchId(e.target.value);
+                trackEvent('erp_branch_filtered', {branchId: e.target.value});
+              }}
               className="border-brand-border bg-brand-surface font-label text-label-md text-brand-ink focus:border-brand-forest rounded-sm border px-3.5 py-2 focus:ring-0"
             >
               <option value="all">All Branches ({branches.length})</option>
@@ -117,7 +136,11 @@ function ErpDashboardPage() {
 
             <button
               type="button"
-              onClick={() => setShowCreateForm((prev) => !prev)}
+              onClick={() => {
+                const next = !showCreateForm;
+                setShowCreateForm(next);
+                trackEvent('erp_transfer_drawer_toggled', {open: next});
+              }}
               className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex items-center gap-1.5 rounded-sm px-4 py-2 whitespace-nowrap"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -265,6 +288,13 @@ function ErpDashboardPage() {
             </div>
             <Link
               to="/pos"
+              onClick={() =>
+                trackNavigationClick({
+                  label: 'Open POS Counter',
+                  destination: '/pos',
+                  area: 'section',
+                })
+              }
               className="font-label text-label-md text-brand-forest whitespace-nowrap hover:underline"
             >
               Open POS Counter →

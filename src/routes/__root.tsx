@@ -10,7 +10,7 @@ import {MotionConfig} from 'motion/react';
 import {type ReactNode, useEffect} from 'react';
 import appCss from '@/styles/app.css?url';
 import {Sentry, addBreadcrumb, captureException, initSentry} from '@/lib/sentry';
-import {initPostHog, trackPageView} from '@/lib/posthog';
+import {flushCurrentRouteDwell, initPostHog, trackPageView} from '@/lib/posthog';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -46,6 +46,22 @@ function RootComponent() {
   useEffect(() => {
     initSentry();
     initPostHog();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushCurrentRouteDwell('visibilitychange');
+      }
+    };
+    const handlePageHide = () => {
+      flushCurrentRouteDwell('pagehide');
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
   }, []);
 
   useEffect(() => {

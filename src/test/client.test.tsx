@@ -7,7 +7,9 @@ import {
   SEED_BLOG_POSTS,
   SEED_COMPARISON_ROWS,
   SEED_HOME_PAGE,
+  SEED_INDUSTRIES,
   SEED_INTEGRATIONS,
+  SEED_PAGE_SEO,
   SEED_PRICING_TIERS,
   SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
@@ -30,27 +32,52 @@ vi.mock('@/server/cms.functions', () => ({
   getHomePageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     home: SEED_HOME_PAGE,
+    seo: SEED_PAGE_SEO['/'],
   })),
   getSolutionsPageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     modules: SEED_SOLUTIONS,
+    industries: SEED_INDUSTRIES,
+    seo: SEED_PAGE_SEO['/solutions'],
   })),
+  getIndustriesPageFn: vi.fn(async () => ({
+    settings: SEED_SITE_SETTINGS,
+    industries: SEED_INDUSTRIES,
+    seo: SEED_PAGE_SEO['/industries'],
+  })),
+  getIndustryPageFn: vi.fn(async ({data}: {data: {slug: string}}) => {
+    const industry = SEED_INDUSTRIES.find((item) => item.slug === data.slug) ?? null;
+    const otherIndustries = SEED_INDUSTRIES.filter((item) => item.slug !== data.slug);
+    return {
+      settings: SEED_SITE_SETTINGS,
+      industry,
+      otherIndustries,
+    };
+  }),
   getIntegrationsPageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     integrations: SEED_INTEGRATIONS,
+    seo: SEED_PAGE_SEO['/integrations'],
   })),
   getPricingPageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     tiers: SEED_PRICING_TIERS,
     comparisonRows: SEED_COMPARISON_ROWS,
+    seo: SEED_PAGE_SEO['/pricing'],
   })),
-  getSuiteDataFn: vi.fn(async () => ({
+  getSuiteDataFn: vi.fn(async (input?: {data?: {routePath?: string}}) => ({
     settings: SEED_SITE_SETTINGS,
     suite: SEED_SUITE_DATA,
+    seo: input?.data?.routePath ? (SEED_PAGE_SEO[input.data.routePath] ?? null) : null,
+  })),
+  getDemoPageFn: vi.fn(async () => ({
+    settings: SEED_SITE_SETTINGS,
+    seo: SEED_PAGE_SEO['/demo'],
   })),
   getBlogsPageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     posts: SEED_BLOG_POSTS,
+    seo: SEED_PAGE_SEO['/blogs'],
   })),
   getBlogPostPageFn: vi.fn(async ({data}: {data: {slug: string}}) => {
     const post = SEED_BLOG_POSTS.find((item) => item.slug === data.slug) ?? null;
@@ -108,8 +135,8 @@ beforeAll(() => {
   }
 });
 
-describe('Client Router, Motion & Sentry Context Mounting', () => {
-  it('mounts RouterProvider on / and /pricing with MotionConfig, Sentry ErrorBoundary, and SiteLayout without useContext errors', async () => {
+describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () => {
+  it('mounts RouterProvider across landing, solutions, industries, pos, production, demo, and studio cleanly', async () => {
     const {getRouter} = await import('@/router');
     const router = getRouter();
     router.update({
@@ -126,22 +153,138 @@ describe('Client Router, Motion & Sentry Context Mounting', () => {
     });
 
     expect(container.textContent).toContain('Scace');
+    expect(container.textContent).toContain('Live Multi-Branch Snapshot');
     expect(container.textContent).not.toContain('Something interrupted this view');
+
+    const westlandsTab = Array.from(container.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('Westlands'),
+    );
+    expect(westlandsTab).toBeTruthy();
+    await act(async () => {
+      westlandsTab?.click();
+    });
+    expect(container.textContent).toContain('Restock Due');
+
+    const marButton = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'Mar',
+    );
+    expect(marButton).toBeTruthy();
+    await act(async () => {
+      marButton?.click();
+    });
+    expect(container.textContent).toContain('Selected: Mar Ledger');
+
+    const posSuiteTab = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'POS & Alerts',
+    );
+    expect(posSuiteTab).toBeTruthy();
+    await act(async () => {
+      posSuiteTab?.click();
+    });
+    expect(posSuiteTab?.getAttribute('aria-selected')).toBe('true');
+
+    const posSwitch = container.querySelector('button[role="switch"]');
+    expect(posSwitch).toBeTruthy();
+    const initialChecked = posSwitch?.getAttribute('aria-checked');
+    await act(async () => {
+      (posSwitch as HTMLButtonElement | null)?.click();
+    });
+    expect(posSwitch?.getAttribute('aria-checked')).not.toBe(initialChecked);
+
+    const paymentsFilter = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'Payments & Tax',
+    );
+    expect(paymentsFilter).toBeTruthy();
+    await act(async () => {
+      paymentsFilter?.click();
+    });
+    expect(container.textContent).toContain('M-Pesa');
+
+    // Verify Redesigned Solutions page has Core Ledger Foundation + 6 Options (and NOT Scace ERP option)
+    await act(async () => {
+      await router.navigate({to: '/solutions'});
+    });
+    expect(container.textContent).toContain('Core Scace Operations Ledger');
+    expect(container.textContent).toContain('CONFIGURABLE SCACE OPTIONS (6)');
+    expect(container.textContent).not.toContain('01 · Scace ERP');
+
+    const peopleFilter = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'People & Compliance',
+    );
+    expect(peopleFilter).toBeTruthy();
+    await act(async () => {
+      peopleFilter?.click();
+    });
+    expect(container.textContent).toContain('CONFIGURABLE SCACE OPTIONS (2)');
+
+    // Verify Industries Hub and Bakery / Restaurant Industry Pages
+    await act(async () => {
+      await router.navigate({to: '/industries'});
+    });
+    expect(container.textContent).toContain('SCACE INDUSTRY PLAYBOOKS');
+    expect(container.textContent).toContain('Bakeries & Patisseries');
+
+    await act(async () => {
+      await router.navigate({to: '/industries/$slug', params: {slug: 'bakery'}});
+    });
+    expect(container.textContent).toContain('Bake at dawn, transfer hot trays');
+    expect(container.textContent).toContain('Commissary Mixing & Deck Oven Release');
+
+    await act(async () => {
+      await router.navigate({to: '/industries/$slug', params: {slug: 'restaurant'}});
+    });
+    expect(container.textContent).toContain('Sync table orders, kitchen prep depletion');
 
     await act(async () => {
       await router.navigate({to: '/pricing'});
     });
-
     expect(container.textContent).toContain('Starter');
     expect(container.textContent).not.toContain('Something interrupted this view');
 
-    for (const routeTarget of ['/solutions', '/integrations', '/blogs', '/erp', '/pos', '/demo']) {
+    for (const routeTarget of ['/integrations', '/blogs', '/erp', '/demo']) {
       await act(async () => {
         await router.navigate({to: routeTarget});
       });
       expect(container.textContent).toContain('Scace');
       expect(container.textContent).not.toContain('Something interrupted this view');
     }
+
+    await act(async () => {
+      await router.navigate({to: '/pos'});
+    });
+    expect(container.textContent).toContain('End three-hour till audits');
+    expect(container.textContent).toContain('Active Ticket');
+
+    const cashTab = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'Cash',
+    );
+    expect(cashTab).toBeTruthy();
+    await act(async () => {
+      cashTab?.click();
+    });
+    const settleCashBtn = Array.from(container.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('Settle Cash'),
+    );
+    expect(settleCashBtn).toBeTruthy();
+    await act(async () => {
+      settleCashBtn?.click();
+    });
+    expect(container.textContent).toContain('Payment Settled & KRA eTIMS Signed');
+
+    await act(async () => {
+      await router.navigate({to: '/production'});
+    });
+    expect(container.textContent).toContain('Protect factory margins with');
+    expect(container.textContent).toContain('BOM Ingredient Deduction');
+
+    const approveQcBtn = Array.from(container.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('Approve Batch QC'),
+    );
+    expect(approveQcBtn).toBeTruthy();
+    await act(async () => {
+      approveQcBtn?.click();
+    });
+    expect(container.textContent).toContain('Batch QC Approved · Released to ERP Inventory');
 
     await act(async () => {
       await router.navigate({to: '/studio/$', params: {_splat: ''}});

@@ -2,7 +2,9 @@ import type {
   BlogPostItem,
   ComparisonRowItem,
   HomePageData,
+  IndustryProfileItem,
   IntegrationItem,
+  PageSeoDocument,
   PricingTierItem,
   SiteSettingsData,
   SolutionModuleItem,
@@ -15,9 +17,121 @@ export const SEED_SITE_SETTINGS: SiteSettingsData = {
   contactPhone: '+254 712 409 419',
   regionsLabel: 'Nairobi · Kampala · Kigali',
   copyrightText: '© 2026 Scace Operations Cloud. All rights reserved.',
+  siteUrl: 'https://scace.io',
+  twitterHandle: '@scacecloud',
   defaultSeoTitle: 'Scace — One Platform to Run Your Business & Team',
   defaultSeoDescription:
     'Unify multi-branch inventory, M-Pesa-native POS registers, recipe-driven manufacturing, and Android shift rosters in one real-time operations platform.',
+};
+
+export const SEED_PAGE_SEO: Record<string, PageSeoDocument> = {
+  '/': {
+    routePath: '/',
+    pageLabel: 'Home Page',
+    metaTitle: 'Scace — One Platform to Run Your Business & Team',
+    metaDescription:
+      'Run branches, factories, M-Pesa POS counters, and Android shift rosters on one built-in operations ledger across Kenya, Uganda, and Rwanda.',
+    focusKeywords: [
+      'Scace',
+      'M-Pesa POS Kenya',
+      'KRA eTIMS POS',
+      'multi-branch inventory management',
+      'bakery production BOM software',
+    ],
+    canonicalPath: '/',
+  },
+  '/solutions': {
+    routePath: '/solutions',
+    pageLabel: 'Solutions Suite',
+    metaTitle: 'Solutions — Scace Modular Apps & Core Ledger',
+    metaDescription:
+      'Explore Scace POS, Production BOMs, Workforce Android, Automated Procurement, KRA eTIMS Finance, and Zero-Trust Governance built on one core platform.',
+    focusKeywords: [
+      'Scace solutions',
+      'M-Pesa STK Push POS',
+      'recipe BOM manufacturing',
+      'Workforce Android shift app',
+      'KRA eTIMS automation',
+    ],
+    canonicalPath: '/solutions',
+  },
+  '/industries': {
+    routePath: '/industries',
+    pageLabel: 'Industries Hub',
+    metaTitle: 'Industries — Built for Bakeries, Restaurants & Retail',
+    metaDescription:
+      'See how Scace adapts to bakeries, restaurants, mini-marts, and food manufacturers with real-time stock control, M-Pesa checkout, and shift tracking.',
+    focusKeywords: [
+      'bakery software Kenya',
+      'restaurant POS M-Pesa',
+      'retail inventory management',
+      'food manufacturing BOM',
+    ],
+    canonicalPath: '/industries',
+  },
+  '/integrations': {
+    routePath: '/integrations',
+    pageLabel: 'Integrations Directory',
+    metaTitle: 'Integrations — M-Pesa, KRA eTIMS, QuickBooks & API',
+    metaDescription:
+      'Connect M-Pesa Daraja, KRA eTIMS, QuickBooks Online, Xero, Shopify, WhatsApp Business, and HMAC webhooks directly into your daily operations.',
+    focusKeywords: ['M-Pesa Daraja integration', 'KRA eTIMS API', 'QuickBooks Kenya sync'],
+    canonicalPath: '/integrations',
+  },
+  '/pricing': {
+    routePath: '/pricing',
+    pageLabel: 'Pricing Plans',
+    metaTitle: 'Pricing in Ksh — Scace Starter, Growth & Enterprise',
+    metaDescription:
+      'Transparent monthly and annual Ksh pricing with the core multi-branch ledger included across every tier and a 14-day guided sandbox trial.',
+    focusKeywords: ['Scace pricing Ksh', 'Kenya POS pricing', 'multi-branch operations pricing'],
+    canonicalPath: '/pricing',
+  },
+  '/pos': {
+    routePath: '/pos',
+    pageLabel: 'Scace POS',
+    metaTitle: 'Scace POS — M-Pesa STK Push & KRA eTIMS Counter App',
+    metaDescription:
+      'Sub-second counter checkout with native M-Pesa Daraja STK Push, KRA eTIMS QR fiscalization, held customer carts, and branch stock receiving.',
+    focusKeywords: ['Scace POS', 'M-Pesa STK Push till', 'KRA eTIMS receipt'],
+    canonicalPath: '/pos',
+  },
+  '/production': {
+    routePath: '/production',
+    pageLabel: 'Scace Production',
+    metaTitle: 'Scace Production — Recipe BOMs, Lines & Batch QC',
+    metaDescription:
+      'Automate raw-material deduction from multi-level recipes, track bakery and factory line progress, and enforce batch quality sign-offs.',
+    focusKeywords: ['Scace Production', 'bakery BOM software', 'batch yield tracking'],
+    canonicalPath: '/production',
+  },
+  '/workforce': {
+    routePath: '/workforce',
+    pageLabel: 'Workforce Android',
+    metaTitle: 'Workforce Android — Biometric Shifts & Floor Tasks',
+    metaDescription:
+      'Manage geofenced biometric clock-ins, weekly shift schedules, guided floor checklists, and one-tap supervisor shift swap approvals.',
+    focusKeywords: ['Scace Workforce Android', 'retail shift roster app', 'biometric clock in'],
+    canonicalPath: '/workforce',
+  },
+  '/demo': {
+    routePath: '/demo',
+    pageLabel: 'Book Live Demo',
+    metaTitle: 'Book a Live Demo — Scace Solutions Engineers',
+    metaDescription:
+      'Schedule a 25-minute tailored Scace walkthrough for your bakery, restaurant, retail outlets, or factory with our Nairobi engineering team.',
+    focusKeywords: ['Scace live demo', 'Nairobi POS walkthrough'],
+    canonicalPath: '/demo',
+  },
+  '/blogs': {
+    routePath: '/blogs',
+    pageLabel: 'Operations Playbooks',
+    metaTitle: 'Operations Playbooks & Engineering Blog — Scace',
+    metaDescription:
+      'Field guides on M-Pesa Daraja settlement, KRA eTIMS signing, inter-branch stock transfers, bakery BOM yields, and Android floor checklists.',
+    focusKeywords: ['Scace blog', 'M-Pesa reconciliation guide', 'eTIMS retail compliance'],
+    canonicalPath: '/blogs',
+  },
 };
 
 export const SEED_HOME_PAGE: HomePageData = {
@@ -90,10 +204,10 @@ export const SEED_HOME_PAGE: HomePageData = {
   suiteEyebrow: 'OPERATIONAL SUITE',
   suiteHeadline: 'Purpose-built architecture for every stage of your operation',
   suiteDescription:
-    'Every stock movement, counter sale, batch yield, and staff clock-in writes to a single source of truth—with zero manual reconciliation.',
-  erpCardTitle: 'Dynamic ERP & Multi-Branch Inventory',
+    'Every stock movement, counter sale, batch yield, and staff clock-in writes to Scace’s built-in central ledger—with zero manual reconciliation.',
+  erpCardTitle: 'Core Multi-Branch Inventory & Ledger',
   erpCardDescription:
-    'Centralize procurement, inter-branch stock transfers, supplier payables, and Ksh financial ledgers with full audit visibility across every warehouse and retail outlet.',
+    'Included in every Scace workspace: centralize procurement, inter-branch stock transfers, supplier payables, and Ksh financial ledgers with full audit visibility.',
   erpBranchLabel: 'Central Hub · Nairobi',
   erpGrowthBadge: '+18.4% MoM',
   erpMonthlyRevenue: [
@@ -185,32 +299,24 @@ export const SEED_HOME_PAGE: HomePageData = {
     fallbackInitials: 'SC',
     alt: 'Sunlit Nairobi bakery and retail counter running Scace POS and inventory',
   },
+  seo: SEED_PAGE_SEO['/'],
 };
 
 export const SEED_SOLUTIONS: SolutionModuleItem[] = [
   {
-    id: 'erp',
-    slug: 'erp',
-    code: '01 · Scace ERP',
-    title: 'Multi-Branch Inventory, Procurement & Ledger',
-    description:
-      'Gain complete control over stock across warehouses and retail outlets. Automate purchase orders, track inter-branch transfers with discrepancy logging, manage supplier payables, and provision POS hardware.',
-    tags: ['Stock Transfers', 'Purchase Orders', 'Suppliers & HR', 'Device Registry'],
-    metricLabel: 'Live Stock Valuation',
-    metricBadge: '4 Branches',
-    metricValue: 'Ksh 14,820,500',
-    metricSubtext: '1,420 Active SKUs · 12 Open POs',
-    ctaLabel: 'Open ERP Dashboard',
-    ctaTo: '/erp',
-  },
-  {
     id: 'pos',
     slug: 'pos',
-    code: '02 · SCACE POS',
+    code: '01 · SCACE POS',
+    category: 'Front-of-House & Retail',
     title: 'High-Speed Counter Checkout & Branch Receiving',
     description:
-      'Built for busy retail counters. Trigger instant M-Pesa STK Push prompts, calculate cash change, hold and resume customer carts, and perform branch stock receiving with built-in QC sign-off.',
-    tags: ['M-Pesa STK Push', 'Held Orders', 'Branch Stock QC'],
+      'Built for busy counters and multi-till outlets. Trigger instant M-Pesa Daraja STK Push prompts, calculate split cash/card change, park and resume customer carts, and accept incoming branch transfers with inline QC sign-off.',
+    highlights: [
+      'Synchronous M-Pesa STK Push matching with zero manual till SMS checking',
+      'Instant KRA eTIMS QR fiscal invoice signing at receipt print',
+      'Offline-tolerant cart hold/resume & supervisor PIN drawer handoffs',
+    ],
+    tags: ['M-Pesa STK Push', 'KRA eTIMS QR', 'Held Orders', 'Branch Stock QC'],
     metricLabel: 'M-Pesa STK Push',
     metricBadge: '99.8% Settled',
     metricValue: 'Ksh 4,250.00',
@@ -222,10 +328,16 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
   {
     id: 'production',
     slug: 'production',
-    code: '03 · Scace PRODUCTION',
-    title: 'Recipe-Driven Manufacturing & Quality Yield',
+    code: '02 · SCACE PRODUCTION',
+    category: 'Manufacturing & Supply',
+    title: 'Recipe-Driven Manufacturing & Batch Yield QC',
     description:
-      'Standardize production with multi-level Bills of Materials (BOMs) that automatically deduct raw ingredients, track work-in-progress across bakery and assembly stations, and enforce batch quality checks.',
+      'Standardize commissaries, bakeries, and assembly lines with nested Bills of Materials (BOMs) that automatically deduct raw ingredients from central stock, monitor oven/line progress, and enforce batch quality checks before POS release.',
+    highlights: [
+      'Multi-level sub-assembly BOMs for dough mixes, sauces, and packaged SKUs',
+      'Automatic Ksh weighted-average raw ingredient drawdown on batch start',
+      'Moisture, weight, and visual QA sign-off blocking defective output',
+    ],
     tags: ['Recipes & BOMs', 'Stations & Lines', 'Work Orders & QC'],
     metricLabel: 'Batch #B-409 Yield',
     metricBadge: 'Line B',
@@ -237,10 +349,16 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
   {
     id: 'workforce',
     slug: 'workforce',
-    code: '04 · WORKFORCE ANDROID',
-    title: 'Shifts, Tasks & Branch Sales on Mobile',
+    code: '03 · WORKFORCE ANDROID',
+    category: 'People & Compliance',
+    title: 'Shifts, Floor Checklists & Biometric Attendance',
     description:
-      'Empower floor staff and supervisors with biometric clock-ins, weekly shift schedules, guided task checklists, peer shift swaps, and live branch sales visibility.',
+      'Coordinate counter cashiers, bakers, kitchen staff, and warehouse dispatchers on one Android companion app with geofenced biometric clock-ins, weekly rosters, opening/closing task checklists, and one-tap shift swaps.',
+    highlights: [
+      'Branch geofenced biometric clock-ins exported directly for payroll',
+      'Guided shift checklists for oven temps, eTIMS checks, and shelf counts',
+      'One-tap supervisor shift swap approvals synced with POS PIN permissions',
+    ],
     tags: ['Shift Rosters', 'Task Checklists', 'Biometric Clock-In'],
     metricLabel: 'Active Shift Roster',
     metricBadge: 'Android App',
@@ -248,23 +366,460 @@ export const SEED_SOLUTIONS: SolutionModuleItem[] = [
     metricSubtext: 'Live across 4 East African branches',
     ctaLabel: 'Preview Android App',
     ctaTo: '/workforce',
+  },
+  {
+    id: 'procurement',
+    slug: 'procurement',
+    code: '04 · REPLENISHMENT & PROCUREMENT',
+    category: 'Manufacturing & Supply',
+    title: 'Automated Supplier POs & Two-Step Branch Transfers',
+    description:
+      'Never run out of flour, dairy, or fast-moving retail SKUs. Trigger automated par-level purchase orders, dispatch van manifests to regional branches, and track in-transit vs. received stock with discrepancy alerts.',
+    highlights: [
+      'Dynamic par-level reorder alerts triggered by real-time POS velocity',
+      'Dispatch reserve vs. destination QC receiving to stop ghost inventory',
+      'Supplier price-variance audit trail & WhatsApp PO PDF dispatch',
+    ],
+    tags: ['Par-Level Alerts', 'Supplier POs', 'In-Transit QC'],
+    metricLabel: 'Transfer Accuracy',
+    metricBadge: 'Westlands & NBO',
+    metricValue: '99.9%',
+    metricSubtext: '12 Open POs · 3 Active Van Manifests',
+    ctaLabel: 'Inspect Core Ledger',
+    ctaTo: '/erp',
+  },
+  {
+    id: 'finance-etims',
+    slug: 'finance-etims',
+    code: '05 · FINANCE, VAT & KRA eTIMS SUITE',
+    category: 'Front-of-House & Retail',
+    title: 'Real-Time COGS, Tax Signing & Accounting Sync',
+    description:
+      'Eliminate Friday closeout marathons. Every till payment, batch raw-material drawdown, and supplier GRN posts clean Ksh journals straight into QuickBooks Online or Xero with KRA eTIMS control unit compliance built in.',
+    highlights: [
+      'Live per-SKU gross margin factoring batch yield and supplier cost shifts',
+      'Automated KRA eTIMS CU serial tracking across all retail outlets',
+      'Scheduled 15-minute accounting sync to QuickBooks Online & Xero',
+    ],
+    tags: ['KRA eTIMS', 'Live COGS', 'QuickBooks & Xero'],
+    metricLabel: 'Closeout Speed',
+    metricBadge: 'Reconciled',
+    metricValue: '10 mins',
+    metricSubtext: 'Down from 3 hrs daily · Auto-journaled',
+    ctaLabel: 'View Tax & Ledger Connectors',
+    ctaTo: '/integrations',
     compactGroup: true,
   },
   {
     id: 'auth',
     slug: 'auth',
-    code: '05 · SCACE AUTH',
-    title: 'Zero-Trust Identity & Team Invites',
+    code: '06 · SCACE AUTH & GOVERNANCE',
+    category: 'People & Compliance',
+    title: 'Zero-Trust Access, SSO & Branch Permission Scoping',
     description:
-      'Protect every branch with SAML 2.0 single sign-on, TOTP and SMS two-factor verification, role-scoped team invitations, and 4-digit POS terminal PIN handoffs.',
+      'Lock down sensitive margins, stock adjustments, and refunds across growing chains with SAML 2.0 single sign-on, TOTP/SMS multi-factor enforcement, role-scoped team invitations, and 4-digit cashier terminal PIN handoffs.',
+    highlights: [
+      'Granular role policies separating cashiers, QA leads, and finance',
+      '4-digit supervisor PIN overrides required for voids, discounts, and closeouts',
+      'Immutable user-level audit logs across every web, POS, and Android action',
+    ],
     tags: ['SAML 2.0 SSO', 'MFA Enforcement', 'POS Terminal PINs'],
-    metricLabel: 'Access Control',
+    metricLabel: 'Access Governance',
     metricBadge: 'Zero-Trust',
-    metricValue: '4-Digit PIN',
-    metricSubtext: 'Role-scoped across branches',
-    ctaLabel: 'Open Scace Auth',
+    metricValue: '100% Scoped',
+    metricSubtext: 'Audit-logged across branches',
+    ctaLabel: 'Explore Access Portal',
     ctaTo: '/login',
     compactGroup: true,
+  },
+];
+
+export const SEED_INDUSTRIES: IndustryProfileItem[] = [
+  {
+    id: 'ind-bakery',
+    slug: 'bakery',
+    name: 'Bakeries & Patisseries',
+    tagline: 'COMMISSARY TO COUNTER WORKFLOW',
+    headline: 'Bake at dawn, transfer hot trays, and reconcile M-Pesa by dusk',
+    summary:
+      'Built alongside multi-outlet East African bakehouses. Connect central deck ovens, bulk flour and butter recipes, van dispatches to storefronts, and fast morning coffee-and-loaf queues on one Scace ledger.',
+    heroMetrics: [
+      {value: '98.4%', label: 'Tracked Batch Yield'},
+      {value: '3h → 10m', label: 'Daily Till & Stock Close'},
+      {value: '0%', label: 'Unexplained Flour Shrinkage'},
+    ],
+    recommendedModules: [
+      'Scace Production (Multi-Level Dough BOMs)',
+      'Scace POS (Morning Rush STK Push & Combos)',
+      'Core Replenishment (Central Kitchen Transfers)',
+      'Workforce Android (05:00 AM Shift Checklists)',
+    ],
+    painSolutions: [
+      {
+        challenge:
+          'Flour, cultured butter, and levain vanish between bake shifts without clear batch costing.',
+        howScaceFits:
+          'Starting a master dough work order automatically deducts weighed ingredients from Central Hub stock and logs expected loaf output.',
+        impactMetric: '4.2% raw-ingredient margin saved',
+      },
+      {
+        challenge:
+          'Storefront kiosks sell trays before dispatch manifests are verified, causing ghost stock.',
+        howScaceFits:
+          'Two-step van transfers isolate in-transit crates until the outlet lead taps Confirm QC Receipt on their counter POS.',
+        impactMetric: '99.9% branch transfer accuracy',
+      },
+      {
+        challenge:
+          'Morning commuters queue while cashiers check SMS phones for M-Pesa till confirmations.',
+        howScaceFits:
+          'Scace POS fires native Daraja STK Push directly to the customer’s handset and prints a KRA eTIMS QR receipt in 1.4 seconds.',
+        impactMetric: '1.4s average counter settlement',
+      },
+    ],
+    dailyWorkflow: [
+      {
+        timeWindow: '04:30 – 06:30',
+        stageTitle: 'Commissary Mixing & Deck Oven Release',
+        scaceModule: 'Scace Production & Workforce',
+        operationalAction:
+          'Bakers clock in biometrically on Android, launch Batch #B-409 Country Sourdough, and auto-deduct flour, starter, and salt.',
+        outcome: 'Real-time batch cost & moisture QC recorded before dispatch',
+      },
+      {
+        timeWindow: '06:30 – 07:30',
+        stageTitle: 'Van Manifest Dispatch & Outlet QC',
+        scaceModule: 'Core Scace Platform',
+        operationalAction:
+          'Central Hub dispatches crates to Westlands and Kilimani outlets; kiosk leads verify pastry counts on POS.',
+        outcome: 'Sellable shelf stock unlocked cleanly per storefront',
+      },
+      {
+        timeWindow: '07:30 – 18:00',
+        stageTitle: 'High-Speed Counter & Cafe Queueing',
+        scaceModule: 'Scace POS + M-Pesa STK',
+        operationalAction:
+          'Cashiers scan loaves and espresso combos, accept instant M-Pesa or split cash, and hold custom cake deposits.',
+        outcome: 'Every sale auto-deducts shelf SKUs & signs eTIMS tax',
+      },
+      {
+        timeWindow: '20:00 – 20:10',
+        stageTitle: '10-Minute Drawer & Leftover Closeout',
+        scaceModule: 'Finance & PIN Handoff',
+        operationalAction:
+          'Supervisors enter 4-digit PIN to review settled M-Pesa callbacks, cash counts, and end-of-day markdowns.',
+        outcome: 'Clean Ksh journal synced straight to QuickBooks or Xero',
+      },
+    ],
+    testimonialQuote:
+      '“Scace cut our end-of-day stock reconciliation from three hours to ten minutes while linking our bakery floor, POS counters, and Android shift rosters.”',
+    testimonialAuthor: 'Elena Rostova',
+    testimonialRole: 'Head of Operations, Nairobi Bakehouse',
+    coverMedia: {
+      fallbackKey: 'scaceShowcase',
+      fallbackInitials: 'NB',
+      alt: 'Nairobi Bakehouse counter and oven operations powered by Scace',
+    },
+    publishedAt: '2026-11-28',
+    seo: {
+      metaTitle: 'Scace for Bakeries & Patisseries — BOMs, POS & Branch Transfers',
+      metaDescription:
+        'Connect commissary dough recipes, inter-branch van transfers, M-Pesa STK Push counters, and 5 AM shift rosters for multi-outlet bakeries.',
+      focusKeywords: [
+        'bakery POS and inventory Kenya',
+        'bakery BOM software',
+        'commissary stock transfer system',
+      ],
+      canonicalPath: '/industries/bakery',
+    },
+  },
+  {
+    id: 'ind-restaurant',
+    slug: 'restaurant',
+    name: 'Restaurants, Cafés & Quick Service',
+    tagline: 'DINING ROOM TO PREP KITCHEN',
+    headline: 'Sync table orders, kitchen prep depletion, and split M-Pesa bills',
+    summary:
+      'Keep busy kitchens, baristas, and floor servers aligned without double-keying dockets or losing high-cost proteins and espresso beans during dinner rushes.',
+    heroMetrics: [
+      {value: '1.4s', label: 'M-Pesa Bill Settlement'},
+      {value: '100%', label: 'Plate-Level Recipe Costing'},
+      {value: '22 min', label: 'Faster Shift Changeovers'},
+    ],
+    recommendedModules: [
+      'Scace POS (Held Tables & Split Cash/M-Pesa)',
+      'Scace Production (Kitchen Prep & Sauce Sub-Recipes)',
+      'Workforce Android (Server Shift Swaps & Checklists)',
+      'Finance & KRA eTIMS Auto-Fiscalization',
+    ],
+    painSolutions: [
+      {
+        challenge: 'Portion creep on steaks, cooking oils, and syrups eats food margin silently.',
+        howScaceFits:
+          'Every plated dish sold on Scace POS maps to an exact kitchen prep recipe, depleting portioned gram weights in real time.',
+        impactMetric: 'Real-time theoretical vs. actual food cost',
+      },
+      {
+        challenge: 'Group tables want split M-Pesa and card payments while holding open tabs.',
+        howScaceFits:
+          'Servers park open table carts, merge or split checks cleanly, and fire STK Push prompts to individual phones at tableside.',
+        impactMetric: 'Zero unmatched till receipts at shift change',
+      },
+      {
+        challenge:
+          'Server swaps over WhatsApp leave opening checklists unfinished or tills unlocked.',
+        howScaceFits:
+          'Staff swap shifts inside Workforce Android; once approved, POS terminal PIN access transfers automatically for that shift window.',
+        impactMetric: 'Audit-logged waiter accountability',
+      },
+    ],
+    dailyWorkflow: [
+      {
+        timeWindow: '07:00 – 11:00',
+        stageTitle: 'Prep Kitchen Mise-en-Place & Line Check',
+        scaceModule: 'Scace Production & Workforce',
+        operationalAction:
+          'Prep cooks complete cold-room temperature checklists on Android and batch house sauces/marinades into sub-recipe jars.',
+        outcome: 'Prepared sauces tracked by batch expiry and cost per portion',
+      },
+      {
+        timeWindow: '11:30 – 15:00',
+        stageTitle: 'Lunch Rush Counter & Held Table Tabs',
+        scaceModule: 'Scace POS',
+        operationalAction:
+          'Cashiers and servers juggle takeaway M-Pesa STK Push orders alongside parked dine-in tables without blocking registers.',
+        outcome: 'Sub-second ticket flow and clean eTIMS QR tax receipts',
+      },
+      {
+        timeWindow: '16:00 – 17:00',
+        stageTitle: 'Mid-Shift Waiter PIN Handoff',
+        scaceModule: 'Workforce Android & Auth',
+        operationalAction:
+          'Afternoon team clocks in via branch geofence; morning cashiers verify cash drop totals with supervisor PIN.',
+        outcome: 'Seamless midday handover with zero register downtime',
+      },
+      {
+        timeWindow: '22:30 – 23:00',
+        stageTitle: 'Par-Level Restock & Supplier POs',
+        scaceModule: 'Core Replenishment',
+        operationalAction:
+          'Closing manager reviews auto-flagged low-par produce and dairy items and dispatches morning supplier POs in one click.',
+        outcome: 'Fresh deliveries queued before tomorrow’s opening shift',
+      },
+    ],
+    testimonialQuote:
+      '“Connecting every cafe ticket to live milk, roast, and pastry depletion stopped guesswork on food cost across both of our Nairobi dining rooms.”',
+    testimonialAuthor: 'David Ochieng',
+    testimonialRole: 'Managing Partner, Kilimani Kitchen & Espresso',
+    coverMedia: {
+      fallbackKey: 'scaceShowcase',
+      fallbackInitials: 'KK',
+      alt: 'Busy cafe and restaurant counter running Scace POS and kitchen inventory',
+    },
+    publishedAt: '2026-11-26',
+    seo: {
+      metaTitle: 'Scace for Restaurants & Cafés — POS, Kitchen Costing & Shifts',
+      metaDescription:
+        'Unify held table orders, split M-Pesa payments, KRA eTIMS receipts, portion-level kitchen costing, and server shift rosters with Scace.',
+      focusKeywords: [
+        'restaurant POS M-Pesa',
+        'cafe inventory recipe costing',
+        'KRA eTIMS restaurant billing',
+      ],
+      canonicalPath: '/industries/restaurant',
+    },
+  },
+  {
+    id: 'ind-retail',
+    slug: 'retail',
+    name: 'Retail Chains & Mini-Marts',
+    tagline: 'CENTRAL WAREHOUSE TO MULTI-TILL OUTLETS',
+    headline: 'Keep every aisle stocked and every branch till reconciled in real time',
+    summary:
+      'Designed for neighborhood mini-marts, specialty grocers, and multi-town retail chains juggling hundreds of fast-moving SKUs, supplier deliveries, and high-frequency M-Pesa baskets.',
+    heroMetrics: [
+      {value: '1,420+', label: 'SKUs Synced Per Outlet'},
+      {value: '99.8%', label: 'M-Pesa Auto-Match Rate'},
+      {value: '48 hrs', label: 'New Branch Onboarding'},
+    ],
+    recommendedModules: [
+      'Scace POS (Barcode Scan + Split Tender + Held Baskets)',
+      'Core Replenishment (Supplier POs & Van Transfers)',
+      'Finance & KRA eTIMS CU Signing',
+      'Scace Auth (Cashier Void & Discount Guardrails)',
+    ],
+    painSolutions: [
+      {
+        challenge: 'Westlands runs out of fast sellers while Mombasa depot sits overstocked.',
+        howScaceFits:
+          'Live branch stock balances highlight par-level gaps across locations and generate one-click inter-branch transfer slips.',
+        impactMetric: '28% fewer out-of-stock lost baskets',
+      },
+      {
+        challenge: 'Unauthorized cashier voids or ad-hoc discounts quietly drain store profit.',
+        howScaceFits:
+          'Scace Auth locks price overrides, negative adjustments, and refunds behind supervisor 4-digit PIN approval and audit logs.',
+        impactMetric: 'Full till shrinkage accountability',
+      },
+      {
+        challenge: 'Online WhatsApp/Shopify orders oversell items already bought in-store.',
+        howScaceFits:
+          'Two-way Shopify/WooCommerce inventory sync pulls from the exact same live shelf ledger as physical POS registers.',
+        impactMetric: 'Zero double-sold online orders',
+      },
+    ],
+    dailyWorkflow: [
+      {
+        timeWindow: '07:30 – 08:30',
+        stageTitle: 'Supplier GRN & Depot Stock Receiving',
+        scaceModule: 'Core Replenishment',
+        operationalAction:
+          'Store clerks receive supplier cartons against open POs, record damaged units inline, and update weighted-average Ksh cost.',
+        outcome: 'Instant margin recalculation across retail aisles',
+      },
+      {
+        timeWindow: '08:30 – 19:30',
+        stageTitle: 'Multi-Till Barcode & M-Pesa Checkout',
+        scaceModule: 'Scace POS',
+        operationalAction:
+          'Cashiers scan baskets rapidly, trigger M-Pesa STK Push or Airtel Money, and issue KRA eTIMS compliant receipts.',
+        outcome: 'Fast queue turnover across peak commuter hours',
+      },
+      {
+        timeWindow: '14:00 – 15:00',
+        stageTitle: 'Inter-Branch Stock Balancing',
+        scaceModule: 'Core Scace Platform',
+        operationalAction:
+          'Ops manager spots Westlands restock alerts and dispatches replenishment cartons from Industrial Area Hub.',
+        outcome: 'Balanced shelf availability before evening peak',
+      },
+      {
+        timeWindow: '21:00 – 21:15',
+        stageTitle: 'Consolidated Chain Closeout',
+        scaceModule: 'Finance & Accounting Sync',
+        operationalAction:
+          'Finance reviews branch-by-branch cash, M-Pesa, and card settlements posted cleanly to QuickBooks.',
+        outcome: 'Multi-branch P&L ready every morning',
+      },
+    ],
+    testimonialQuote:
+      '“We finally stopped discovering missing cartons weeks after stocktake. Every branch transfer and till shilling lines up every evening.”',
+    testimonialAuthor: 'Amina Wanjiku',
+    testimonialRole: 'Operations Lead, Savannah Mart',
+    coverMedia: {
+      fallbackKey: 'scaceShowcase',
+      fallbackInitials: 'SM',
+      alt: 'Multi-branch retail store operations powered by Scace',
+    },
+    publishedAt: '2026-11-22',
+    seo: {
+      metaTitle: 'Scace for Retail Chains & Mini-Marts — Multi-Branch POS & Stock',
+      metaDescription:
+        'Unify barcode POS tills, M-Pesa Daraja payments, KRA eTIMS tax compliance, and inter-branch stock transfers across every retail outlet.',
+      focusKeywords: [
+        'retail POS software Kenya',
+        'multi-branch supermarket inventory',
+        'M-Pesa supermarket till integration',
+      ],
+      canonicalPath: '/industries/retail',
+    },
+  },
+  {
+    id: 'ind-manufacturing',
+    slug: 'manufacturing',
+    name: 'Food Processing & Manufacturing',
+    tagline: 'RAW BULK TO PACKAGED WHOLESALE',
+    headline: 'Control multi-stage production runs, batch QC, and depot fulfillment',
+    summary:
+      'Built for coffee roasters, beverage bottlers, spice packers, and light manufacturers turning bulk raw commodities into barcoded wholesale and retail cases.',
+    heroMetrics: [
+      {value: '100%', label: 'Lot & Batch Traceability'},
+      {value: '99.1%', label: 'Average Line Yield'},
+      {value: 'Real-Time', label: 'WIP & Raw Ledger Sync'},
+    ],
+    recommendedModules: [
+      'Scace Production (Multi-Stage BOMs & Yield QC)',
+      'Core Replenishment (Bulk Raw POs & Warehouse Dispatch)',
+      'Workforce Android (Line Operator Task Logs)',
+      'REST API & Webhooks (Distributor & ERP Hooks)',
+    ],
+    painSolutions: [
+      {
+        challenge:
+          'Packaging materials, seals, and raw commodities get missed in finished-unit costing.',
+        howScaceFits:
+          'Include raw inputs, bottles, labels, and cartons inside one BOM so every completed case reflects true landed unit COGS.',
+        impactMetric: 'Exact wholesale margin visibility per SKU',
+      },
+      {
+        challenge: 'Failed quality batches risk slipping into regional depot vans.',
+        howScaceFits:
+          'Work orders remain in QC Pending until lab or line supervisors record pass metrics inside Scace Production.',
+        impactMetric: 'Zero uninspected stock released to depots',
+      },
+      {
+        challenge:
+          'Floor supervisors juggle clipboards across roasting, steeping, and packing stations.',
+        howScaceFits:
+          'Operators see ordered work queues per line and record step completions cleanly from tablets or Workforce Android.',
+        impactMetric: 'Live WIP visibility across every plant station',
+      },
+    ],
+    dailyWorkflow: [
+      {
+        timeWindow: '06:00 – 08:00',
+        stageTitle: 'Raw Commodity Staging & Work Order Start',
+        scaceModule: 'Scace Production',
+        operationalAction:
+          'Plant lead assigns Batch #B-411 to Line C; bulk roasted beans and packaging reserves automatically.',
+        outcome: 'Exact raw-material consumption logged at batch start',
+      },
+      {
+        timeWindow: '08:00 – 13:00',
+        stageTitle: 'Station Processing & Line Yield Tracking',
+        scaceModule: 'Scace Production & Workforce',
+        operationalAction:
+          'Operators execute processing checklists on Android and record actual output vs. target units.',
+        outcome: 'Immediate visibility into station efficiency or drift',
+      },
+      {
+        timeWindow: '13:00 – 14:30',
+        stageTitle: 'QA Hold & Supervisor Sign-Off',
+        scaceModule: 'Scace Production QC',
+        operationalAction:
+          'QA lead logs moisture, seal, and weight tests before releasing finished cartons into Mombasa and Nairobi depot stock.',
+        outcome: 'Traceable batch codes attached to outgoing transfers',
+      },
+      {
+        timeWindow: '15:00 – 17:30',
+        stageTitle: 'Wholesale Dispatch & eTIMS Invoicing',
+        scaceModule: 'Core Scace + Finance',
+        operationalAction:
+          'Dispatch vans load released cases for wholesale distributors with KRA eTIMS invoices and webhook notifications.',
+        outcome: 'End-to-end plant-to-customer audit trail',
+      },
+    ],
+    testimonialQuote:
+      '“Having roasting, packaging BOMs, QC approvals, and Mombasa depot dispatches inside one Scace workspace eliminated our weekly Excel reconciliation.”',
+    testimonialAuthor: 'Samuel Kamau',
+    testimonialRole: 'Plant Operations Manager, Rift Valley Roasters',
+    coverMedia: {
+      fallbackKey: 'scaceShowcase',
+      fallbackInitials: 'RV',
+      alt: 'Manufacturing batch production and quality control powered by Scace',
+    },
+    publishedAt: '2026-11-20',
+    seo: {
+      metaTitle: 'Scace for Food Processing & Manufacturing — BOMs & Batch QC',
+      metaDescription:
+        'Standardize bulk raw-material recipes, track processing line yields, enforce batch QC sign-offs, and dispatch wholesale depots in Scace.',
+      focusKeywords: [
+        'manufacturing BOM software Kenya',
+        'batch quality control ERP',
+        'food processing inventory management',
+      ],
+      canonicalPath: '/industries/manufacturing',
+    },
   },
 ];
 
@@ -327,7 +882,7 @@ export const SEED_INTEGRATIONS: IntegrationItem[] = [
     category: 'Commerce',
     badgeLabel: 'Commerce',
     description:
-      'Two-way stock level and online order sync directly into Scace ERP fulfillment queues.',
+      'Two-way stock level and online order sync directly into Scace core fulfillment queues.',
     syncCadence: 'Sync: Two-way · 60s',
     iconKey: 'shopping',
   },
@@ -397,7 +952,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
     name: 'Growth',
     monthlyPriceKsh: 18500,
     description:
-      'For multi-branch operations uniting Scace ERP, POS, Production BOMs, and Android.',
+      'For multi-branch operations uniting Core Ledger, POS, Production BOMs, and Android.',
     features: [
       'Up to 25 team members',
       '5 branches & 10 POS terminals',
@@ -427,7 +982,7 @@ export const SEED_PRICING_TIERS: PricingTierItem[] = [
 export const SEED_COMPARISON_ROWS: ComparisonRowItem[] = [
   {
     id: 'row-erp',
-    capability: 'Scace ERP · Multi-Branch Transfers & POs',
+    capability: 'Core Scace Platform · Multi-Branch Transfers & POs',
     starter: '1 Branch',
     growth: 'Up to 5 Branches',
     enterprise: 'Unlimited',

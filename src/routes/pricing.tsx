@@ -9,20 +9,34 @@ import {
   SCACE_SPRING,
 } from '@/components/MotionPrimitives';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
+import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
 import {SEED_COMPARISON_ROWS, SEED_PRICING_TIERS, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getPricingPageFn} from '@/server/cms.functions';
 import {trackEvent} from '@/lib/posthog';
 
 export const Route = createFileRoute('/pricing')({
   loader: () => getPricingPageFn(),
-  head: () =>
-    buildRouteHead({
-      title: 'Pricing — Scace Operations Suite',
-      description:
-        'Transparent Ksh plans for Starter, Growth, and Enterprise teams—including a 14-day full-suite trial with M-Pesa STK Push.',
+  head: ({loaderData}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    return mergeRouteSeo({
+      sanitySeo: loaderData?.seo,
+      settings,
+      fallbackTitle: 'Pricing in Ksh — Starter, Growth & Enterprise | Scace',
+      fallbackDescription:
+        'Transparent Ksh plans for Starter, Growth, and Enterprise teams—with the Core Ledger built in and a 14-day trial including M-Pesa STK Push.',
       path: '/pricing',
-    }),
+      jsonLd: [
+        SCACE_ORGANIZATION_JSONLD,
+        buildBreadcrumbJsonLd(
+          [
+            {name: 'Home', path: '/'},
+            {name: 'Pricing', path: '/pricing'},
+          ],
+          settings.siteUrl,
+        ),
+      ],
+    });
+  },
   component: PricingPage,
 });
 

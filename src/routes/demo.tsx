@@ -4,29 +4,53 @@ import {CalendarDays, CheckCircle2} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildRouteHead} from '@/lib/seo';
-import {SEED_SITE_SETTINGS} from '@/sanity/seed';
-import {getSiteSettingsFn, submitDemoLeadFn} from '@/server/cms.functions';
 import {identifyUser, trackEvent} from '@/lib/posthog';
 import {captureException} from '@/lib/sentry';
+import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
+import {SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {getDemoPageFn, submitDemoLeadFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/demo')({
-  loader: () => getSiteSettingsFn(),
-  head: () =>
-    buildRouteHead({
-      title: 'Get a Demo — Scace Operations Suite',
-      description:
-        'Book a tailored 25-minute Scace walkthrough with our Nairobi solutions engineers for Scace ERP, Scace POS, Production, and Workforce Android.',
+  loader: () => getDemoPageFn(),
+  head: ({loaderData}) => {
+    const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    return mergeRouteSeo({
+      sanitySeo: loaderData?.seo,
+      settings,
+      fallbackTitle: 'Book a Live Demo — Scace Solutions Engineers',
+      fallbackDescription:
+        'Book a tailored 25-minute Scace walkthrough with our Nairobi solutions engineers for Scace POS, Production BOMs, Workforce Android, and KRA eTIMS.',
       path: '/demo',
-    }),
+      jsonLd: [
+        SCACE_ORGANIZATION_JSONLD,
+        buildBreadcrumbJsonLd(
+          [
+            {name: 'Home', path: '/'},
+            {name: 'Book Live Demo', path: '/demo'},
+          ],
+          settings.siteUrl,
+        ),
+      ],
+    });
+  },
   component: DemoPage,
 });
 
 const MODULE_OPTIONS = [
-  'Scace ERP & Stock',
-  'Scace POS & M-Pesa',
-  'Scace Production',
+  'Scace POS & M-Pesa STK',
+  'Scace Production & BOMs',
   'Workforce Android',
+  'Replenishment & Supplier POs',
+  'KRA eTIMS & Accounting Sync',
+  'Scace Auth & Branch Governance',
+] as const;
+
+const INDUSTRY_OPTIONS = [
+  'Bakery & Patisserie',
+  'Restaurant, Café & Quick Service',
+  'Retail Chain & Mini-Mart',
+  'Food Processing & Manufacturing',
+  'Wholesale & Multi-Depot Distribution',
 ] as const;
 
 function DemoPage() {
@@ -38,9 +62,10 @@ function DemoPage() {
   const [workEmail, setWorkEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [branchCount, setBranchCount] = useState('3 – 10 locations');
+  const [industryFocus, setIndustryFocus] = useState<string>(INDUSTRY_OPTIONS[0]);
   const [selectedModules, setSelectedModules] = useState<string[]>([
-    'Scace ERP & Stock',
-    'Scace POS & M-Pesa',
+    'Scace POS & M-Pesa STK',
+    'Scace Production & BOMs',
   ]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -77,7 +102,7 @@ function DemoPage() {
       return;
     }
     if (selectedModules.length === 0) {
-      setErrorMessage('Select at least one Scace module to cover.');
+      setErrorMessage('Select at least one Scace option to cover.');
       return;
     }
 
@@ -89,6 +114,7 @@ function DemoPage() {
           workEmail: workEmail.trim(),
           companyName: companyName.trim(),
           branchCount,
+          industryFocus,
           selectedModules,
         },
       });
@@ -98,6 +124,7 @@ function DemoPage() {
       });
       trackEvent('demo_lead_submitted', {
         branchCount,
+        industryFocus,
         moduleCount: selectedModules.length,
         modules: selectedModules,
         persistedToSanity: result.persistedToSanity,
@@ -106,6 +133,7 @@ function DemoPage() {
         name: fullName.trim(),
         company: companyName.trim(),
         branchCount,
+        industryFocus,
       });
     } catch (err) {
       captureException(err, {
@@ -126,12 +154,10 @@ function DemoPage() {
       <div className="mx-auto grid max-w-[1060px] grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Pitch */}
         <div className="flex flex-col gap-6 pt-2 lg:col-span-5">
-          <span className="bg-brand-surface border-brand-border inline-flex items-center gap-1.5 self-start rounded-full border px-3 py-1">
-            <CalendarDays className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
-            <span className="font-label text-label-sm text-brand-ink uppercase">
-              BOOK A WALKTHROUGH
-            </span>
-          </span>
+          <div className="font-label text-label-sm text-brand-forest inline-flex items-center gap-1.5 font-semibold uppercase">
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>BOOK A WALKTHROUGH</span>
+          </div>
 
           <h1 className="font-headline text-headline-lg text-brand-ink text-balance">
             See how Scace fits your{' '}
@@ -142,9 +168,9 @@ function DemoPage() {
           </h1>
 
           <p className="font-body text-body-md text-brand-ink-muted text-pretty">
-            Schedule a tailored 25-minute session with our Nairobi solutions engineers. We&apos;ll
-            map your branch transfers, POS terminals, and production BOMs—most teams go live within
-            48 hours.
+            Schedule a tailored 25-minute session with our Nairobi solutions engineers. Every
+            workspace includes Scace&apos;s core multi-branch stock ledger by default—we&apos;ll map
+            your POS registers, production BOMs, and shift rosters live.
           </p>
 
           <div className="bg-brand-surface border-brand-border flex flex-col gap-2.5 rounded-md border p-5">
@@ -153,7 +179,7 @@ function DemoPage() {
             </span>
             <div className="font-body text-body-sm text-brand-ink flex items-center gap-2">
               <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Multi-branch stock transfers &amp; supplier POs</span>
+              <span>Included Core Ledger: branch transfers &amp; supplier POs</span>
             </div>
             <div className="font-body text-body-sm text-brand-ink flex items-center gap-2">
               <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
@@ -161,7 +187,7 @@ function DemoPage() {
             </div>
             <div className="font-body text-body-sm text-brand-ink flex items-center gap-2">
               <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Recipe BOMs &amp; Scace Workforce Android rosters</span>
+              <span>Industry recipe BOMs &amp; Workforce Android shifts</span>
             </div>
           </div>
 
@@ -231,7 +257,7 @@ function DemoPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Elena Rostova"
-                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
+                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -245,7 +271,7 @@ function DemoPage() {
                 value={workEmail}
                 onChange={(e) => setWorkEmail(e.target.value)}
                 placeholder="elena@company.co.ke"
-                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
+                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
               />
             </div>
           </div>
@@ -262,7 +288,7 @@ function DemoPage() {
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Nairobi Bakehouse Ltd"
-                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
+                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -273,7 +299,7 @@ function DemoPage() {
                 id="demoBranches"
                 value={branchCount}
                 onChange={(e) => setBranchCount(e.target.value)}
-                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
+                className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
               >
                 <option value="1 – 2 locations">1 – 2 locations</option>
                 <option value="3 – 10 locations">3 – 10 locations</option>
@@ -282,15 +308,40 @@ function DemoPage() {
             </div>
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="demoIndustry" className="font-label text-label-md text-brand-ink">
+              Industry Vertical
+            </label>
+            <select
+              id="demoIndustry"
+              value={industryFocus}
+              onChange={(e) => setIndustryFocus(e.target.value)}
+              className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
+            >
+              {INDUSTRY_OPTIONS.map((industry) => (
+                <option key={industry} value={industry}>
+                  {industry}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex flex-col gap-2">
-            <span className="font-label text-label-md text-brand-ink">Modules you want to see</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-label text-label-md text-brand-ink">
+                Scace options you want to see
+              </span>
+              <span className="text-mono-sm text-brand-forest font-mono">
+                Core Ledger included automatically
+              </span>
+            </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {MODULE_OPTIONS.map((mod) => {
                 const checked = selectedModules.includes(mod);
                 return (
                   <label
                     key={mod}
-                    className="border-brand-border bg-brand-surface-sage flex cursor-pointer items-center gap-2 rounded-sm border p-2.5"
+                    className="border-brand-border bg-brand-surface-sage flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm border p-2.5"
                   >
                     <input
                       type="checkbox"
@@ -308,7 +359,7 @@ function DemoPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg mt-2 w-full rounded-sm py-3 transition-colors duration-150 disabled:opacity-60"
+            className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg mt-2 min-h-[48px] w-full rounded-sm py-3 transition-colors duration-150 disabled:opacity-60"
           >
             {submitting ? 'Booking Demo...' : 'Book Live Demo'}
           </button>

@@ -3,6 +3,7 @@ import {Layers, Menu, X} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useState, type ReactNode} from 'react';
 import {SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
+import {trackEvent, trackNavigationClick} from '@/lib/posthog';
 import type {SiteSettingsData} from '@/lib/types';
 import {SEED_SITE_SETTINGS} from '@/sanity/seed';
 
@@ -15,10 +16,10 @@ interface SiteLayoutProps {
 
 const NAV_LINKS = [
   {to: '/solutions', label: 'Solutions'},
+  {to: '/industries', label: 'Industries'},
   {to: '/integrations', label: 'Integrations'},
   {to: '/pricing', label: 'Pricing'},
   {to: '/blogs', label: 'Blogs'},
-  {to: '/demo', label: 'Get a Demo'},
 ] as const;
 
 export function SiteLayout({
@@ -64,14 +65,25 @@ export function SiteLayout({
           >
             {NAV_LINKS.map((item) => {
               const isActive =
-                pathname === item.to || (item.to === '/blogs' && pathname.startsWith('/blogs'));
+                pathname === item.to ||
+                (item.to === '/blogs' && pathname.startsWith('/blogs')) ||
+                (item.to === '/industries' && pathname.startsWith('/industries'));
               return (
                 <Link
                   key={item.to}
                   to={item.to}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`font-label text-label-md relative shrink-0 py-1 whitespace-nowrap transition-colors duration-150 ${
-                    isActive ? 'text-brand-forest' : 'text-brand-ink-muted hover:text-brand-ink'
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: item.label,
+                      destination: item.to,
+                      area: 'header',
+                    })
+                  }
+                  className={`font-label text-label-md relative shrink-0 py-2 whitespace-nowrap transition-colors duration-150 ${
+                    isActive
+                      ? 'text-brand-forest font-semibold'
+                      : 'text-brand-ink-muted hover:text-brand-ink'
                   }`}
                 >
                   {item.label}
@@ -91,25 +103,43 @@ export function SiteLayout({
         <div className="hidden shrink-0 items-center gap-3 md:flex">
           <Link
             to="/login"
-            className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-sage font-label text-label-md shrink-0 rounded-sm border px-4 py-2 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+            onClick={() =>
+              trackNavigationClick({
+                label: 'Log In',
+                destination: '/login',
+                area: 'header',
+              })
+            }
+            className="text-brand-ink-muted hover:text-brand-ink font-label text-label-md shrink-0 rounded-sm px-3 py-2 whitespace-nowrap transition-colors duration-150"
           >
             Log In
           </Link>
           <Link
             to="/signup"
+            onClick={() =>
+              trackNavigationClick({
+                label: 'Start Free Trial',
+                destination: '/signup',
+                area: 'header',
+              })
+            }
             className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md shrink-0 rounded-sm px-4 py-2 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
           >
-            Start Now
+            Start Free Trial
           </Link>
         </div>
 
         {/* Mobile Menu Toggle */}
         <button
           type="button"
-          onClick={() => setOpenedPath((prev) => (prev === pathname ? null : pathname))}
+          onClick={() => {
+            const nextOpen = openedPath !== pathname;
+            setOpenedPath(nextOpen ? pathname : null);
+            trackEvent('mobile_nav_toggled', {open: nextOpen});
+          }}
           aria-expanded={mobileMenuOpen}
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="border-brand-border bg-brand-surface text-brand-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border transition-transform duration-150 active:scale-95 md:hidden"
+          className="border-brand-border bg-brand-surface text-brand-ink flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border transition-transform duration-150 active:scale-95 md:hidden"
         >
           {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -123,42 +153,81 @@ export function SiteLayout({
             initial={{opacity: 0, height: 0}}
             animate={{opacity: 1, height: 'auto'}}
             exit={{opacity: 0, height: 0}}
-            transition={{duration: 0.22, ease: SCACE_EASE}}
-            className="border-brand-border bg-brand-surface-sage overflow-hidden border-b md:hidden"
+            transition={{duration: 0.2, ease: SCACE_EASE}}
+            className="border-brand-border bg-brand-surface overflow-hidden border-b shadow-sm md:hidden"
           >
             <div className="flex flex-col gap-3 px-4 py-4">
-              <nav aria-label="Mobile Navigation" className="flex flex-col gap-2">
+              <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
                 {NAV_LINKS.map((item) => {
                   const isActive =
-                    pathname === item.to || (item.to === '/blogs' && pathname.startsWith('/blogs'));
+                    pathname === item.to ||
+                    (item.to === '/blogs' && pathname.startsWith('/blogs')) ||
+                    (item.to === '/industries' && pathname.startsWith('/industries'));
                   return (
                     <Link
                       key={item.to}
                       to={item.to}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`font-label text-label-lg rounded-sm px-3 py-2.5 transition-colors duration-150 ${
+                      onClick={() =>
+                        trackNavigationClick({
+                          label: item.label,
+                          destination: item.to,
+                          area: 'mobile_drawer',
+                        })
+                      }
+                      className={`font-label text-label-lg flex min-h-[44px] items-center justify-between rounded-sm px-3.5 py-2.5 transition-colors duration-150 ${
                         isActive
-                          ? 'bg-brand-surface text-brand-forest border-brand-border border'
-                          : 'text-brand-ink hover:bg-brand-surface'
+                          ? 'bg-brand-surface-sage text-brand-forest border-brand-border border font-semibold'
+                          : 'text-brand-ink hover:bg-brand-surface-sage'
                       }`}
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <span className="text-mono-sm text-brand-forest font-mono">Current</span>
+                      )}
                     </Link>
                   );
                 })}
+                <Link
+                  to="/demo"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Book Live Demo',
+                      destination: '/demo',
+                      area: 'mobile_drawer',
+                    })
+                  }
+                  className="text-brand-ink hover:bg-brand-surface-sage font-label text-label-lg flex min-h-[44px] items-center rounded-sm px-3.5 py-2.5 transition-colors duration-150"
+                >
+                  Book Live Demo
+                </Link>
               </nav>
-              <div className="border-brand-border grid grid-cols-2 gap-2.5 border-t pt-2">
+              <div className="border-brand-border grid grid-cols-2 gap-2.5 border-t pt-3">
                 <Link
                   to="/login"
-                  className="border-brand-border bg-brand-surface text-brand-ink font-label text-label-md rounded-sm border py-2.5 text-center transition-colors duration-150"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Log In',
+                      destination: '/login',
+                      area: 'mobile_drawer',
+                    })
+                  }
+                  className="border-brand-border bg-brand-surface text-brand-ink font-label text-label-md flex min-h-[44px] items-center justify-center rounded-sm border text-center transition-colors duration-150"
                 >
                   Log In
                 </Link>
                 <Link
                   to="/signup"
-                  className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm py-2.5 text-center transition-colors duration-150"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Start Free Trial',
+                      destination: '/signup',
+                      area: 'mobile_drawer',
+                    })
+                  }
+                  className="bg-brand-forest text-brand-surface font-label text-label-md flex min-h-[44px] items-center justify-center rounded-sm text-center transition-colors duration-150"
                 >
-                  Start Now
+                  Start Free Trial
                 </Link>
               </div>
             </div>
@@ -181,7 +250,7 @@ export function SiteLayout({
         <footer className="bg-brand-forest-deep text-brand-on-dark px-6 pt-12 pb-8 sm:px-8 lg:px-12">
           <div className="mx-auto flex max-w-[1060px] flex-col gap-10">
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
-              <div className="flex flex-col gap-3 lg:col-span-4">
+              <div className="flex flex-col gap-3 lg:col-span-3">
                 <div className="flex items-center gap-2.5">
                   <div className="bg-brand-lime text-brand-on-lime flex h-7 w-7 items-center justify-center rounded-sm">
                     <Layers className="h-4 w-4" aria-hidden="true" />
@@ -201,36 +270,116 @@ export function SiteLayout({
               <div className="flex flex-col gap-2.5 lg:col-span-3">
                 <span className="font-label text-label-md text-brand-on-dark">Solutions</span>
                 <Link
-                  to="/solutions"
-                  hash="erp"
+                  to="/erp"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Core Operations Ledger',
+                      destination: '/erp',
+                      area: 'footer',
+                    })
+                  }
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
-                  Scace ERP
+                  Core Operations Ledger
                 </Link>
                 <Link
-                  to="/solutions"
-                  hash="pos"
+                  to="/pos"
+                  onClick={() =>
+                    trackNavigationClick({label: 'Scace POS', destination: '/pos', area: 'footer'})
+                  }
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Scace POS
                 </Link>
                 <Link
-                  to="/solutions"
-                  hash="production"
+                  to="/production"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Scace Production',
+                      destination: '/production',
+                      area: 'footer',
+                    })
+                  }
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Scace Production
                 </Link>
                 <Link
-                  to="/solutions"
-                  hash="workforce"
+                  to="/workforce"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Workforce Android',
+                      destination: '/workforce',
+                      area: 'footer',
+                    })
+                  }
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Workforce Android
                 </Link>
               </div>
 
-              <div className="flex flex-col gap-2.5 lg:col-span-3">
+              <div className="flex flex-col gap-2.5 lg:col-span-2">
+                <span className="font-label text-label-md text-brand-on-dark">Industries</span>
+                <Link
+                  to="/industries/$slug"
+                  params={{slug: 'bakery'}}
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Bakeries & Patisseries',
+                      destination: '/industries/bakery',
+                      area: 'footer',
+                    })
+                  }
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  Bakeries
+                </Link>
+                <Link
+                  to="/industries/$slug"
+                  params={{slug: 'restaurant'}}
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Restaurants & Cafes',
+                      destination: '/industries/restaurant',
+                      area: 'footer',
+                    })
+                  }
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  Restaurants &amp; Cafés
+                </Link>
+                <Link
+                  to="/industries/$slug"
+                  params={{slug: 'retail'}}
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Retail & Mini-Marts',
+                      destination: '/industries/retail',
+                      area: 'footer',
+                    })
+                  }
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  Retail &amp; Mini-Marts
+                </Link>
+                <Link
+                  to="/industries/$slug"
+                  params={{slug: 'manufacturing'}}
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Manufacturing',
+                      destination: '/industries/manufacturing',
+                      area: 'footer',
+                    })
+                  }
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  Manufacturing
+                </Link>
+              </div>
+
+              <div className="flex flex-col gap-2.5 lg:col-span-2">
                 <span className="font-label text-label-md text-brand-on-dark">Platform</span>
                 <Link
                   to="/integrations"
@@ -245,10 +394,10 @@ export function SiteLayout({
                   Scace Auth &amp; SSO
                 </Link>
                 <Link
-                  to="/workforce"
+                  to="/solutions"
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
-                  Mobile App
+                  All Options
                 </Link>
                 <Link
                   to="/studio/$"
@@ -277,7 +426,7 @@ export function SiteLayout({
                   to="/demo"
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
-                  Contact Sales
+                  Book Live Demo
                 </Link>
                 <Link
                   to="/signup"
@@ -322,6 +471,12 @@ export function SiteLayout({
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Solutions
+                </Link>
+                <Link
+                  to="/industries"
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  Industries
                 </Link>
                 <Link
                   to="/integrations"

@@ -23,14 +23,31 @@ export interface MediaSource {
   alt: string;
 }
 
+export interface SanitySeoFields {
+  metaTitle?: string;
+  metaDescription?: string;
+  focusKeywords?: string[];
+  ogImage?: SanityImageAsset | null;
+  canonicalPath?: string;
+  noIndex?: boolean;
+}
+
+export interface PageSeoDocument extends SanitySeoFields {
+  routePath: string;
+  pageLabel?: string;
+}
+
 export interface SiteSettingsData {
   brandName: string;
   contactEmail: string;
   contactPhone: string;
   regionsLabel: string;
   copyrightText: string;
+  siteUrl?: string;
+  twitterHandle?: string;
   defaultSeoTitle: string;
   defaultSeoDescription: string;
+  defaultOgImage?: SanityImageAsset | null;
 }
 
 export interface FloatingAvatarItem {
@@ -107,14 +124,20 @@ export interface HomePageData {
   preFooterHeadlineAccent: string;
   preFooterHeadlineSuffix: string;
   showcaseMedia: MediaSource;
+  seo?: SanitySeoFields;
 }
+
+export type SolutionCategory =
+  'Front-of-House & Retail' | 'Manufacturing & Supply' | 'People & Compliance';
 
 export interface SolutionModuleItem {
   id: string;
   slug: string;
   code: string;
+  category?: SolutionCategory;
   title: string;
   description: string;
+  highlights?: string[];
   tags: string[];
   metricLabel: string;
   metricBadge: string;
@@ -124,6 +147,40 @@ export interface SolutionModuleItem {
   ctaTo: string;
   darkAccent?: boolean;
   compactGroup?: boolean;
+  seo?: SanitySeoFields;
+}
+
+export interface IndustryWorkflowStep {
+  timeWindow: string;
+  stageTitle: string;
+  scaceModule: string;
+  operationalAction: string;
+  outcome: string;
+}
+
+export interface IndustryPainSolution {
+  challenge: string;
+  howScaceFits: string;
+  impactMetric: string;
+}
+
+export interface IndustryProfileItem {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  headline: string;
+  summary: string;
+  heroMetrics: Array<{value: string; label: string}>;
+  recommendedModules: string[];
+  painSolutions: IndustryPainSolution[];
+  dailyWorkflow: IndustryWorkflowStep[];
+  testimonialQuote: string;
+  testimonialAuthor: string;
+  testimonialRole: string;
+  coverMedia: MediaSource;
+  publishedAt?: string;
+  seo?: SanitySeoFields;
 }
 
 export interface IntegrationItem {
@@ -228,6 +285,7 @@ export interface DemoLeadInput {
   workEmail: string;
   companyName: string;
   branchCount: string;
+  industryFocus?: string;
   selectedModules: string[];
 }
 
@@ -263,4 +321,5 @@ export interface BlogPostItem {
   sections: BlogSectionItem[];
   seoTitle?: string;
   seoDescription?: string;
+  seo?: SanitySeoFields;
 }

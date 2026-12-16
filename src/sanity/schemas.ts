@@ -1,5 +1,51 @@
 import {defineArrayMember, defineField, defineType} from 'sanity';
 
+export const seoMetadataSchema = defineType({
+  name: 'seoMetadata',
+  title: 'SEO & Social Metadata',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'metaTitle',
+      title: 'Meta Title (30–60 chars recommended)',
+      type: 'string',
+      validation: (rule) => rule.max(70).warning('Keep meta titles concise for search snippets.'),
+    }),
+    defineField({
+      name: 'metaDescription',
+      title: 'Meta Description (120–160 chars recommended)',
+      type: 'text',
+      rows: 3,
+      validation: (rule) =>
+        rule.max(170).warning('Keep meta descriptions under 165 characters to avoid truncation.'),
+    }),
+    defineField({
+      name: 'focusKeywords',
+      title: 'Target Keywords',
+      type: 'array',
+      of: [defineArrayMember({type: 'string'})],
+    }),
+    defineField({
+      name: 'ogImage',
+      title: 'OpenGraph Social Card Image (1200×630 WebP)',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Alternative Text', type: 'string'})],
+    }),
+    defineField({
+      name: 'canonicalPath',
+      title: 'Canonical Route Path Override',
+      type: 'string',
+    }),
+    defineField({
+      name: 'noIndex',
+      title: 'Hide from Search Engines (noindex)',
+      type: 'boolean',
+      initialValue: false,
+    }),
+  ],
+});
+
 export const siteSettingsSchema = defineType({
   name: 'siteSettings',
   title: 'Site Settings',
@@ -34,6 +80,16 @@ export const siteSettingsSchema = defineType({
       type: 'string',
     }),
     defineField({
+      name: 'siteUrl',
+      title: 'Canonical Site URL (e.g. https://scace.io)',
+      type: 'url',
+    }),
+    defineField({
+      name: 'twitterHandle',
+      title: 'X / Twitter Handle (e.g. @scacecloud)',
+      type: 'string',
+    }),
+    defineField({
       name: 'defaultSeoTitle',
       title: 'Default SEO Title',
       type: 'string',
@@ -43,6 +99,38 @@ export const siteSettingsSchema = defineType({
       title: 'Default SEO Description',
       type: 'text',
       rows: 2,
+    }),
+    defineField({
+      name: 'defaultOgImage',
+      title: 'Default Social Share Image (1200×630 WebP)',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Alternative Text', type: 'string'})],
+    }),
+  ],
+});
+
+export const pageSeoSchema = defineType({
+  name: 'pageSeo',
+  title: 'Page SEO Configuration',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'pageLabel',
+      title: 'Page Label',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'routePath',
+      title: 'Route Path (e.g. /solutions, /pos, /production)',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'seo',
+      title: 'SEO & OpenGraph Settings',
+      type: 'seoMetadata',
     }),
   ],
 });
@@ -78,10 +166,10 @@ export const homePageSchema = defineType({
       type: 'text',
       rows: 2,
     }),
-    defineField({name: 'erpCardTitle', title: 'ERP Bento Card Title', type: 'string'}),
+    defineField({name: 'erpCardTitle', title: 'Core Ledger Bento Card Title', type: 'string'}),
     defineField({
       name: 'erpCardDescription',
-      title: 'ERP Bento Card Description',
+      title: 'Core Ledger Bento Card Description',
       type: 'text',
       rows: 2,
     }),
@@ -134,16 +222,29 @@ export const homePageSchema = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'seo',
+      title: 'Home Page SEO & OpenGraph',
+      type: 'seoMetadata',
+    }),
   ],
 });
 
 export const solutionModuleSchema = defineType({
   name: 'solutionModule',
-  title: 'Solution Module',
+  title: 'Solution Module / Option',
   type: 'document',
   fields: [
     defineField({name: 'order', title: 'Display Order', type: 'number'}),
-    defineField({name: 'code', title: 'Module Code (e.g. 01 · Scace ERP)', type: 'string'}),
+    defineField({name: 'code', title: 'Module Code (e.g. 01 · Scace POS)', type: 'string'}),
+    defineField({
+      name: 'category',
+      title: 'Solution Category',
+      type: 'string',
+      options: {
+        list: ['Front-of-House & Retail', 'Manufacturing & Supply', 'People & Compliance'],
+      },
+    }),
     defineField({
       name: 'slug',
       title: 'Slug',
@@ -152,6 +253,12 @@ export const solutionModuleSchema = defineType({
     }),
     defineField({name: 'title', title: 'Module Title', type: 'string'}),
     defineField({name: 'description', title: 'Module Description', type: 'text', rows: 3}),
+    defineField({
+      name: 'highlights',
+      title: 'Operational Highlights',
+      type: 'array',
+      of: [defineArrayMember({type: 'string'})],
+    }),
     defineField({
       name: 'tags',
       title: 'Capability Tags',
@@ -165,7 +272,111 @@ export const solutionModuleSchema = defineType({
     defineField({name: 'ctaLabel', title: 'CTA Label', type: 'string'}),
     defineField({name: 'ctaTo', title: 'Target Route', type: 'string'}),
     defineField({name: 'darkAccent', title: 'Use Dark Forest Card Theme', type: 'boolean'}),
-    defineField({name: 'compactGroup', title: 'Render in Bottom 2-Column Row', type: 'boolean'}),
+    defineField({name: 'compactGroup', title: 'Render in Compact Group', type: 'boolean'}),
+    defineField({name: 'seo', title: 'Module SEO Metadata', type: 'seoMetadata'}),
+  ],
+});
+
+export const industryPageSchema = defineType({
+  name: 'industryPage',
+  title: 'Industry Playbook Page',
+  type: 'document',
+  fields: [
+    defineField({name: 'order', title: 'Display Order', type: 'number'}),
+    defineField({
+      name: 'name',
+      title: 'Industry Name (e.g. Bakeries & Patisseries)',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'URL Slug (e.g. bakery, restaurant)',
+      type: 'slug',
+      options: {source: 'name', maxLength: 96},
+      validation: (rule) => rule.required(),
+    }),
+    defineField({name: 'tagline', title: 'Short Kicker Tagline', type: 'string'}),
+    defineField({
+      name: 'headline',
+      title: 'Hero Headline',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({name: 'summary', title: 'Hero Summary', type: 'text', rows: 3}),
+    defineField({
+      name: 'coverImage',
+      title: 'Industry Cover Image (Served as WebP)',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [defineField({name: 'alt', title: 'Alternative Text', type: 'string'})],
+    }),
+    defineField({
+      name: 'heroMetrics',
+      title: 'Benchmark Metrics',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'value', title: 'Metric Value', type: 'string'}),
+            defineField({name: 'label', title: 'Metric Label', type: 'string'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'recommendedModules',
+      title: 'Recommended Scace Modules',
+      type: 'array',
+      of: [defineArrayMember({type: 'string'})],
+    }),
+    defineField({
+      name: 'painSolutions',
+      title: 'Challenges & How Scace Fits',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'challenge', title: 'Operational Friction', type: 'string'}),
+            defineField({
+              name: 'howScaceFits',
+              title: 'How Scace Solves It',
+              type: 'text',
+              rows: 2,
+            }),
+            defineField({name: 'impactMetric', title: 'Measured Impact', type: 'string'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'dailyWorkflow',
+      title: 'Daily Shift Timeline',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          fields: [
+            defineField({name: 'timeWindow', title: 'Time Window', type: 'string'}),
+            defineField({name: 'stageTitle', title: 'Stage Title', type: 'string'}),
+            defineField({name: 'scaceModule', title: 'Scace Capability Used', type: 'string'}),
+            defineField({name: 'operationalAction', title: 'Action', type: 'text', rows: 2}),
+            defineField({name: 'outcome', title: 'Outcome', type: 'string'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({name: 'testimonialQuote', title: 'Customer Quote', type: 'text', rows: 3}),
+    defineField({name: 'testimonialAuthor', title: 'Quote Author', type: 'string'}),
+    defineField({name: 'testimonialRole', title: 'Author Role & Business', type: 'string'}),
+    defineField({name: 'publishedAt', title: 'Updated Date', type: 'datetime'}),
+    defineField({
+      name: 'seo',
+      title: 'SEO & OpenGraph Settings',
+      type: 'seoMetadata',
+    }),
   ],
 });
 
@@ -276,6 +487,7 @@ export const demoLeadSchema = defineType({
     defineField({name: 'workEmail', title: 'Work Email', type: 'string'}),
     defineField({name: 'companyName', title: 'Company Name', type: 'string'}),
     defineField({name: 'branchCount', title: 'Branches / Locations', type: 'string'}),
+    defineField({name: 'industryFocus', title: 'Industry Vertical', type: 'string'}),
     defineField({
       name: 'selectedModules',
       title: 'Requested Modules',
@@ -377,15 +589,28 @@ export const blogPostSchema = defineType({
         }),
       ],
     }),
-    defineField({name: 'seoTitle', title: 'SEO Title Override', type: 'string'}),
-    defineField({name: 'seoDescription', title: 'SEO Description Override', type: 'text', rows: 2}),
+    defineField({
+      name: 'seo',
+      title: 'SEO & OpenGraph Settings',
+      type: 'seoMetadata',
+    }),
+    defineField({name: 'seoTitle', title: 'Legacy SEO Title Override', type: 'string'}),
+    defineField({
+      name: 'seoDescription',
+      title: 'Legacy SEO Description Override',
+      type: 'text',
+      rows: 2,
+    }),
   ],
 });
 
 export const sanitySchemaTypes = [
+  seoMetadataSchema,
   siteSettingsSchema,
+  pageSeoSchema,
   homePageSchema,
   solutionModuleSchema,
+  industryPageSchema,
   integrationItemSchema,
   pricingTierSchema,
   pricingComparisonRowSchema,

@@ -1,12 +1,21 @@
 import {describe, expect, it, vi} from 'vitest';
+import {mergeRouteSeo} from '@/lib/seo';
 import {buildWebpImageUrl, buildWebpSrcSet} from '@/sanity/image';
-import {fetchBlogPostBySlug, fetchBlogPosts} from '@/sanity/queries';
+import {
+  fetchBlogPostBySlug,
+  fetchBlogPosts,
+  fetchIndustries,
+  fetchIndustryBySlug,
+  fetchPageSeo,
+} from '@/sanity/queries';
 import {
   SEED_BLOG_POSTS,
   SEED_COMPARISON_ROWS,
   SEED_HOME_PAGE,
+  SEED_INDUSTRIES,
   SEED_INTEGRATIONS,
   SEED_PRICING_TIERS,
+  SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
 } from '@/sanity/seed';
 import {
@@ -16,7 +25,7 @@ import {
   PUBLIC_SITEMAP_ENTRIES,
 } from '@/server/sitemap';
 
-describe('Sanity WebP Image Optimization', () => {
+describe('Sanity WebP Image Optimization & Dynamic Route SEO', () => {
   const sampleSanityImage = {
     _type: 'image' as const,
     asset: {
@@ -46,17 +55,46 @@ describe('Sanity WebP Image Optimization', () => {
     expect(buildWebpImageUrl({})).toBeNull();
     expect(buildWebpSrcSet(sampleSanityImage, [])).toBe('');
   });
+
+  it('merges Sanity SEO metadata with 1200x630 WebP OpenGraph image and canonical URL', () => {
+    const head = mergeRouteSeo({
+      sanitySeo: {
+        metaTitle: 'Sanity Bakery Playbook — Scace',
+        metaDescription:
+          'Run commissary dough BOMs, multi-branch van transfers, and 1.4s M-Pesa POS checkouts across East Africa.',
+        focusKeywords: ['bakery software Kenya', 'Scace POS'],
+        ogImage: sampleSanityImage,
+      },
+      settings: SEED_SITE_SETTINGS,
+      fallbackTitle: 'Fallback Title',
+      fallbackDescription: 'Fallback Description',
+      path: '/industries/bakery',
+    });
+
+    const ogImageMeta = head.meta.find((m) => m.property === 'og:image');
+    expect(ogImageMeta?.content).toContain('fm=webp');
+    expect(ogImageMeta?.content).toContain('w=1200');
+    expect(ogImageMeta?.content).toContain('h=630');
+    expect(head.links[0]?.href).toBe('https://scace.io/industries/bakery');
+    expect(head.meta.find((m) => m.name === 'keywords')?.content).toContain(
+      'bakery software Kenya',
+    );
+  });
 });
 
 describe('Automated Sitemap & Robots.txt Generation', () => {
-  it('generates valid XML sitemap containing all Scace public routes and blog posts', () => {
+  it('generates valid XML sitemap containing all Scace public routes, industries, and blog posts', () => {
     const entries = buildPublicSitemapEntries(
       SEED_BLOG_POSTS.map((post) => ({slug: post.slug, publishedAt: post.publishedAt})),
+      SEED_INDUSTRIES.map((ind) => ({slug: ind.slug, publishedAt: ind.publishedAt})),
     );
     const xml = buildSitemapXml('https://scace.io', entries, '2026-11-30');
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('<loc>https://scace.io</loc>');
     expect(xml).toContain('<loc>https://scace.io/solutions</loc>');
+    expect(xml).toContain('<loc>https://scace.io/industries</loc>');
+    expect(xml).toContain('<loc>https://scace.io/industries/bakery</loc>');
+    expect(xml).toContain('<loc>https://scace.io/industries/restaurant</loc>');
     expect(xml).toContain('<loc>https://scace.io/integrations</loc>');
     expect(xml).toContain('<loc>https://scace.io/pricing</loc>');
     expect(xml).toContain('<loc>https://scace.io/blogs</loc>');
@@ -65,8 +103,9 @@ describe('Automated Sitemap & Robots.txt Generation', () => {
     expect(xml).toContain('<lastmod>2026-11-30</lastmod>');
   });
 
-  it('includes /blogs in static PUBLIC_SITEMAP_ENTRIES', () => {
+  it('includes /blogs and /industries in static PUBLIC_SITEMAP_ENTRIES', () => {
     expect(PUBLIC_SITEMAP_ENTRIES.some((entry) => entry.path === '/blogs')).toBe(true);
+    expect(PUBLIC_SITEMAP_ENTRIES.some((entry) => entry.path === '/industries')).toBe(true);
   });
 
   it('generates robots.txt disallowing studio/auth routes and linking sitemap', () => {
@@ -76,13 +115,30 @@ describe('Automated Sitemap & Robots.txt Generation', () => {
   });
 });
 
-describe('Scace Seed Content & Blogs Completeness', () => {
-  it('contains all 5 solution modules, 9 certified integrations, 3 pricing tiers, and comparison rows', () => {
-    expect(SEED_SOLUTIONS).toHaveLength(5);
+describe('Scace Seed Content, Industries & Blogs Completeness', () => {
+  it('contains 6 non-ERP modular options, 4 industry playbooks, 9 integrations, 3 pricing tiers, and comparison rows', () => {
+    expect(SEED_SOLUTIONS).toHaveLength(6);
+    expect(SEED_SOLUTIONS.some((mod) => mod.id === 'erp')).toBe(false);
+    expect(SEED_INDUSTRIES).toHaveLength(4);
     expect(SEED_INTEGRATIONS).toHaveLength(9);
     expect(SEED_PRICING_TIERS).toHaveLength(3);
     expect(SEED_COMPARISON_ROWS).toHaveLength(4);
     expect(SEED_HOME_PAGE.stats).toHaveLength(3);
+  });
+
+  it('serves seeded industry playbooks and page SEO configs by slug/route', async () => {
+    const [industries, bakery, restaurant, solutionsSeo] = await Promise.all([
+      fetchIndustries(),
+      fetchIndustryBySlug('bakery'),
+      fetchIndustryBySlug('restaurant'),
+      fetchPageSeo('/solutions'),
+    ]);
+
+    expect(industries).toHaveLength(4);
+    expect(bakery?.name).toBe('Bakeries & Patisseries');
+    expect(bakery?.dailyWorkflow.length).toBeGreaterThanOrEqual(4);
+    expect(restaurant?.name).toBe('Restaurants, Cafés & Quick Service');
+    expect(solutionsSeo?.metaTitle).toContain('Solutions');
   });
 
   it('serves seeded blog posts and resolves individual blog articles by slug', async () => {
@@ -110,11 +166,29 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
     }).not.toThrow();
   });
 
-  it('handles PostHog event tracking, pageviews, and user identification without crashing', async () => {
-    const {trackEvent, trackPageView, identifyUser, resetUser} = await import('@/lib/posthog');
+  it('handles PostHog event tracking, route movement steps, pageviews, and user identification without crashing', async () => {
+    const {
+      trackEvent,
+      trackPageView,
+      trackNavigationClick,
+      flushCurrentRouteDwell,
+      getRouteGroup,
+      identifyUser,
+      resetUser,
+    } = await import('@/lib/posthog');
+    expect(getRouteGroup('/pos')).toBe('product_pos');
+    expect(getRouteGroup('/production')).toBe('product_production');
+    expect(getRouteGroup('/industries/bakery')).toBe('industry_playbooks');
     expect(() => {
       trackEvent('pricing_plan_selected', {tier: 'Growth'});
-      trackPageView('https://scace.io/pricing', {path: '/pricing'});
+      trackPageView('https://scace.io/pos', {path: '/pos'});
+      trackPageView('https://scace.io/industries/bakery', {path: '/industries/bakery'});
+      trackNavigationClick({
+        label: 'Start 14-Day Free Trial',
+        destination: '/signup',
+        area: 'hero',
+      });
+      flushCurrentRouteDwell('pagehide');
       identifyUser('cashier-001@scace.io', {role: 'cashier'});
       resetUser();
     }).not.toThrow();
@@ -122,13 +196,16 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
 });
 
 describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
-  it('registers all 9 Sanity document schemas with WebP hotspot image fields', async () => {
+  it('registers all 12 Sanity schemas including seoMetadata, pageSeo, and industryPage', async () => {
     const {sanitySchemaTypes} = await import('@/sanity/schemas');
     const names = sanitySchemaTypes.map((schema) => schema.name);
     expect(names).toEqual([
+      'seoMetadata',
       'siteSettings',
+      'pageSeo',
       'homePage',
       'solutionModule',
+      'industryPage',
       'integrationItem',
       'pricingTier',
       'pricingComparisonRow',
@@ -136,7 +213,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       'demoLead',
       'blogPost',
     ]);
-    expect(new Set(names).size).toBe(9);
+    expect(new Set(names).size).toBe(12);
   });
 
   it('configures Sanity Studio at /studio with singleton structure filtering', async () => {
@@ -144,7 +221,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     const singleConfig = Array.isArray(studioConfig) ? studioConfig[0] : studioConfig;
     expect(singleConfig.basePath).toBe('/studio');
     expect(singleConfig.title).toBe('Scace Operations CMS');
-    expect(singleConfig.schema?.types).toHaveLength(9);
+    expect(singleConfig.schema?.types).toHaveLength(12);
     expect((singleConfig.plugins ?? []).length).toBeGreaterThanOrEqual(2);
   });
 
@@ -158,32 +235,39 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     expect(health.dataset).toBe('production');
   });
 
-  it('returns complete fallback datasets for home, solutions, integrations, pricing, and site settings', async () => {
+  it('returns complete fallback datasets for home, solutions, industries, integrations, pricing, and site settings', async () => {
     const {
       fetchSiteSettings,
       fetchHomePage,
       fetchSolutions,
+      fetchIndustries: fetchSeedIndustries,
       fetchIntegrations,
       fetchPricingData,
       fetchBlogSlugs,
+      fetchIndustrySlugs,
     } = await import('@/sanity/queries');
 
-    const [settings, home, solutions, integrations, pricing, slugs] = await Promise.all([
-      fetchSiteSettings(),
-      fetchHomePage(),
-      fetchSolutions(),
-      fetchIntegrations(),
-      fetchPricingData(),
-      fetchBlogSlugs(),
-    ]);
+    const [settings, home, solutions, industries, integrations, pricing, slugs, indSlugs] =
+      await Promise.all([
+        fetchSiteSettings(),
+        fetchHomePage(),
+        fetchSolutions(),
+        fetchSeedIndustries(),
+        fetchIntegrations(),
+        fetchPricingData(),
+        fetchBlogSlugs(),
+        fetchIndustrySlugs(),
+      ]);
 
     expect(settings.brandName).toBe('Scace');
     expect(home.partners.length).toBeGreaterThan(0);
-    expect(solutions).toHaveLength(5);
+    expect(solutions).toHaveLength(6);
+    expect(industries).toHaveLength(4);
     expect(integrations).toHaveLength(9);
     expect(pricing.tiers).toHaveLength(3);
     expect(pricing.comparisonRows).toHaveLength(4);
     expect(slugs).toHaveLength(4);
+    expect(indSlugs).toHaveLength(4);
   });
 
   it('normalizes partial live Sanity documents and reports live-cdn health when configured', async () => {
@@ -193,10 +277,13 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
 
     const mockFetch = vi.fn(async (query: string) => {
       if (query.startsWith('count(')) {
-        return 14;
+        return 18;
       }
       if (query.includes('_type == "solutionModule"')) {
-        return [{id: 'sol-1', title: 'Custom ERP'}];
+        return [{id: 'sol-1', title: 'Custom POS'}];
+      }
+      if (query.includes('_type == "industryPage"')) {
+        return [{slug: 'bakery', name: 'Artisan Bakeries Live'}];
       }
       if (query.includes('_type == "integrationItem"')) {
         return [{id: 'int-1', name: 'M-Pesa Daraja'}];
@@ -225,6 +312,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     const {verifySanityConnection} = await import('@/sanity/client');
     const {
       fetchSolutions,
+      fetchIndustries: fetchLiveIndustries,
       fetchIntegrations,
       fetchPricingData,
       fetchBlogPosts: fetchLiveBlogPosts,
@@ -235,18 +323,20 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     expect(health.configured).toBe(true);
     expect(health.reachable).toBe(true);
     expect(health.mode).toBe('live-cdn');
-    expect(health.documentCount).toBe(14);
+    expect(health.documentCount).toBe(18);
 
-    const [solutions, integrations, pricing, posts, home] = await Promise.all([
+    const [solutions, industries, integrations, pricing, posts, home] = await Promise.all([
       fetchSolutions(),
+      fetchLiveIndustries(),
       fetchIntegrations(),
       fetchPricingData(),
       fetchLiveBlogPosts(),
       fetchHomePage(),
     ]);
 
-    expect(solutions[0].title).toBe('Custom ERP');
+    expect(solutions[0].title).toBe('Custom POS');
     expect(Array.isArray(solutions[0].tags)).toBe(true);
+    expect(industries[0].name).toBe('Artisan Bakeries Live');
     expect(integrations[0].name).toBe('M-Pesa Daraja');
     expect(pricing.tiers[0].name).toBe('Starter Custom');
     expect(Array.isArray(pricing.tiers[0].features)).toBe(true);
