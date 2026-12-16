@@ -108,11 +108,11 @@ export function SiteLayout({
 
         <div className="hidden shrink-0 items-center gap-3 md:flex">
           <a
-            href="https://auth.scace.io/login"
+            href="https://auth.scace.io/sign-in"
             onClick={() =>
               trackNavigationClick({
                 label: 'Log In',
-                destination: 'https://auth.scace.io/login',
+                destination: 'https://auth.scace.io/sign-in',
                 area: 'header',
               })
             }
@@ -121,11 +121,11 @@ export function SiteLayout({
             Log In
           </a>
           <a
-            href="https://auth.scace.io/signup"
+            href="https://auth.scace.io/sign-up"
             onClick={() =>
               trackNavigationClick({
                 label: 'Start Free Trial',
-                destination: 'https://auth.scace.io/signup',
+                destination: 'https://auth.scace.io/sign-up',
                 area: 'header',
               })
             }
@@ -256,12 +256,12 @@ export function SiteLayout({
 
               <div className="border-brand-border bg-brand-surface-sage flex flex-col gap-2.5 border-t p-4">
                 <a
-                  href="https://auth.scace.io/signup"
+                  href="https://auth.scace.io/sign-up"
                   onClick={() => {
                     setOpenedPath(null);
                     trackNavigationClick({
                       label: 'Start Free Trial',
-                      destination: 'https://auth.scace.io/signup',
+                      destination: 'https://auth.scace.io/sign-up',
                       area: 'mobile_drawer',
                     });
                   }}
@@ -270,12 +270,12 @@ export function SiteLayout({
                   Start Free Trial
                 </a>
                 <a
-                  href="https://auth.scace.io/login"
+                  href="https://auth.scace.io/sign-in"
                   onClick={() => {
                     setOpenedPath(null);
                     trackNavigationClick({
                       label: 'Log In',
-                      destination: 'https://auth.scace.io/login',
+                      destination: 'https://auth.scace.io/sign-in',
                       area: 'mobile_drawer',
                     });
                   }}
@@ -442,7 +442,7 @@ export function SiteLayout({
                   Integrations
                 </Link>
                 <a
-                  href="https://auth.scace.io/login"
+                  href="https://auth.scace.io/sign-in"
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Scace Auth &amp; SSO
@@ -483,7 +483,7 @@ export function SiteLayout({
                   Book Live Demo
                 </Link>
                 <a
-                  href="https://auth.scace.io/signup"
+                  href="https://auth.scace.io/sign-up"
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Free Trial
