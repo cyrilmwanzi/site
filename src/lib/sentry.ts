@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import {getPublicEnv} from '@/lib/runtime-env';
 
 let isSentryInitialized = false;
 
@@ -7,8 +8,9 @@ export function initSentry(): void {
 
   const dsn =
     typeof window !== 'undefined'
-      ? import.meta.env.VITE_SENTRY_DSN
-      : process.env.SENTRY_DSN || process.env.VITE_SENTRY_DSN;
+      ? getPublicEnv('VITE_SENTRY_DSN')
+      : (typeof process !== 'undefined' ? process.env?.SENTRY_DSN?.trim() : '') ||
+        getPublicEnv('VITE_SENTRY_DSN');
 
   if (!dsn) {
     if (import.meta.env.DEV) {
@@ -21,7 +23,10 @@ export function initSentry(): void {
   try {
     Sentry.init({
       dsn,
-      environment: import.meta.env.MODE || process.env.NODE_ENV || 'production',
+      environment:
+        (typeof process !== 'undefined' ? process.env?.NODE_ENV : undefined) ||
+        import.meta.env.MODE ||
+        'production',
       tracesSampleRate: 1.0,
       replaysSessionSampleRate: 0.1,
       replaysOnErrorSampleRate: 1.0,

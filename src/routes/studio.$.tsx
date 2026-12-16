@@ -14,12 +14,13 @@ import {
 import {getSanityHealthFn} from '@/server/cms.functions';
 
 const StudioCanvas = lazy(async () => {
-  const [{Studio}, {default: config}] = await Promise.all([
+  const [{Studio}, {createSanityStudioConfig}] = await Promise.all([
     import('sanity'),
     import('../../sanity.config'),
   ]);
   return {
     default: function EmbeddedSanityStudio() {
+      const config = createSanityStudioConfig();
       return (
         <div className="h-screen w-full">
           <Studio config={config} />

@@ -1,12 +1,12 @@
 import {createFileRoute} from '@tanstack/react-router';
-import {getCanonicalBaseUrl} from '@/lib/seo';
+import {resolveRequestOrigin} from '@/lib/seo';
 import {buildRobotsTxt} from '@/server/sitemap';
 
 export const Route = createFileRoute('/robots.txt')({
   server: {
     handlers: {
       GET: async ({request}) => {
-        const origin = new URL(request.url).origin || getCanonicalBaseUrl();
+        const origin = resolveRequestOrigin(request);
         return new Response(buildRobotsTxt(origin), {
           status: 200,
           headers: {

@@ -11,7 +11,8 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG APP_URL=https://scace.io
+# Build-time args are optional; runtime env vars injected via Docker/Compose/.env override them on boot
+ARG APP_URL=""
 ARG VITE_SANITY_PROJECT_ID=""
 ARG VITE_SANITY_DATASET=production
 ARG VITE_SANITY_API_VERSION=2025-02-01
@@ -45,4 +46,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/robots.txt >/dev/null || exit 1
 
-CMD ["node", ".output/server/index.mjs"]
+# Supports runtime env injection via `docker run -e`, Compose `environment`/`env_file`, or a mounted `/app/.env`
+CMD ["node", "--env-file-if-exists=.env", ".output/server/index.mjs"]

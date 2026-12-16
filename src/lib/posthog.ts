@@ -1,5 +1,6 @@
 import {posthog} from 'posthog-js';
 import {useEffect, useRef, type RefObject} from 'react';
+import {getPublicEnv} from '@/lib/runtime-env';
 
 let isPostHogInitialized = false;
 let previousVisitedPath: string | null = null;
@@ -34,8 +35,8 @@ export function getDeviceClass(): 'mobile' | 'tablet' | 'desktop' {
 export function initPostHog(): void {
   if (typeof window === 'undefined' || isPostHogInitialized) return;
 
-  const apiKey = import.meta.env.VITE_POSTHOG_KEY;
-  const apiHost = import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com';
+  const apiKey = getPublicEnv('VITE_POSTHOG_KEY');
+  const apiHost = getPublicEnv('VITE_POSTHOG_HOST', 'https://us.i.posthog.com');
 
   if (!apiKey) {
     if (import.meta.env.DEV) {

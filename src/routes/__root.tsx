@@ -9,10 +9,13 @@ import {
 import {MotionConfig} from 'motion/react';
 import {type ReactNode, useEffect} from 'react';
 import appCss from '@/styles/app.css?url';
+import {hydrateRuntimePublicEnv} from '@/lib/runtime-env';
 import {Sentry, addBreadcrumb, captureException, initSentry} from '@/lib/sentry';
 import {flushCurrentRouteDwell, initPostHog, trackPageView} from '@/lib/posthog';
+import {getPublicRuntimeEnvFn} from '@/server/cms.functions';
 
 export const Route = createRootRoute({
+  loader: () => getPublicRuntimeEnvFn(),
   head: () => ({
     meta: [
       {charSet: 'utf-8'},
@@ -41,9 +44,16 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const runtimeEnv = Route.useLoaderData();
+  if (runtimeEnv) {
+    hydrateRuntimePublicEnv(runtimeEnv);
+  }
   const location = useLocation();
 
   useEffect(() => {
+    if (runtimeEnv) {
+      hydrateRuntimePublicEnv(runtimeEnv);
+    }
     initSentry();
     initPostHog();
 
@@ -62,7 +72,7 @@ function RootComponent() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
     };
-  }, []);
+  }, [runtimeEnv]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {

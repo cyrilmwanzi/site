@@ -1,5 +1,6 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
+import {getServerPublicRuntimeEnv} from '@/lib/runtime-env';
 import {captureException} from '@/lib/sentry';
 import {getSanityWriteClient, verifySanityConnection} from '@/sanity/client';
 import {isSanityConfigured} from '@/sanity/env';
@@ -17,6 +18,10 @@ import {
   fetchSuiteOperationalData,
   fetchWorkforcePage,
 } from '@/sanity/queries';
+
+export const getPublicRuntimeEnvFn = createServerFn({method: 'GET'}).handler(async () => {
+  return getServerPublicRuntimeEnv();
+});
 
 export const getSiteSettingsFn = createServerFn({method: 'GET'}).handler(async () => {
   return {

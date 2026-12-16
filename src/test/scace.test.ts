@@ -405,4 +405,74 @@ describe('Docker Compose Production & Reverse Proxy Deployment', () => {
     // Verify container name
     expect(composeContent).toContain('container_name: scace-site');
   });
+
+  it('resolves runtime environment variables dynamically after build without leaking server secrets', async () => {
+    const dockerfileContent = fs.readFileSync(path.resolve(process.cwd(), 'Dockerfile'), 'utf8');
+    expect(dockerfileContent).toContain(
+      'CMD ["node", "--env-file-if-exists=.env", ".output/server/index.mjs"]',
+    );
+
+    const {
+      getPublicEnv,
+      getServerPublicRuntimeEnv,
+      hydrateRuntimePublicEnv,
+      resetRuntimePublicEnv,
+    } = await import('@/lib/runtime-env');
+    const {getCanonicalBaseUrl, resolveRequestOrigin} = await import('@/lib/seo');
+    const {sanityEnv, isSanityConfigured} = await import('@/sanity/env');
+
+    vi.stubEnv('APP_URL', 'https://runtime.scace.example');
+    vi.stubEnv('VITE_SANITY_PROJECT_ID', 'proj-runtime-99');
+    vi.stubEnv('VITE_SANITY_DATASET', 'staging');
+    vi.stubEnv('VITE_SANITY_API_VERSION', '2026-01-15');
+    vi.stubEnv('VITE_POSTHOG_KEY', 'phc_runtime_key');
+    vi.stubEnv('VITE_SENTRY_DSN', 'https://public@sentry.example/1');
+    vi.stubEnv('SANITY_API_TOKEN', 'secret_write_token_must_not_leak');
+    vi.stubEnv('SENTRY_DSN', 'https://secret@sentry.example/2');
+    vi.stubEnv('GEMINI_API_KEY', 'secret_gemini_key');
+
+    const serverPublicEnv = getServerPublicRuntimeEnv();
+    expect(serverPublicEnv).toEqual({
+      APP_URL: 'https://runtime.scace.example',
+      VITE_SANITY_PROJECT_ID: 'proj-runtime-99',
+      VITE_SANITY_DATASET: 'staging',
+      VITE_SANITY_API_VERSION: '2026-01-15',
+      VITE_SENTRY_DSN: 'https://public@sentry.example/1',
+      VITE_POSTHOG_KEY: 'phc_runtime_key',
+      VITE_POSTHOG_HOST: 'https://us.i.posthog.com',
+    });
+
+    // Server-only secrets must never be serialized into public runtime env
+    const serialized = JSON.stringify(serverPublicEnv);
+    expect(serialized).not.toContain('secret_write_token_must_not_leak');
+    expect(serialized).not.toContain('https://secret@sentry.example/2');
+    expect(serialized).not.toContain('secret_gemini_key');
+
+    // Dynamic getters on Sanity env and image builder pick up runtime values immediately
+    expect(isSanityConfigured()).toBe(true);
+    expect(sanityEnv.projectId).toBe('proj-runtime-99');
+    expect(sanityEnv.dataset).toBe('staging');
+    expect(sanityEnv.apiVersion).toBe('2026-01-15');
+    expect(getPublicEnv('VITE_POSTHOG_KEY')).toBe('phc_runtime_key');
+    expect(getCanonicalBaseUrl()).toBe('https://runtime.scace.example');
+    expect(getCanonicalBaseUrl(SEED_SITE_SETTINGS.siteUrl)).toBe('https://scace.io');
+    expect(
+      resolveRequestOrigin(
+        new Request('http://127.0.0.1:3000/sitemap.xml', {
+          headers: {'x-forwarded-host': 'proxy.scace.io', 'x-forwarded-proto': 'https'},
+        }),
+      ),
+    ).toBe('https://runtime.scace.example');
+
+    const imgUrl = buildWebpImageUrl({
+      _type: 'image',
+      asset: {_ref: 'image-abc123def456-1200x800-jpg', _type: 'reference'},
+    });
+    expect(imgUrl).toContain('cdn.sanity.io/images/proj-runtime-99/staging/');
+
+    // Browser hydration helper is a no-op on server and can be safely reset
+    hydrateRuntimePublicEnv(serverPublicEnv);
+    resetRuntimePublicEnv();
+    vi.unstubAllEnvs();
+  });
 });

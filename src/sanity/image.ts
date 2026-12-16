@@ -2,10 +2,12 @@ import {createImageUrlBuilder} from '@sanity/image-url';
 import type {SanityImageAsset} from '@/lib/types';
 import {sanityEnv} from './env';
 
-const builder = createImageUrlBuilder({
-  projectId: sanityEnv.projectId || 'scace-demo',
-  dataset: sanityEnv.dataset || 'production',
-});
+function getImageBuilder() {
+  return createImageUrlBuilder({
+    projectId: sanityEnv.projectId || 'scace-demo',
+    dataset: sanityEnv.dataset || 'production',
+  });
+}
 
 export interface WebpTransformOptions {
   width?: number;
@@ -27,7 +29,7 @@ export function buildWebpImageUrl(
   }
 
   // Enforce WebP format on all Sanity CDN image deliveries
-  let pipeline = builder
+  let pipeline = getImageBuilder()
     .image(source)
     .format('webp')
     .quality(options.quality ?? 82);

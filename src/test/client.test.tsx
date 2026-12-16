@@ -18,6 +18,15 @@ import {
 } from '@/sanity/seed';
 
 vi.mock('@/server/cms.functions', () => ({
+  getPublicRuntimeEnvFn: vi.fn(async () => ({
+    APP_URL: '',
+    VITE_SANITY_PROJECT_ID: '',
+    VITE_SANITY_DATASET: 'production',
+    VITE_SANITY_API_VERSION: '2025-02-01',
+    VITE_SENTRY_DSN: '',
+    VITE_POSTHOG_KEY: '',
+    VITE_POSTHOG_HOST: 'https://us.i.posthog.com',
+  })),
   getSiteSettingsFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     sanityConnected: false,

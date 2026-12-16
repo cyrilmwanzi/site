@@ -1,16 +1,15 @@
-function readEnv(key: string): string {
-  const metaEnv =
-    typeof import.meta !== 'undefined' && import.meta.env
-      ? (import.meta.env as Record<string, string | undefined>)[key]
-      : undefined;
-  const nodeEnv = typeof process !== 'undefined' && process.env ? process.env[key] : undefined;
-  return (metaEnv ?? nodeEnv ?? '').trim();
-}
+import {getPublicEnv} from '@/lib/runtime-env';
 
 export const sanityEnv = {
-  projectId: readEnv('VITE_SANITY_PROJECT_ID') || readEnv('SANITY_PROJECT_ID'),
-  dataset: readEnv('VITE_SANITY_DATASET') || readEnv('SANITY_DATASET') || 'production',
-  apiVersion: readEnv('VITE_SANITY_API_VERSION') || '2025-02-01',
+  get projectId(): string {
+    return getPublicEnv('VITE_SANITY_PROJECT_ID') || getPublicEnv('SANITY_PROJECT_ID');
+  },
+  get dataset(): string {
+    return getPublicEnv('VITE_SANITY_DATASET') || getPublicEnv('SANITY_DATASET') || 'production';
+  },
+  get apiVersion(): string {
+    return getPublicEnv('VITE_SANITY_API_VERSION') || '2025-02-01';
+  },
 };
 
 export function isSanityConfigured(): boolean {

@@ -1,5 +1,5 @@
 import {createFileRoute} from '@tanstack/react-router';
-import {getCanonicalBaseUrl} from '@/lib/seo';
+import {resolveRequestOrigin} from '@/lib/seo';
 import {fetchBlogSlugs, fetchIndustrySlugs} from '@/sanity/queries';
 import {buildPublicSitemapEntries, buildSitemapXml} from '@/server/sitemap';
 
@@ -7,7 +7,7 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async ({request}) => {
-        const origin = new URL(request.url).origin || getCanonicalBaseUrl();
+        const origin = resolveRequestOrigin(request);
         const [blogSlugs, industrySlugs] = await Promise.all([
           fetchBlogSlugs(),
           fetchIndustrySlugs(),

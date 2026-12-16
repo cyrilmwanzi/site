@@ -1,3 +1,4 @@
+import {getPublicEnv, isUsableRuntimeUrl} from '@/lib/runtime-env';
 import {buildWebpImageUrl} from '@/sanity/image';
 import type {SanityImageAsset, SanitySeoFields, SiteSettingsData} from './types';
 
@@ -18,16 +19,44 @@ export interface RouteSeoInput {
 const DEFAULT_SITE_URL = 'https://scace.io';
 
 export function getCanonicalBaseUrl(preferredSiteUrl?: string): string {
-  if (preferredSiteUrl && /^https?:\/\//.test(preferredSiteUrl)) {
+  if (isUsableRuntimeUrl(preferredSiteUrl)) {
     return preferredSiteUrl.replace(/\/+$/, '');
   }
-  if (typeof process !== 'undefined' && process.env?.APP_URL) {
-    return process.env.APP_URL.replace(/\/+$/, '');
+
+  const runtimeAppUrl = getPublicEnv('APP_URL');
+  if (isUsableRuntimeUrl(runtimeAppUrl)) {
+    return runtimeAppUrl.replace(/\/+$/, '');
   }
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
+
+  if (typeof window !== 'undefined' && isUsableRuntimeUrl(window.location?.origin)) {
+    return window.location.origin.replace(/\/+$/, '');
   }
+
   return DEFAULT_SITE_URL;
+}
+
+export function resolveRequestOrigin(request: Request): string {
+  const runtimeAppUrl = getPublicEnv('APP_URL');
+  if (isUsableRuntimeUrl(runtimeAppUrl)) {
+    return runtimeAppUrl.replace(/\/+$/, '');
+  }
+
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`.replace(/\/+$/, '');
+  }
+
+  try {
+    const requestOrigin = new URL(request.url).origin;
+    if (isUsableRuntimeUrl(requestOrigin)) {
+      return requestOrigin.replace(/\/+$/, '');
+    }
+  } catch {
+    // Ignore malformed request URL and fall back to canonical URL
+  }
+
+  return getCanonicalBaseUrl();
 }
 
 export function resolveSanityOgImageUrl(
