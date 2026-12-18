@@ -133,6 +133,20 @@ export const SEED_PAGE_SEO: Record<string, PageSeoDocument> = {
     focusKeywords: ['Scace blog', 'M-Pesa reconciliation guide', 'eTIMS retail compliance'],
     canonicalPath: '/blogs',
   },
+  '/downloads': {
+    routePath: '/downloads',
+    pageLabel: 'App Downloads',
+    metaTitle: 'Download Scace Apps — Android APK & Scace POS Desktop Installers',
+    metaDescription:
+      'Download the latest verified Scace Android APK and Scace POS desktop installers for Windows, macOS, and Linux directly from official GitHub Releases.',
+    focusKeywords: [
+      'Scace download',
+      'Scace Android APK',
+      'Scace POS desktop installer',
+      'cyrilmwanzi erpm releases',
+    ],
+    canonicalPath: '/downloads',
+  },
 };
 
 export const SEED_HOME_PAGE: HomePageData = {

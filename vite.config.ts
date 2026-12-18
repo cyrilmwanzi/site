@@ -54,6 +54,7 @@ export default defineConfig({
       pages: [
         {path: '/', sitemap: {priority: 1.0, changefreq: 'weekly'}},
         {path: '/solutions', sitemap: {priority: 0.9, changefreq: 'weekly'}},
+        {path: '/downloads', sitemap: {priority: 0.9, changefreq: 'weekly'}},
         {path: '/integrations', sitemap: {priority: 0.85, changefreq: 'weekly'}},
         {path: '/pricing', sitemap: {priority: 0.9, changefreq: 'weekly'}},
         {path: '/blogs', sitemap: {priority: 0.85, changefreq: 'weekly'}},

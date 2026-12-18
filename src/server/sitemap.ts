@@ -8,6 +8,7 @@ export interface SitemapEntry {
 export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
   {path: '/', changefreq: 'weekly', priority: 1.0},
   {path: '/solutions', changefreq: 'weekly', priority: 0.9},
+  {path: '/downloads', changefreq: 'weekly', priority: 0.9},
   {path: '/industries', changefreq: 'weekly', priority: 0.9},
   {path: '/integrations', changefreq: 'weekly', priority: 0.85},
   {path: '/pricing', changefreq: 'weekly', priority: 0.9},

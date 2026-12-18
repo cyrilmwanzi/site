@@ -16,6 +16,7 @@ import {
   SEED_SUITE_DATA,
   SEED_WORKFORCE_PAGE,
 } from '@/sanity/seed';
+import {FALLBACK_APP_RELEASES} from '@/server/releases';
 
 vi.mock('@/server/cms.functions', () => ({
   getPublicRuntimeEnvFn: vi.fn(async () => ({
@@ -26,6 +27,12 @@ vi.mock('@/server/cms.functions', () => ({
     VITE_SENTRY_DSN: '',
     VITE_POSTHOG_KEY: '',
     VITE_POSTHOG_HOST: 'https://us.i.posthog.com',
+  })),
+  getLatestAppReleasesFn: vi.fn(async () => FALLBACK_APP_RELEASES),
+  getDownloadsPageFn: vi.fn(async () => ({
+    settings: SEED_SITE_SETTINGS,
+    releases: FALLBACK_APP_RELEASES,
+    seo: SEED_PAGE_SEO['/downloads'],
   })),
   getSiteSettingsFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
@@ -79,12 +86,14 @@ vi.mock('@/server/cms.functions', () => ({
     settings: SEED_SITE_SETTINGS,
     suite: SEED_SUITE_DATA,
     seo: input?.data?.routePath ? (SEED_PAGE_SEO[input.data.routePath] ?? null) : null,
+    releases: FALLBACK_APP_RELEASES,
   })),
   getWorkforcePageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
     suite: SEED_SUITE_DATA,
     workforce: SEED_WORKFORCE_PAGE,
     seo: SEED_PAGE_SEO['/workforce'],
+    releases: FALLBACK_APP_RELEASES,
   })),
   getDemoPageFn: vi.fn(async () => ({
     settings: SEED_SITE_SETTINGS,
@@ -348,6 +357,26 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     await act(async () => {
       approveSwapBtn?.click();
     });
+
+    await act(async () => {
+      await router.navigate({to: '/downloads'});
+    });
+    expect(container.textContent).toContain('Scace Android App');
+    expect(container.textContent).toContain('Scace POS Desktop App');
+    expect(
+      container.querySelector(
+        'a[href="https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.4/scace-v1.2.4.apk"]',
+      ),
+    ).toBeTruthy();
+
+    const macTab = Array.from(container.querySelectorAll('button[role="tab"]')).find((btn) =>
+      btn.textContent?.includes('macOS'),
+    );
+    expect(macTab).toBeTruthy();
+    await act(async () => {
+      (macTab as HTMLButtonElement | null)?.click();
+    });
+    expect(container.textContent).toContain('macOS Universal (.dmg)');
 
     await act(async () => {
       await router.navigate({to: '/studio/$', params: {_splat: ''}});

@@ -369,3 +369,53 @@ export interface BlogPostItem {
   seoDescription?: string;
   seo?: SanitySeoFields;
 }
+
+export type ReleasePlatform = 'android' | 'windows' | 'macos' | 'linux' | 'web';
+
+export interface ReleaseAssetItem {
+  id: string;
+  name: string;
+  label: string;
+  platform: ReleasePlatform;
+  architecture: string;
+  extension: string;
+  sizeBytes: number;
+  sizeLabel: string;
+  downloadUrl: string;
+  sha256?: string;
+  checksumFileUrl?: string;
+  recommended?: boolean;
+}
+
+export interface AndroidAppRelease {
+  tagName: string;
+  releaseName: string;
+  publishedAt: string;
+  releaseUrl: string;
+  apk: ReleaseAssetItem;
+}
+
+export interface PosAppRelease {
+  tagName: string;
+  releaseName: string;
+  appVersion: string;
+  publishedAt: string;
+  releaseUrl: string;
+  installers: ReleaseAssetItem[];
+}
+
+export interface GitHubAppReleasesPayload {
+  repository: string;
+  releasesUrl: string;
+  source: 'github-live' | 'fallback-snapshot';
+  fetchedAt: string;
+  android: AndroidAppRelease;
+  pos: PosAppRelease;
+  recentTags: Array<{
+    tagName: string;
+    publishedAt: string;
+    releaseUrl: string;
+    hasAndroid: boolean;
+    hasPos: boolean;
+  }>;
+}

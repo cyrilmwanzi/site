@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
 import { Route as DemoRouteImport } from './routes/demo';
+import { Route as DownloadsRouteImport } from './routes/downloads';
 import { Route as ErpRouteImport } from './routes/erp';
 import { Route as IntegrationsRouteImport } from './routes/integrations';
 import { Route as PosRouteImport } from './routes/pos';
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ErpRoute = ErpRouteImport.update({
@@ -110,6 +116,7 @@ const StudioSplatRoute = StudioSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/demo': typeof DemoRoute;
+  '/downloads': typeof DownloadsRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
   '/pos': typeof PosRoute;
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/demo': typeof DemoRoute;
+  '/downloads': typeof DownloadsRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
   '/pos': typeof PosRoute;
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
   '/demo': typeof DemoRoute;
+  '/downloads': typeof DownloadsRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
   '/pos': typeof PosRoute;
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/demo'
+    | '/downloads'
     | '/erp'
     | '/integrations'
     | '/pos'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/demo'
+    | '/downloads'
     | '/erp'
     | '/integrations'
     | '/pos'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/demo'
+    | '/downloads'
     | '/erp'
     | '/integrations'
     | '/pos'
@@ -222,6 +234,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   DemoRoute: typeof DemoRoute;
+  DownloadsRoute: typeof DownloadsRoute;
   ErpRoute: typeof ErpRoute;
   IntegrationsRoute: typeof IntegrationsRoute;
   PosRoute: typeof PosRoute;
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       path: '/demo';
       fullPath: '/demo';
       preLoaderRoute: typeof DemoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/downloads': {
+      id: '/downloads';
+      path: '/downloads';
+      fullPath: '/downloads';
+      preLoaderRoute: typeof DownloadsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/erp': {
@@ -358,6 +378,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DemoRoute: DemoRoute,
+  DownloadsRoute: DownloadsRoute,
   ErpRoute: ErpRoute,
   IntegrationsRoute: IntegrationsRoute,
   PosRoute: PosRoute,

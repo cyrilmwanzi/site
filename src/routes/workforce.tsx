@@ -3,12 +3,12 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Download,
   Fingerprint,
   ListChecks,
   MapPin,
   RefreshCw,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   UserCheck,
   Wifi,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {motion} from 'motion/react';
 import {useMemo, useState} from 'react';
+import {AndroidReleaseCard} from '@/components/AppDownloads';
 import {
   InteractiveCard,
   RevealBlock,
@@ -29,6 +30,7 @@ import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@
 import type {WorkforceChecklistPreview, WorkforceShiftItem} from '@/lib/types';
 import {SEED_SITE_SETTINGS, SEED_SUITE_DATA, SEED_WORKFORCE_PAGE} from '@/sanity/seed';
 import {getWorkforcePageFn} from '@/server/cms.functions';
+import {FALLBACK_APP_RELEASES} from '@/server/releases';
 
 export const Route = createFileRoute('/workforce')({
   loader: () => getWorkforcePageFn(),
@@ -68,6 +70,7 @@ function WorkforcePage() {
   const initialShifts = Array.isArray(loaderData?.suite?.shifts)
     ? loaderData.suite.shifts
     : SEED_SUITE_DATA.shifts;
+  const releases = loaderData?.releases ?? FALLBACK_APP_RELEASES;
 
   const [activeAndroidTab, setActiveAndroidTab] = useState<AndroidTab>('shift');
   const [deviceClockedIn, setDeviceClockedIn] = useState(true);
@@ -246,10 +249,23 @@ function WorkforcePage() {
                 <ShieldCheck className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Synced with Scace POS PINs</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Smartphone className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{workforce.androidVersionBadge}</span>
-              </span>
+              <a
+                href={releases.android.apk.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent('app_download_clicked', {
+                    app: 'android',
+                    version: releases.android.tagName,
+                    assetName: releases.android.apk.name,
+                    sourcePage: 'workforce_hero_meta',
+                  })
+                }
+                className="text-brand-forest inline-flex items-center gap-1.5 font-medium hover:underline"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Download APK ({releases.android.tagName})</span>
+              </a>
             </div>
           </RevealBlock>
 
@@ -778,6 +794,34 @@ function WorkforcePage() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Direct Android APK Release Download Section */}
+      <section className="bg-brand-surface-sage border-brand-border border-t px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-brand-forest font-mono text-xs font-semibold uppercase">
+                INSTALL ON ANDROID · GITHUB RELEASES
+              </p>
+              <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink mt-1 text-balance">
+                Download the latest Scace Android APK
+              </h2>
+            </div>
+            <Link
+              to="/downloads"
+              className="text-brand-forest font-label text-label-md inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:underline"
+            >
+              <span>All Releases &amp; POS Desktop</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <AndroidReleaseCard
+            android={releases.android}
+            releasesUrl={releases.releasesUrl}
+            sourcePage="workforce_page"
+          />
         </div>
       </section>
 

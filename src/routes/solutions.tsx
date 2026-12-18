@@ -546,6 +546,12 @@ function SolutionsPage() {
                 >
                   Book a Storefront Walkthrough
                 </Link>
+                <Link
+                  to="/downloads"
+                  className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
+                >
+                  Download Android &amp; POS Apps
+                </Link>
                 <a
                   href="https://auth.scace.io/sign-up"
                   className="border-brand-border bg-brand-surface-sage text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"

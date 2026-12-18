@@ -4,6 +4,7 @@ import {
   Banknote,
   CheckCircle2,
   CreditCard,
+  Download,
   Minus,
   PauseCircle,
   Plus,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import {motion} from 'motion/react';
 import {useMemo, useRef, useState} from 'react';
+import {PosReleaseCard} from '@/components/AppDownloads';
 import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
@@ -24,6 +26,7 @@ import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@
 import type {PosCatalogItem} from '@/lib/types';
 import {SEED_HOME_PAGE, SEED_SITE_SETTINGS, SEED_SUITE_DATA} from '@/sanity/seed';
 import {getSuiteDataFn} from '@/server/cms.functions';
+import {FALLBACK_APP_RELEASES} from '@/server/releases';
 
 export const Route = createFileRoute('/pos')({
   loader: () => getSuiteDataFn({data: {routePath: '/pos'}}),
@@ -108,6 +111,7 @@ function PosRegisterPage() {
   const posCatalog = Array.isArray(loaderData?.suite?.posCatalog)
     ? loaderData.suite.posCatalog
     : SEED_SUITE_DATA.posCatalog;
+  const releases = loaderData?.releases ?? FALLBACK_APP_RELEASES;
 
   const sandboxRef = useRef<HTMLElement | null>(null);
   const proofRef = useRef<HTMLElement | null>(null);
@@ -351,7 +355,14 @@ function PosRegisterPage() {
               <span aria-hidden="true" className="hidden sm:inline">
                 ·
               </span>
-              <span>Onboard counters in under 48 hours</span>
+              <Link
+                to="/downloads"
+                hash="pos"
+                className="text-brand-forest inline-flex items-center gap-1.5 font-medium hover:underline"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Download POS {releases.pos.tagName}</span>
+              </Link>
             </div>
           </RevealBlock>
 
@@ -889,6 +900,34 @@ function PosRegisterPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* POS Desktop & Counter Installer Downloads */}
+      <section className="bg-brand-surface border-brand-border border-t px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-brand-forest font-mono text-xs font-semibold uppercase">
+                INSTALL ON YOUR COUNTER · GITHUB RELEASES
+              </p>
+              <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink mt-1 text-balance">
+                Download Scace POS Desktop &amp; Android Terminal Apps
+              </h2>
+            </div>
+            <Link
+              to="/downloads"
+              className="text-brand-forest font-label text-label-md inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:underline"
+            >
+              <span>All Releases &amp; Android APK</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <PosReleaseCard
+            pos={releases.pos}
+            releasesUrl={releases.releasesUrl}
+            sourcePage="pos_page"
+          />
         </div>
       </section>
 

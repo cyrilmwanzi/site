@@ -264,7 +264,19 @@ function HomePage() {
                 <span aria-hidden="true" className="hidden sm:inline">
                   ·
                 </span>
-                <span>Zero setup lock-in</span>
+                <Link
+                  to="/downloads"
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: 'Download Android & POS Apps',
+                      destination: '/downloads',
+                      area: 'hero',
+                    })
+                  }
+                  className="text-brand-forest font-medium hover:underline"
+                >
+                  Download Android &amp; POS Apps
+                </Link>
               </div>
             </RevealBlock>
 

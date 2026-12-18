@@ -18,9 +18,23 @@ import {
   fetchSuiteOperationalData,
   fetchWorkforcePage,
 } from '@/sanity/queries';
+import {fetchLatestAppReleases} from '@/server/releases';
 
 export const getPublicRuntimeEnvFn = createServerFn({method: 'GET'}).handler(async () => {
   return getServerPublicRuntimeEnv();
+});
+
+export const getLatestAppReleasesFn = createServerFn({method: 'GET'}).handler(async () => {
+  return fetchLatestAppReleases();
+});
+
+export const getDownloadsPageFn = createServerFn({method: 'GET'}).handler(async () => {
+  const [settings, releases, seo] = await Promise.all([
+    fetchSiteSettings(),
+    fetchLatestAppReleases(),
+    fetchPageSeo('/downloads'),
+  ]);
+  return {settings, releases, seo};
 });
 
 export const getSiteSettingsFn = createServerFn({method: 'GET'}).handler(async () => {
@@ -106,22 +120,24 @@ export const getSuiteDataFn = createServerFn({method: 'GET'})
   .validator((input: unknown) => suiteRouteSchema.parse(input))
   .handler(async ({data}) => {
     const routePath = data?.routePath;
-    const [settings, suite, seo] = await Promise.all([
+    const [settings, suite, seo, releases] = await Promise.all([
       fetchSiteSettings(),
       fetchSuiteOperationalData(),
       routePath ? fetchPageSeo(routePath) : Promise.resolve(null),
+      fetchLatestAppReleases(),
     ]);
-    return {settings, suite, seo};
+    return {settings, suite, seo, releases};
   });
 
 export const getWorkforcePageFn = createServerFn({method: 'GET'}).handler(async () => {
-  const [settings, suite, workforce, seo] = await Promise.all([
+  const [settings, suite, workforce, seo, releases] = await Promise.all([
     fetchSiteSettings(),
     fetchSuiteOperationalData(),
     fetchWorkforcePage(),
     fetchPageSeo('/workforce'),
+    fetchLatestAppReleases(),
   ]);
-  return {settings, suite, workforce, seo};
+  return {settings, suite, workforce, seo, releases};
 });
 
 export const getDemoPageFn = createServerFn({method: 'GET'}).handler(async () => {

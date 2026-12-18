@@ -238,6 +238,24 @@ export function SiteLayout({
                     );
                   })}
                   <Link
+                    to="/downloads"
+                    onClick={() => {
+                      setOpenedPath(null);
+                      trackNavigationClick({
+                        label: 'Download Apps',
+                        destination: '/downloads',
+                        area: 'mobile_drawer',
+                      });
+                    }}
+                    className={`font-label text-label-lg flex min-h-[44px] items-center justify-between rounded-sm px-3.5 py-2.5 transition-colors duration-150 ${
+                      pathname === '/downloads'
+                        ? 'bg-brand-surface-sage text-brand-forest border-brand-border border font-semibold'
+                        : 'text-brand-ink hover:bg-brand-surface-sage'
+                    }`}
+                  >
+                    <span>Download Apps</span>
+                  </Link>
+                  <Link
                     to="/demo"
                     onClick={() => {
                       setOpenedPath(null);
@@ -453,6 +471,12 @@ export function SiteLayout({
                 >
                   All Options
                 </Link>
+                <Link
+                  to="/downloads"
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  App Downloads
+                </Link>
               </div>
 
               <div className="flex flex-col gap-2.5 lg:col-span-2">
@@ -542,6 +566,12 @@ export function SiteLayout({
                   className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
                 >
                   Blogs
+                </Link>
+                <Link
+                  to="/downloads"
+                  className="font-body text-body-sm text-brand-on-dark-muted hover:text-brand-on-dark"
+                >
+                  Downloads
                 </Link>
                 <Link
                   to="/demo"

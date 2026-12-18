@@ -477,3 +477,122 @@ describe('Docker Compose Production & Reverse Proxy Deployment', () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
+  it('includes /downloads in PUBLIC_SITEMAP_ENTRIES', () => {
+    expect(PUBLIC_SITEMAP_ENTRIES.some((entry) => entry.path === '/downloads')).toBe(true);
+  });
+
+  it('extracts latest Android APK and POS Desktop installers separately across releases and rejects untrusted URLs', async () => {
+    const {
+      fetchLatestAppReleases,
+      isTrustedGitHubUrl,
+      parseGitHubReleasesPayload,
+      resetReleasesCache,
+    } = await import('@/server/releases');
+
+    expect(
+      isTrustedGitHubUrl(
+        'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.4/scace-v1.2.4.apk',
+      ),
+    ).toBe(true);
+    expect(isTrustedGitHubUrl('https://evil.example.com/scace-v1.2.4.apk')).toBe(false);
+    expect(isTrustedGitHubUrl('javascript:alert(1)')).toBe(false);
+
+    const parsed = parseGitHubReleasesPayload([
+      {
+        tag_name: 'v1.2.5',
+        name: 'Scace v1.2.5',
+        draft: false,
+        prerelease: false,
+        published_at: '2026-12-18T12:40:57Z',
+        html_url: 'https://github.com/cyrilmwanzi/erpm/releases/tag/v1.2.5',
+        assets: [
+          {
+            id: 101,
+            name: 'scace-v1.2.5.apk',
+            size: 32000000,
+            digest: 'sha256:ba58208b535cae8cbe360911a10826db5fe1fa1454d74d39e20a40369648dc9d',
+            browser_download_url:
+              'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.5/scace-v1.2.5.apk',
+          },
+          {
+            id: 102,
+            name: 'scace-v1.2.5.apk.sha256',
+            size: 83,
+            browser_download_url:
+              'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.5/scace-v1.2.5.apk.sha256',
+          },
+        ],
+      },
+      {
+        tag_name: 'v1.2.3',
+        name: 'Scace v1.2.3',
+        draft: false,
+        prerelease: false,
+        published_at: '2026-12-14T12:59:01Z',
+        html_url: 'https://github.com/cyrilmwanzi/erpm/releases/tag/v1.2.3',
+        assets: [
+          {
+            id: 201,
+            name: 'Scace.POS_4.12.0_x64-setup.exe',
+            size: 5774467,
+            browser_download_url:
+              'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/Scace.POS_4.12.0_x64-setup.exe',
+          },
+          {
+            id: 202,
+            name: 'Scace.POS_4.12.0_universal.dmg',
+            size: 16122569,
+            browser_download_url:
+              'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/Scace.POS_4.12.0_universal.dmg',
+          },
+          {
+            id: 203,
+            name: 'Scace.POS_4.12.0_amd64.deb',
+            size: 9212730,
+            browser_download_url:
+              'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/Scace.POS_4.12.0_amd64.deb',
+          },
+          {
+            id: 204,
+            name: 'linuxdeploy-plugin-gtk.sh',
+            size: 14640,
+            browser_download_url:
+              'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/linuxdeploy-plugin-gtk.sh',
+          },
+          {
+            id: 205,
+            name: 'Scace.POS_4.12.0_x64.msi',
+            size: 1000,
+            browser_download_url: 'https://untrusted.example.com/malicious.msi',
+          },
+        ],
+      },
+    ]);
+
+    expect(parsed.source).toBe('github-live');
+    expect(parsed.android.tagName).toBe('v1.2.5');
+    expect(parsed.android.apk.name).toBe('scace-v1.2.5.apk');
+    expect(parsed.android.apk.checksumFileUrl).toContain('scace-v1.2.5.apk.sha256');
+    expect(parsed.pos.tagName).toBe('v1.2.3');
+    expect(parsed.pos.appVersion).toBe('4.12.0');
+    // Filters out linuxdeploy helper and rejects untrusted URL
+    expect(parsed.pos.installers.map((i) => i.name)).toEqual([
+      'Scace.POS_4.12.0_x64-setup.exe',
+      'Scace.POS_4.12.0_universal.dmg',
+      'Scace.POS_4.12.0_amd64.deb',
+    ]);
+
+    resetReleasesCache();
+    const fallback = await fetchLatestAppReleases({
+      forceRefresh: true,
+      fetchImpl: (async () => {
+        throw new Error('Network offline');
+      }) as unknown as typeof fetch,
+    });
+    expect(fallback.source).toBe('fallback-snapshot');
+    expect(fallback.android.apk.downloadUrl).toContain('github.com/cyrilmwanzi/erpm/releases');
+    expect(fallback.pos.installers.length).toBeGreaterThanOrEqual(6);
+  });
+});
