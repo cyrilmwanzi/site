@@ -389,4 +389,49 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     });
     container.remove();
   });
+
+  it('SmartLink renders internal paths, safe external https links with rel="noopener noreferrer", and null for unsafe hrefs', async () => {
+    const {SmartLink} = await import('@/components/SmartLink');
+    const {createRootRoute, createRouter} = await import('@tanstack/react-router');
+    const rootRoute = createRootRoute({
+      component: () => (
+        <div>
+          <SmartLink href="/pricing">Pricing Link</SmartLink>
+          <SmartLink href="https://auth.scace.io/sign-up" openExternalInNewTab>
+            External Trial
+          </SmartLink>
+          <SmartLink href="javascript:alert(1)">Unsafe JS</SmartLink>
+          <SmartLink href="">Blank Link</SmartLink>
+        </div>
+      ),
+    });
+    const testRouter = createRouter({
+      routeTree: rootRoute,
+      history: createMemoryHistory({initialEntries: ['/']}),
+    });
+    await testRouter.load();
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<RouterProvider router={testRouter} />);
+    });
+
+    const internal = container.querySelector('a[href="/pricing"]');
+    const external = container.querySelector('a[href="https://auth.scace.io/sign-up"]');
+    expect(internal).toBeTruthy();
+    expect(internal?.textContent).toBe('Pricing Link');
+    expect(external).toBeTruthy();
+    expect(external?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(external?.getAttribute('target')).toBe('_blank');
+    expect(container.textContent).not.toContain('Unsafe JS');
+    expect(container.textContent).not.toContain('Blank Link');
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
 });

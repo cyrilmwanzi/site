@@ -1,13 +1,23 @@
 import type {
   BlogPostItem,
+  BlogsPageData,
   ComparisonRowItem,
+  DemoPageData,
+  DownloadsPageData,
+  ErpPageData,
   HomePageData,
+  IndustriesPageData,
   IndustryProfileItem,
   IntegrationItem,
+  IntegrationsPageData,
   PageSeoDocument,
+  PosPageData,
+  PricingPageData,
   PricingTierItem,
+  ProductionPageData,
   SiteSettingsData,
   SolutionModuleItem,
+  SolutionsPageData,
   SuiteOperationalData,
   WorkforcePageData,
 } from '@/lib/types';
@@ -23,6 +33,104 @@ export const SEED_SITE_SETTINGS: SiteSettingsData = {
   defaultSeoTitle: 'Scace — One Platform to Run Your Business & Team',
   defaultSeoDescription:
     'Unify multi-branch inventory, M-Pesa-native POS registers, recipe-driven manufacturing, and Android shift rosters in one real-time operations platform.',
+  mainNav: [
+    {label: 'Solutions', href: '/solutions'},
+    {label: 'Industries', href: '/industries'},
+    {label: 'Integrations', href: '/integrations'},
+    {label: 'Pricing', href: '/pricing'},
+    {label: 'Blogs', href: '/blogs'},
+  ],
+  mobileExtraNav: [
+    {label: 'Download Apps', href: '/downloads'},
+    {label: 'Book Live Demo', href: '/demo'},
+  ],
+  headerSecondaryCta: {
+    label: 'Log In',
+    href: 'https://auth.scace.io/sign-in',
+  },
+  headerPrimaryCta: {
+    label: 'Start Free Trial',
+    href: 'https://auth.scace.io/sign-up',
+  },
+  footerColumns: [
+    {
+      title: 'Solutions',
+      links: [
+        {label: 'Core Operations Ledger', href: '/erp'},
+        {label: 'Scace POS', href: '/pos'},
+        {label: 'Scace Production', href: '/production'},
+        {label: 'Workforce Android', href: '/workforce'},
+      ],
+    },
+    {
+      title: 'Industries',
+      links: [
+        {label: 'Bakeries', href: '/industries/bakery'},
+        {label: 'Restaurants & Cafés', href: '/industries/restaurant'},
+        {label: 'Retail & Mini-Marts', href: '/industries/retail'},
+        {label: 'Manufacturing', href: '/industries/manufacturing'},
+      ],
+    },
+    {
+      title: 'Platform',
+      links: [
+        {label: 'Integrations', href: '/integrations'},
+        {label: 'Scace Auth & SSO', href: 'https://auth.scace.io/sign-in'},
+        {label: 'All Options', href: '/solutions'},
+        {label: 'App Downloads', href: '/downloads'},
+      ],
+    },
+    {
+      title: 'Resources',
+      links: [
+        {label: 'Operations Blog', href: '/blogs'},
+        {label: 'Pricing', href: '/pricing'},
+        {label: 'Book Live Demo', href: '/demo'},
+        {label: 'Free Trial', href: 'https://auth.scace.io/sign-up'},
+      ],
+    },
+  ],
+  compactFooterLinks: [
+    {label: 'Home', href: '/'},
+    {label: 'Solutions', href: '/solutions'},
+    {label: 'Industries', href: '/industries'},
+    {label: 'Integrations', href: '/integrations'},
+    {label: 'Pricing', href: '/pricing'},
+    {label: 'Blogs', href: '/blogs'},
+    {label: 'Downloads', href: '/downloads'},
+    {label: 'Get a Demo', href: '/demo'},
+  ],
+  socialLinks: [],
+  preFooter: {
+    hidden: false,
+    headlinePrefix: 'Discover the full scale of',
+    headlineAccent: 'Scace',
+    headlineSuffix: 'capabilities',
+    description:
+      'Onboard your first branch and POS registers in under 48 hours with live Kenyan team support.',
+    primaryCtaLabel: 'Start 14-Day Free Trial',
+    primaryCtaHref: 'https://auth.scace.io/sign-up',
+    secondaryCtaLabel: 'Schedule Live Demo',
+    secondaryCtaHref: '/demo',
+  },
+  seoOrganization: {
+    legalName: 'Scace Operations Cloud',
+    description:
+      'Cloud POS and ERP platform with multi-branch inventory and a Ksh ledger, M-Pesa STK Push point of sale with KRA eTIMS receipts, recipe-driven manufacturing, and Android shift rosters.',
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'POS and ERP software',
+    operatingSystem: 'Web, Android',
+    featureList: [
+      'M-Pesa Daraja STK Push point of sale',
+      'KRA eTIMS fiscal invoice signing',
+      'Multi-branch inventory, purchase orders and stock transfers',
+      'Recipe and bill-of-materials production with batch quality control',
+      'Android workforce app with biometric clock-ins and checklists',
+      'QuickBooks Online and Xero accounting sync',
+      'REST API and signed webhooks',
+    ],
+    areaServed: ['KE', 'UG', 'RW'],
+  },
 };
 
 export const SEED_PAGE_SEO: Record<string, PageSeoDocument> = {
@@ -133,6 +241,15 @@ export const SEED_PAGE_SEO: Record<string, PageSeoDocument> = {
     focusKeywords: ['Scace blog', 'M-Pesa reconciliation guide', 'eTIMS retail compliance'],
     canonicalPath: '/blogs',
   },
+  '/erp': {
+    routePath: '/erp',
+    pageLabel: 'Core Operations Ledger',
+    metaTitle: 'Core Operations Ledger — Multi-Branch Stock & Transfers | Scace',
+    metaDescription:
+      'Live multi-branch inventory valuation, inter-branch stock transfer approvals, and purchase order tracking in Ksh.',
+    focusKeywords: ['Scace ERP', 'multi-branch stock ledger', 'inter-branch stock transfers Kenya'],
+    canonicalPath: '/erp',
+  },
   '/downloads': {
     routePath: '/downloads',
     pageLabel: 'App Downloads',
@@ -216,15 +333,19 @@ export const SEED_HOME_PAGE: HomePageData = {
       },
     },
   ],
+  suiteSectionNumber: '01.',
   suiteEyebrow: 'OPERATIONAL SUITE',
   suiteHeadline: 'Purpose-built architecture for every stage of your operation',
   suiteDescription:
     'Every stock movement, counter sale, batch yield, and staff clock-in writes to Scace’s built-in central ledger—with zero manual reconciliation.',
+  suiteTabLabels: ['Core Ledger', 'POS & Alerts', 'Floor & Shifts'],
   erpCardTitle: 'Core Multi-Branch Inventory & Ledger',
   erpCardDescription:
     'Included in every Scace workspace: centralize procurement, inter-branch stock transfers, supplier payables, and Ksh financial ledgers with full audit visibility.',
   erpBranchLabel: 'Central Hub · Nairobi',
   erpGrowthBadge: '+18.4% MoM',
+  erpCtaLabel: 'Open Core Ledger Workspace',
+  erpCtaTo: '/erp',
   erpMonthlyRevenue: [
     {month: 'Mar', amountKsh: 2650000, label: 'Ksh 2.65M', branchesActive: 3},
     {month: 'Apr', amountKsh: 3420000, label: 'Ksh 3.42M', branchesActive: 3},
@@ -239,6 +360,8 @@ export const SEED_HOME_PAGE: HomePageData = {
   posCardTitle: 'Scace POS & Automated Alerts',
   posCardDescription:
     'Sub-second counter checkout with native M-Pesa STK Push, KRA eTIMS fiscalization, held orders, and instant low-stock notifications.',
+  posCtaLabel: 'Open POS',
+  posCtaTo: '/pos',
   posChannels: [
     {
       id: 'mpesa-stk',
@@ -262,6 +385,10 @@ export const SEED_HOME_PAGE: HomePageData = {
   workforceCardTitle: 'Production & Workforce App',
   workforceCardDescription:
     'Automate BOM raw-material deduction, monitor floor stations, and coordinate staff shifts, tasks, and approvals on Android.',
+  productionCtaLabel: 'View Floor',
+  productionCtaTo: '/production',
+  workforceCtaLabel: 'Preview Android Shift Roster',
+  workforceCtaTo: '/workforce',
   floorFeed: [
     {
       id: 'feed-1',
@@ -288,10 +415,64 @@ export const SEED_HOME_PAGE: HomePageData = {
       },
     },
   ],
+  opsEyebrow: '02. End-to-End Operations',
+  opsHeadline: 'Four integrated modules, one unified ledger',
+  opsDescription: 'Explore full architecture',
+  pillarModules: [
+    {
+      id: 'pillar-erp',
+      code: '01',
+      title: 'Core Stock Ledger',
+      description:
+        'Built-in inter-branch transfers, automated supplier POs, and weighted-average Ksh inventory valuation.',
+      metricLabel: 'Included in Scace',
+      metricValue: 'Included in Scace',
+      ctaLabel: 'Open Core Ledger',
+      ctaTo: '/erp',
+    },
+    {
+      id: 'pillar-pos',
+      code: '02',
+      title: 'Scace POS',
+      description:
+        'Sub-second counter checkout with synchronous M-Pesa Daraja STK Push and KRA eTIMS QR fiscal signing.',
+      metricLabel: '1.4s Avg Checkout',
+      metricValue: '1.4s Avg Checkout',
+      ctaLabel: 'Open POS',
+      ctaTo: '/pos',
+    },
+    {
+      id: 'pillar-production',
+      code: '03',
+      title: 'Scace Production',
+      description:
+        'Multi-level recipe Bills of Materials with automated raw-ingredient drawdowns and line yield tracking.',
+      metricLabel: '98.4% Batch Yield',
+      metricValue: '98.4% Batch Yield',
+      ctaLabel: 'Open Production',
+      ctaTo: '/production',
+    },
+    {
+      id: 'pillar-workforce',
+      code: '04',
+      title: 'Workforce Android',
+      description:
+        'Geofenced biometric clock-ins, shift swap approvals, and guided opening/closing checklists for branch staff.',
+      metricLabel: 'Geofenced Shift App',
+      metricValue: 'Geofenced Shift App',
+      ctaLabel: 'Open Workforce',
+      ctaTo: '/workforce',
+    },
+  ],
+  integrationsSectionNumber: '03.',
   integrationsEyebrow: 'INTEGRATIONS',
   integrationsHeadline: "Don't replace. Integrate.",
   integrationsDescription:
     'Connect M-Pesa Daraja, KRA eTIMS, QuickBooks, Shopify, and WhatsApp Business directly into your daily operations.',
+  integrationFilterLabels: ['All', 'Payments & Tax', 'Accounting', 'Messaging & API'],
+  integrationsCtaLabel: 'Browse all 9 certified connectors',
+  integrationsCtaTo: '/integrations',
+  testimonialBadge: '3 hrs → 10 min closeout',
   testimonialQuote:
     '“Scace cut our end-of-day stock reconciliation from three hours to ten minutes while linking our bakery floor, POS counters, and Android shift rosters.”',
   testimonialAuthor: 'Elena Rostova',
@@ -301,19 +482,51 @@ export const SEED_HOME_PAGE: HomePageData = {
     fallbackInitials: 'ER',
     alt: 'Elena Rostova, Head of Operations at Nairobi Bakehouse',
   },
+  complianceLine: 'SAML 2.0 SSO · Role-scoped audit trail · TLS encrypted',
   stats: [
     {value: '148+', label: 'Active Organizations'},
     {value: '50K+', label: 'Daily POS & Stock Events'},
     {value: '99.95%', label: 'Platform Uptime SLA'},
   ],
+  industriesEyebrow: '05. INDUSTRY PLAYBOOKS',
+  industriesHeadline: 'Configured for bakeries, restaurants, retail & plants',
+  industriesCtaLabel: 'Explore all industry guides',
+  industriesCtaTo: '/industries',
+  industryCardCtaLabel: 'See how Scace fits',
   preFooterHeadlinePrefix: 'Discover the full scale of',
   preFooterHeadlineAccent: 'Scace',
   preFooterHeadlineSuffix: 'capabilities',
+  preFooterDescription:
+    'Onboard your first branch and POS registers in under 48 hours with live Kenyan team support.',
+  preFooterPrimaryCtaLabel: 'Start 14-Day Free Trial',
+  preFooterPrimaryCtaTo: 'https://auth.scace.io/sign-up',
+  preFooterSecondaryCtaLabel: 'Schedule Live Demo',
+  preFooterSecondaryCtaTo: '/demo',
   showcaseMedia: {
     fallbackKey: 'scaceShowcase',
     fallbackInitials: 'SC',
     alt: 'Sunlit Nairobi bakery and retail counter running Scace POS and inventory',
   },
+  aboutSummary:
+    'Scace is a cloud POS and ERP platform for retail, food, and manufacturing teams across Kenya, Uganda, and Rwanda. It combines multi-branch inventory and a Ksh ledger, M-Pesa Daraja STK Push checkout with KRA eTIMS fiscal receipts, recipe-driven production BOMs, and an Android workforce app. Plans start at Ksh 6,500 per month with a 14-day free trial.',
+  faqHeading: 'Scace POS & ERP: common questions',
+  faqs: [
+    {
+      question: 'Does Scace support M-Pesa STK Push and KRA eTIMS out of the box?',
+      answer:
+        'Yes. Scace POS triggers native M-Pesa Daraja STK Push callbacks directly against open carts and signs KRA eTIMS Control Unit QR receipts synchronously at settlement.',
+    },
+    {
+      question: 'How much does Scace cost per month?',
+      answer:
+        'Plans start at Ksh 6,500/month for Starter (1 branch, 2 POS terminals), Ksh 18,500/month for Growth (up to 5 branches, 10 terminals, Production BOMs included), and Ksh 45,000/month for Enterprise with unlimited branches and SAML SSO. Annual billing saves 20%.',
+    },
+    {
+      question: 'Do I need a separate ERP connector to run stock and production?',
+      answer:
+        'No. Multi-branch inventory, supplier purchase orders, inter-branch transfers, and the weighted-average Ksh ledger are built into the core Scace platform—included on every tier.',
+    },
+  ],
   seo: SEED_PAGE_SEO['/'],
 };
 
@@ -404,6 +617,7 @@ export const SEED_WORKFORCE_PAGE: WorkforcePageData = {
       completed: false,
     },
   ],
+  proofEyebrow: 'IN THE FIELD · CUSTOMER PROOF',
   proofQuote:
     '“WhatsApp shift swaps used to leave tills locked or opening checklists skipped. With Scace Workforce Android, every cashier clocks in at the door and knows their exact tasks before the morning rush.”',
   proofAuthor: 'Amina Wanjiku',
@@ -413,10 +627,17 @@ export const SEED_WORKFORCE_PAGE: WorkforcePageData = {
     fallbackInitials: 'AW',
     alt: 'Amina Wanjiku, Operations Lead at Savannah Mart',
   },
+  downloadsHeading: 'Download the latest Scace Android APK',
+  downloadsDescription:
+    'Sideload or distribute via MDM straight from our verified GitHub release artifacts.',
   ctaEyebrow: 'DEPLOY TO YOUR TEAM',
   ctaHeadline: 'Roll out Workforce Android across every branch in one afternoon',
   ctaDescription:
     'Included free inside every Starter, Growth, and Enterprise Scace plan with zero extra per-device licensing.',
+  ctaPrimaryLabel: 'Start 14-Day Free Trial',
+  ctaPrimaryTo: 'https://auth.scace.io/sign-up',
+  ctaSecondaryLabel: 'Book Guided Team Walkthrough',
+  ctaSecondaryTo: '/demo',
   showcaseMedia: {
     fallbackKey: 'scaceShowcase',
     fallbackInitials: 'SC',
@@ -1527,3 +1748,376 @@ export const SEED_BLOG_POSTS: BlogPostItem[] = [
       'Coordinate store rosters, guided floor checklists, and supervisor shift swap approvals with Scace Workforce Android.',
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/*  New Page Singleton Seeds (verbatim match with current JSX copy)           */
+/* -------------------------------------------------------------------------- */
+
+export const SEED_SOLUTIONS_PAGE: SolutionsPageData = {
+  heroEyebrow: 'SCACE MODULAR ARCHITECTURE',
+  heroHeadlinePrefix: 'One core operations platform,',
+  heroHeadlineAccent: 'six specialized',
+  heroHeadlineSuffix: 'workflows',
+  heroDescription:
+    'Unlike legacy software where stock, POS, and production require fragile ERP connectors, Scace IS your central operations ledger. Turn on the exact front-of-house, manufacturing, tax, and workforce options your branches need—everything writes to the same real-time data model.',
+  primaryCtaLabel: 'Schedule Live Walkthrough',
+  primaryCtaTo: '/demo',
+  secondaryCtaLabel: 'Browse Industry Playbooks',
+  secondaryCtaTo: '/industries',
+  foundationEyebrow: 'BUILT-IN FOUNDATION',
+  foundationHeadline: 'Core Scace Operations Ledger',
+  foundationDescription:
+    'Not a paid add-on or external ERP integration—every Scace workspace ships with multi-branch inventory, supplier POs, and live Ksh accounting at its core.',
+  foundationCtaLabel: 'Open Core Ledger Workspace',
+  foundationCtaTo: '/erp',
+  foundationMetrics: [
+    {value: '< 250ms', label: 'Sync Latency'},
+    {value: 'Unlimited', label: 'Branches Synced'},
+  ],
+  builtInPillars: [
+    {
+      id: 'sol-transfers',
+      title: 'Multi-Branch Stock Transfers',
+      description:
+        'Two-step dispatch reserve and destination QC sign-off across warehouses and stores.',
+    },
+    {
+      id: 'sol-ledger',
+      title: 'Ksh Weighted-Average Ledger',
+      description:
+        'Live stock valuation, margin tracking, and automated COGS posting on every movement.',
+    },
+    {
+      id: 'sol-payables',
+      title: 'Supplier Payables & GRNs',
+      description:
+        'Match supplier invoices cleanly against received quantities and short-shipment logs.',
+    },
+    {
+      id: 'sol-registry',
+      title: 'POS & Printer Fleet Registry',
+      description:
+        'Enroll branch Android terminals, receipt printers, and eTIMS control units centrally.',
+    },
+  ],
+  catalogEyebrow: 'CONFIGURABLE SCACE OPTIONS',
+  catalogHeadline: 'Activate only the modules your operation needs',
+  industriesEyebrow: 'TAILORED INDUSTRY FIT',
+  industriesHeadline: 'See how Scace runs inside your exact industry',
+  industriesDescription: 'Compare workflows across bakeries, restaurants, retail, and factories.',
+  industriesCtaLabel: 'Compare all 4 verticals',
+  industriesCtaTo: '/industries',
+  fieldOpsEyebrow: 'IN THE FIELD · EAST AFRICA',
+  fieldOpsHeadline: 'Built for real counters, ovens, kitchens, and depots',
+  fieldOpsDescription:
+    'Whether running morning sourdough bakes, evening restaurant service, or multi-till retail queues in Westlands, Scace keeps stock counts, fiscal receipts, and shift handoffs aligned automatically.',
+  fieldOpsPrimaryCtaLabel: 'Book a Storefront Walkthrough',
+  fieldOpsPrimaryCtaTo: '/demo',
+  fieldOpsSecondaryCtaLabel: 'Start 14-Day Free Trial',
+  fieldOpsSecondaryCtaTo: 'https://auth.scace.io/sign-up',
+  fieldOpsMedia: SEED_HOME_PAGE.showcaseMedia,
+  seo: SEED_PAGE_SEO['/solutions'],
+};
+
+export const SEED_INDUSTRIES_PAGE: IndustriesPageData = {
+  heroEyebrow: 'SCACE INDUSTRY PLAYBOOKS',
+  heroHeadlinePrefix: 'Built for how your',
+  heroHeadlineAccent: 'floor',
+  heroHeadlineSuffix: 'actually runs',
+  heroDescription:
+    'See how Scace adapts multi-branch stock control, M-Pesa checkout, recipe BOMs, and Android shifts for bakeries, restaurants, retail chains, and food processors.',
+  cardCtaLabel: 'See how Scace fits',
+  emptyStateMessage: 'No industry playbooks matched your search.',
+  detailBackLabel: 'All Industry Playbooks',
+  detailNotFoundTitle: 'Industry playbook not found',
+  detailNotFoundDescription:
+    'Browse all supported industry blueprints or book a tailored walkthrough for your exact operation.',
+  detailPrimaryCtaLabel: 'Start 14-Day Free Trial',
+  detailPrimaryCtaTo: 'https://auth.scace.io/sign-up',
+  detailSecondaryCtaLabel: 'Book Live Demo',
+  detailSecondaryCtaTo: '/demo',
+  detailAllSolutionsLabel: 'Explore All 6 Options',
+  detailPricingLabel: 'View Ksh Plans',
+  seo: SEED_PAGE_SEO['/industries'],
+};
+
+export const SEED_INTEGRATIONS_PAGE: IntegrationsPageData = {
+  heroEyebrow: 'INTEGRATIONS',
+  heroHeadlinePrefix: 'Connect Scace to the tools your team',
+  heroHeadlineAccent: 'already',
+  heroHeadlineSuffix: 'relies on',
+  heroDescription:
+    'Native connectors for East African payments, tax compliance, accounting ledgers, e-commerce storefronts, and team messaging.',
+  searchPlaceholder: 'Search connectors...',
+  emptyStateMessage: 'No connectors matched your search.',
+  resetButtonLabel: 'Reset filters',
+  webhookSlaNote: '99.95% Webhook Delivery',
+  seo: SEED_PAGE_SEO['/integrations'],
+};
+
+export const SEED_PRICING_PAGE: PricingPageData = {
+  heroEyebrow: 'PRICING IN KSH',
+  heroHeadlinePrefix: 'Transparent plans that',
+  heroHeadlineAccent: 'scale',
+  heroHeadlineSuffix: 'with your branches',
+  heroDescription:
+    'Every plan includes a 14-day full-suite trial with M-Pesa STK Push, Workforce Android, and Scace Auth MFA included.',
+  monthlyLabel: 'Monthly Billing',
+  annualLabel: 'Annual (Save 20%)',
+  comparisonTitle: 'Suite Capability Comparison',
+  comparisonSubtitle: 'Annual billing saves 20%',
+  capabilityColumnLabel: 'Capability',
+  starterColumnLabel: 'Starter',
+  growthColumnLabel: 'Growth',
+  enterpriseColumnLabel: 'Enterprise',
+  seo: SEED_PAGE_SEO['/pricing'],
+};
+
+export const SEED_ERP_PAGE: ErpPageData = {
+  eyebrow: 'Core Operations Ledger',
+  headline: 'Multi-Branch Stock & Inter-Branch Transfers',
+  description:
+    'Included in every Scace workspace: monitor branch valuation in Ksh, approve stock dispatches, and track open supplier purchase orders.',
+  openPosCtaLabel: 'Open POS Counter →',
+  openPosCtaTo: '/pos',
+  branchesHeading: 'Branch Inventory Valuation',
+  transfersHeading: 'Active Stock Transfers',
+  seo: SEED_PAGE_SEO['/erp'],
+};
+
+export const SEED_POS_PAGE: PosPageData = {
+  heroEyebrow: 'Scace POS · M-Pesa Daraja & KRA eTIMS',
+  heroHeadlinePrefix: 'End three-hour till audits with',
+  heroHeadlineAccent: '1.4-second',
+  heroHeadlineSuffix: 'M-Pesa checkout',
+  heroDescription:
+    'Built for high-volume East African retail counters. Trigger automated M-Pesa STK Push requests, issue KRA eTIMS QR receipts synchronously, hold customer queues, and deduct multi-branch ERP inventory in real time.',
+  primaryCtaLabel: 'Start 14-Day POS Trial',
+  primaryCtaTo: 'https://auth.scace.io/sign-up',
+  secondaryCtaLabel: 'Try Live Counter Below',
+  secondaryCtaTo: '#pos-sandbox',
+  trustItems: ['Works on Android tablets & counter touchscreens'],
+  benchmarkLabel: 'Verified Retail Benchmarks · Nairobi Bakehouse',
+  benchmarkHeadline: '4 Outlets · Westlands & CBD',
+  benchmarkSubtext: '1.4s STK · 99.8% Matched Tills · 10 min Closeout',
+  sandboxEyebrow: '01. Interactive Counter Sandbox',
+  sandboxHeadline: 'Counter Checkout & M-Pesa STK Push',
+  sandboxDescription:
+    'Add bakery or retail SKUs below, test holding a customer cart, switch between M-Pesa STK, Cash change calculation, or Card, and watch KRA eTIMS sign the receipt.',
+  capabilitiesEyebrow: '02. Counter Advantage',
+  capabilitiesHeadline: 'Built to speed up queues while locking down till variance',
+  capabilities: [
+    {
+      id: 'pos-cap-1',
+      code: '01',
+      title: 'Zero Manual Till Code Matching',
+      description:
+        'Every M-Pesa Daraja STK Push callback binds directly to the active counter ticket, eliminating shared branch phones and handwritten confirmation logs.',
+      metricValue: '1.4s Avg STK Confirmation',
+    },
+    {
+      id: 'pos-cap-2',
+      code: '02',
+      title: 'Inline KRA eTIMS Fiscal Signing',
+      description:
+        'Generate Control Unit (CU) signatures and scannable tax QR codes automatically at settlement—never re-key totals into separate fiscal gadgets.',
+      metricValue: '100% Real-Time Compliance',
+    },
+    {
+      id: 'pos-cap-3',
+      code: '03',
+      title: 'Offline Resilience & Supervisor PINs',
+      description:
+        'Keep queues moving during fiber drops with queued local sales and require 4-digit supervisor PIN verification on voided lines or shift closeouts.',
+      metricValue: 'Zero End-of-Day Variance',
+    },
+  ],
+  downloadsEyebrow: 'INSTALL ON YOUR COUNTER · GITHUB RELEASES',
+  downloadsHeadline: 'Download Scace POS Desktop & Android Terminal Apps',
+  downloadsDescription: 'All Releases & Android APK',
+  quoteText:
+    '“Before Scace POS, branch cashiers wrote M-Pesa confirmation codes onto paper slips for two hours after closing. Today every till closes in ten minutes with exact KRA eTIMS parity.”',
+  quoteAuthor: 'Elena Rostova',
+  quoteRole: 'Head of Operations, Nairobi Bakehouse',
+  quoteMedia: {
+    fallbackKey: 'elenaAvatar',
+    fallbackInitials: 'ER',
+    alt: 'Elena Rostova, Head of Operations',
+  },
+  showcaseMedia: SEED_HOME_PAGE.showcaseMedia,
+  ctaEyebrow: 'Deploy at Your Counter',
+  ctaHeadline: 'Launch Scace POS across your branches in 48 hours',
+  ctaDescription:
+    'Includes full M-Pesa Paybill/Till pairing, KRA eTIMS CU setup, and guided cashier training.',
+  ctaPrimaryLabel: 'Start 14-Day Free Trial',
+  ctaPrimaryTo: 'https://auth.scace.io/sign-up',
+  ctaSecondaryLabel: 'Book Guided POS Walkthrough',
+  ctaSecondaryTo: '/demo',
+  seo: SEED_PAGE_SEO['/pos'],
+};
+
+export const SEED_PRODUCTION_PAGE: ProductionPageData = {
+  heroEyebrow: 'Scace Production · Recipes, BOMs & Batch QC',
+  heroHeadlinePrefix: 'Protect factory margins with',
+  heroHeadlineAccent: 'automated',
+  heroHeadlineSuffix: 'BOM drawdowns',
+  heroDescription:
+    'Built for central kitchens, bakeries, and light manufacturers. Deduct raw materials by recipe automatically, monitor oven and extraction line yield in real time, and release QC-approved units directly to retail branches.',
+  primaryCtaLabel: 'Start 14-Day Production Trial',
+  primaryCtaTo: 'https://auth.scace.io/sign-up',
+  secondaryCtaLabel: 'Inspect Live Batch Floor',
+  secondaryCtaTo: '#production-workbench',
+  trustItems: ['Live bi-directional sync with Scace ERP & POS', 'Lot-to-shelf batch traceability'],
+  benchmarkLabel: 'Floor Telemetry · Central Bakehouse & Kitchen',
+  benchmarkHeadline: '-14.2% Shrinkage Drop',
+  benchmarkSubtext: '99.4% QC Pass Rate',
+  workbenchEyebrow: '01. Interactive Floor Workbench',
+  workbenchHeadline: 'Production Floor, BOMs & Batch QC',
+  workbenchDescription:
+    'Select any production batch below to toggle raw ingredient drawdowns, simulate line yield adjustments, or approve quality control to release stock to Scace ERP.',
+  pillarsEyebrow: '02. Margin Control',
+  pillarsHeadline: 'Stop losing raw ingredients between receiving and bake-off',
+  pillars: [
+    {
+      id: 'prod-p1',
+      code: '01',
+      title: 'Automatic Recipe BOM Drawdowns',
+      description:
+        'Raw flour, butter, packaging sleeves, and sub-assemblies deduct automatically from Central Hub ERP stock the moment a work order hits the floor.',
+      metricValue: '-14.2% Ingredient Shrinkage',
+    },
+    {
+      id: 'prod-p2',
+      code: '02',
+      title: 'Real-Time Yield & Spoilage Capture',
+      description:
+        'Track oven trim, moisture loss, and rejected units per station so finance knows true unit COGS in Ksh before batches hit retail shelves.',
+      metricValue: '98.4% Avg Line Yield',
+    },
+    {
+      id: 'prod-p3',
+      code: '03',
+      title: 'One-Tap Release to Branch Transfers',
+      description:
+        'Once QA approves batch seal and weight checks, finished SKUs immediately become available for inter-branch dispatch to Westlands or Mombasa stores.',
+      metricValue: '100% Lot-to-Shelf Traceability',
+    },
+  ],
+  quoteText:
+    '“Linking our bakery recipes directly to ERP flour and butter stock exposed 14% unaccounted shrinkage in the first month. Now every batch release updates outlet replenishment automatically.”',
+  quoteAuthor: 'Marcus Vance',
+  quoteRole: 'Production Operations Lead, Nairobi Bakehouse',
+  quoteMedia: {
+    fallbackKey: 'marcusAvatar',
+    fallbackInitials: 'MV',
+    alt: 'Marcus Vance, Production Operations Lead',
+  },
+  ctaEyebrow: 'Start on Your Floor',
+  ctaHeadline: 'Import your recipe BOMs and go live in days',
+  ctaDescription:
+    'Our onboarding engineers migrate your SKU recipes, station steps, and warehouse par levels into your 14-day sandbox.',
+  ctaPrimaryLabel: 'Start 14-Day Free Trial',
+  ctaPrimaryTo: 'https://auth.scace.io/sign-up',
+  ctaSecondaryLabel: 'Book Guided Floor Walkthrough',
+  ctaSecondaryTo: '/demo',
+  seo: SEED_PAGE_SEO['/production'],
+};
+
+export const SEED_BLOGS_PAGE: BlogsPageData = {
+  heroEyebrow: 'SCACE JOURNAL · OPERATIONS & ENGINEERING',
+  heroHeadlinePrefix: 'Field playbooks for',
+  heroHeadlineAccent: 'modern',
+  heroHeadlineSuffix: 'multi-branch teams',
+  heroDescription:
+    'Practical guides from East African retail operators and Scace engineers on M-Pesa reconciliation, eTIMS tax signing, recipe BOMs, and Android floor workflows.',
+  searchPlaceholder: 'Search playbooks...',
+  emptyStateMessage: 'No articles matched your current filters.',
+  resetButtonLabel: 'Reset Blog Filters',
+  ctaEyebrow: 'LIVE OPERATIONS WALKTHROUGH',
+  ctaHeadline: 'Want to see these workflows running across your branches?',
+  ctaDescription:
+    'Book a 25-minute technical walkthrough with our Kenyan team or explore how each Scace module fits your floor.',
+  ctaPrimaryLabel: 'Schedule Live Demo',
+  ctaPrimaryTo: '/demo',
+  ctaSecondaryLabel: 'Explore Suite',
+  ctaSecondaryTo: '/solutions',
+  detailBackLabel: 'All Operations Playbooks',
+  detailNotFoundEyebrow: 'ARTICLE NOT FOUND',
+  detailNotFoundTitle: "We couldn't find that Scace article",
+  detailNotFoundDescription:
+    'It may have moved or been archived. Browse all published operations playbooks instead.',
+  detailTakeawaysLabel: 'KEY OPERATIONAL TAKEAWAYS',
+  detailContinueLabel: 'Continue Reading',
+  detailViewAllLabel: 'View all articles →',
+  seo: SEED_PAGE_SEO['/blogs'],
+};
+
+export const SEED_DEMO_PAGE: DemoPageData = {
+  heroEyebrow: 'BOOK A WALKTHROUGH',
+  heroHeadlinePrefix: 'See how Scace fits your',
+  heroHeadlineAccent: 'exact',
+  heroHeadlineSuffix: 'workflow',
+  heroDescription:
+    "Schedule a tailored 25-minute session with our Nairobi solutions engineers. Every workspace includes Scace's core multi-branch stock ledger by default—we'll map your POS registers, production BOMs, and shift rosters live.",
+  agendaHeading: "WHAT WE'LL COVER",
+  agendaBullets: [
+    'Included Core Ledger: branch transfers & supplier POs',
+    'M-Pesa STK Push & KRA eTIMS counter checkout',
+    'Industry recipe BOMs & Workforce Android shifts',
+  ],
+  contactName: 'Marcus Vance',
+  contactRole: 'Solutions Lead · East Africa',
+  contactMedia: {
+    fallbackKey: 'marcusAvatar',
+    fallbackInitials: 'MV',
+    alt: 'Marcus Vance, Solutions Lead East Africa',
+  },
+  formHeading: 'Request a Personalized Demo',
+  formSubheading: 'Tell us about your outlets and which workflows you want to see live.',
+  moduleOptions: [
+    'Scace POS & M-Pesa STK',
+    'Scace Production & BOMs',
+    'Workforce Android',
+    'Replenishment & Supplier POs',
+    'KRA eTIMS & Accounting Sync',
+    'Scace Auth & Branch Governance',
+  ],
+  industryOptions: [
+    'Bakery & Patisserie',
+    'Restaurant, Café & Quick Service',
+    'Retail Chain & Mini-Mart',
+    'Food Processing & Manufacturing',
+    'Wholesale & Multi-Depot Distribution',
+  ],
+  branchCountOptions: ['1 – 2 locations', '3 – 10 locations', '11 – 25 locations', '26+ locations'],
+  submitButtonLabel: 'Book 25-Minute Walkthrough',
+  successTitle: 'Demo request received!',
+  successMessage: "We've saved your request and will send calendar options shortly.",
+  errorMessage:
+    'We could not save your demo request right now. Please try again in a moment or email us directly.',
+  seo: SEED_PAGE_SEO['/demo'],
+};
+
+export const SEED_DOWNLOADS_PAGE: DownloadsPageData = {
+  heroEyebrow: 'OFFICIAL GITHUB RELEASES',
+  heroHeadlinePrefix: 'Download the latest',
+  heroHeadlineAccent: 'Scace Android & POS',
+  heroHeadlineSuffix: 'releases',
+  heroDescription:
+    'Every official installer is pulled live from our GitHub release artifacts, complete with SHA-256 checksums for counter verification.',
+  androidCardTitle: 'Scace Android App',
+  androidCardDescription:
+    'Run mobile POS checkouts, branch stock transfers, biometric shift clock-ins, and guided floor checklists on Android tablets and handhelds—with offline queue sync built in.',
+  posCardTitle: 'Scace POS Desktop App',
+  posCardDescription:
+    'Native desktop counter register with local SQLite offline resilience, USB/network thermal printer support, M-Pesa Daraja STK Push, and direct KRA eTIMS CU fiscal signing.',
+  verifyHeading: '01. Verify SHA-256 & Deploy to Branch Hardware',
+  verifyDescription:
+    'Before provisioning Android handhelds or counter POS terminals, compare the downloaded file checksum against the published SHA-256 digest:',
+  recentTagsHeading: '02. Recent Release Tags',
+  recentTagsDescription:
+    'Browse changelog notes or pin a specific release tag for your branch rollout.',
+  bottomCtaLabel: 'Need Rollout Assistance? Book Demo',
+  bottomCtaTo: '/demo',
+  seo: SEED_PAGE_SEO['/downloads'],
+};

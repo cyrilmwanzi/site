@@ -1,4 +1,4 @@
-import {createFileRoute, Link} from '@tanstack/react-router';
+import {createFileRoute} from '@tanstack/react-router';
 import {Banknote, CheckCircle2} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useState} from 'react';
@@ -8,9 +8,15 @@ import {
   SCACE_EASE,
   SCACE_SPRING,
 } from '@/components/MotionPrimitives';
+import {SmartLink} from '@/components/SmartLink';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
-import {SEED_COMPARISON_ROWS, SEED_PRICING_TIERS, SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
+import {
+  SEED_COMPARISON_ROWS,
+  SEED_PRICING_PAGE,
+  SEED_PRICING_TIERS,
+  SEED_SITE_SETTINGS,
+} from '@/sanity/seed';
 import {getPricingPageFn} from '@/server/cms.functions';
 import {trackEvent} from '@/lib/posthog';
 
@@ -18,15 +24,16 @@ export const Route = createFileRoute('/pricing')({
   loader: () => getPricingPageFn(),
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    const tiers = Array.isArray(loaderData?.tiers) ? loaderData.tiers : SEED_PRICING_TIERS;
     return mergeRouteSeo({
-      sanitySeo: loaderData?.seo,
+      sanitySeo: loaderData?.seo ?? loaderData?.page?.seo,
       settings,
       fallbackTitle: 'Pricing in Ksh — Starter, Growth & Enterprise | Scace',
       fallbackDescription:
         'Transparent Ksh plans for Starter, Growth, and Enterprise teams—with the Core Ledger built in and a 14-day trial including M-Pesa STK Push.',
       path: '/pricing',
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings, tiers),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -47,6 +54,7 @@ function formatKsh(amount: number): string {
 function PricingPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_PRICING_PAGE;
   const tiers = Array.isArray(loaderData?.tiers) ? loaderData.tiers : SEED_PRICING_TIERS;
   const comparisonRows = Array.isArray(loaderData?.comparisonRows)
     ? loaderData.comparisonRows
@@ -64,19 +72,18 @@ function PricingPage() {
           <span className="bg-brand-surface border-brand-border inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
             <Banknote className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
             <span className="font-label text-label-sm text-brand-ink uppercase">
-              PRICING IN KSH
+              {page.heroEyebrow}
             </span>
           </span>
           <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-ink max-w-[660px] text-balance">
-            Transparent plans that{' '}
+            {page.heroHeadlinePrefix}{' '}
             <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-              scale
+              {page.heroHeadlineAccent}
             </span>{' '}
-            with your branches
+            {page.heroHeadlineSuffix}
           </h1>
           <p className="font-body text-body-md text-brand-ink-muted max-w-[540px] text-pretty">
-            Every plan includes a 14-day full-suite trial with M-Pesa STK Push, Workforce Android,
-            and Scace Auth MFA included.
+            {page.heroDescription}
           </p>
 
           {/* Billing Cadence Segmented Control */}
@@ -98,7 +105,7 @@ function PricingPage() {
                   className="bg-brand-forest absolute inset-0 rounded-xs"
                 />
               )}
-              <span className="relative z-10">Monthly Billing</span>
+              <span className="relative z-10">{page.monthlyLabel}</span>
             </button>
             <button
               type="button"
@@ -117,7 +124,7 @@ function PricingPage() {
                   className="bg-brand-forest absolute inset-0 rounded-xs"
                 />
               )}
-              <span className="relative z-10">Annual (Save 20%)</span>
+              <span className="relative z-10">{page.annualLabel}</span>
             </button>
           </div>
         </RevealBlock>
@@ -214,8 +221,8 @@ function PricingPage() {
                     </ul>
                   </div>
 
-                  {tier.ctaTo.startsWith('http') ? (
-                    <a
+                  {tier.ctaLabel && tier.ctaTo && (
+                    <SmartLink
                       href={tier.ctaTo}
                       onClick={() => {
                         trackEvent('pricing_tier_cta_clicked', {
@@ -232,26 +239,7 @@ function PricingPage() {
                       }
                     >
                       {tier.ctaLabel}
-                    </a>
-                  ) : (
-                    <Link
-                      to={tier.ctaTo as '/demo'}
-                      onClick={() => {
-                        trackEvent('pricing_tier_cta_clicked', {
-                          tierId: tier.id,
-                          tierName: tier.name,
-                          billing: annualBilling ? 'annual' : 'monthly',
-                          priceKsh: effectivePrice,
-                        });
-                      }}
-                      className={
-                        tier.featured
-                          ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md w-full rounded-sm py-2.5 text-center transition-colors duration-150'
-                          : 'border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md w-full rounded-sm border py-2.5 text-center transition-colors duration-150'
-                      }
-                    >
-                      {tier.ctaLabel}
-                    </Link>
+                    </SmartLink>
                   )}
                 </InteractiveCard>
               );
@@ -262,10 +250,10 @@ function PricingPage() {
           <div className="bg-brand-surface-sage border-brand-border overflow-hidden rounded-lg border">
             <div className="border-brand-border bg-brand-surface flex flex-wrap items-center justify-between gap-2 border-b px-6 py-5 sm:px-8">
               <h3 className="font-headline text-headline-sm text-brand-ink">
-                Suite Capability Comparison
+                {page.comparisonTitle}
               </h3>
               <span className="text-mono-sm text-brand-ink-muted font-mono">
-                Annual billing saves 20%
+                {page.comparisonSubtitle}
               </span>
             </div>
             <div className="overflow-x-auto">
@@ -273,16 +261,16 @@ function PricingPage() {
                 <thead>
                   <tr className="border-brand-border bg-brand-surface-sage border-b">
                     <th className="font-label text-label-sm text-brand-ink-muted px-6 py-3.5 uppercase sm:px-8">
-                      Module &amp; Capability
+                      {page.capabilityColumnLabel}
                     </th>
                     <th className="font-label text-label-sm text-brand-ink-muted px-6 py-3.5 uppercase">
-                      Starter
+                      {page.starterColumnLabel}
                     </th>
                     <th className="font-label text-label-sm text-brand-forest px-6 py-3.5 uppercase">
-                      Growth
+                      {page.growthColumnLabel}
                     </th>
                     <th className="font-label text-label-sm text-brand-ink-muted px-6 py-3.5 uppercase">
-                      Enterprise
+                      {page.enterpriseColumnLabel}
                     </th>
                   </tr>
                 </thead>

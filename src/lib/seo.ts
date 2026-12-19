@@ -1,6 +1,6 @@
 import {getPublicEnv, isUsableRuntimeUrl} from '@/lib/runtime-env';
 import {buildWebpImageUrl} from '@/sanity/image';
-import type {SanityImageAsset, SanitySeoFields, SiteSettingsData} from './types';
+import type {PricingTierItem, SanityImageAsset, SanitySeoFields, SiteSettingsData} from './types';
 
 export interface RouteSeoInput {
   title: string;
@@ -208,25 +208,126 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
+export function buildOrganizationJsonLd(
+  settings?: SiteSettingsData | null,
+  tiers?: PricingTierItem[] | null,
+): Record<string, unknown> {
+  const baseUrl = getCanonicalBaseUrl(settings?.siteUrl);
+  const org = settings?.seoOrganization;
+  const appName = org?.legalName || settings?.brandName || 'Scace Operations Cloud';
+  const description =
+    org?.description ||
+    settings?.defaultSeoDescription ||
+    'Cloud POS and ERP platform with multi-branch inventory and a Ksh ledger, M-Pesa STK Push point of sale with KRA eTIMS receipts, recipe-driven manufacturing, and Android shift rosters.';
+
+  const pricedTiers = (Array.isArray(tiers) ? tiers : []).filter(
+    (tier) => typeof tier.monthlyPriceKsh === 'number' && Number.isFinite(tier.monthlyPriceKsh),
+  );
+
+  const offerPayload =
+    pricedTiers.length > 0
+      ? {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'KES',
+          lowPrice: String(Math.min(...pricedTiers.map((t) => t.monthlyPriceKsh))),
+          highPrice: String(Math.max(...pricedTiers.map((t) => t.monthlyPriceKsh))),
+          offerCount: pricedTiers.length,
+        }
+      : {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'KES',
+          lowPrice: '6500',
+          highPrice: '45000',
+          offerCount: 3,
+        };
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: appName,
+    alternateName: settings?.brandName || 'Scace',
+    url: baseUrl,
+    applicationCategory: org?.applicationCategory || 'BusinessApplication',
+    applicationSubCategory: org?.applicationSubCategory || 'POS and ERP software',
+    operatingSystem: org?.operatingSystem || 'Web, Android',
+    description,
+    ...(org?.featureList?.length ? {featureList: org.featureList} : {}),
+    offers: offerPayload,
+    provider: {
+      '@type': 'Organization',
+      name: appName,
+      url: baseUrl,
+      email: settings?.contactEmail || 'info@scace.io',
+      telephone: settings?.contactPhone || '+254 712 409 419',
+      areaServed: org?.areaServed?.length ? org.areaServed : ['KE', 'UG', 'RW'],
+    },
+  };
+}
+
+export function buildWebsiteJsonLd(settings?: SiteSettingsData | null): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: settings?.brandName || 'Scace',
+    url: getCanonicalBaseUrl(settings?.siteUrl),
+  };
+}
+
 export const SCACE_ORGANIZATION_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'Scace Operations Cloud',
+  alternateName: 'Scace',
+  url: 'https://www.scace.io',
   applicationCategory: 'BusinessApplication',
+  applicationSubCategory: 'POS and ERP software',
   operatingSystem: 'Web, Android',
   description:
-    'One unified operations platform with built-in multi-branch inventory and Ksh ledger, M-Pesa-native POS registers, recipe-driven manufacturing, and Android shift rosters.',
+    'Cloud POS and ERP platform with multi-branch inventory and a Ksh ledger, M-Pesa STK Push point of sale with KRA eTIMS receipts, recipe-driven manufacturing, and Android shift rosters.',
+  featureList: [
+    'M-Pesa Daraja STK Push point of sale',
+    'KRA eTIMS fiscal invoice signing',
+    'Multi-branch inventory, purchase orders and stock transfers',
+    'Recipe and bill-of-materials production with batch quality control',
+    'Android workforce app with biometric clock-ins and checklists',
+    'QuickBooks Online and Xero accounting sync',
+    'REST API and signed webhooks',
+  ],
   offers: {
     '@type': 'AggregateOffer',
     priceCurrency: 'KES',
     lowPrice: '6500',
     highPrice: '45000',
+    offerCount: 3,
   },
   provider: {
     '@type': 'Organization',
     name: 'Scace Operations Cloud',
+    url: 'https://www.scace.io',
     email: 'info@scace.io',
     telephone: '+254 712 409 419',
     areaServed: ['KE', 'UG', 'RW'],
   },
 };
+
+export const SCACE_WEBSITE_JSONLD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Scace',
+  url: 'https://www.scace.io',
+};
+
+export function buildFaqJsonLd(
+  faqs: Array<{question: string; answer: string}>,
+): Record<string, unknown> | null {
+  if (!faqs.length) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {'@type': 'Answer', text: f.answer},
+    })),
+  };
+}

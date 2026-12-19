@@ -14,6 +14,7 @@ import { Route as DemoRouteImport } from './routes/demo';
 import { Route as DownloadsRouteImport } from './routes/downloads';
 import { Route as ErpRouteImport } from './routes/erp';
 import { Route as IntegrationsRouteImport } from './routes/integrations';
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt';
 import { Route as PosRouteImport } from './routes/pos';
 import { Route as PricingRouteImport } from './routes/pricing';
 import { Route as ProductionRouteImport } from './routes/production';
@@ -50,6 +51,11 @@ const ErpRoute = ErpRouteImport.update({
 const IntegrationsRoute = IntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any);
 const PosRoute = PosRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/downloads': typeof DownloadsRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/pos': typeof PosRoute;
   '/pricing': typeof PricingRoute;
   '/production': typeof ProductionRoute;
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/downloads': typeof DownloadsRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/pos': typeof PosRoute;
   '/pricing': typeof PricingRoute;
   '/production': typeof ProductionRoute;
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/downloads': typeof DownloadsRoute;
   '/erp': typeof ErpRoute;
   '/integrations': typeof IntegrationsRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/pos': typeof PosRoute;
   '/pricing': typeof PricingRoute;
   '/production': typeof ProductionRoute;
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/downloads'
     | '/erp'
     | '/integrations'
+    | '/llms.txt'
     | '/pos'
     | '/pricing'
     | '/production'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/downloads'
     | '/erp'
     | '/integrations'
+    | '/llms.txt'
     | '/pos'
     | '/pricing'
     | '/production'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/downloads'
     | '/erp'
     | '/integrations'
+    | '/llms.txt'
     | '/pos'
     | '/pricing'
     | '/production'
@@ -237,6 +249,7 @@ export interface RootRouteChildren {
   DownloadsRoute: typeof DownloadsRoute;
   ErpRoute: typeof ErpRoute;
   IntegrationsRoute: typeof IntegrationsRoute;
+  LlmsDottxtRoute: typeof LlmsDottxtRoute;
   PosRoute: typeof PosRoute;
   PricingRoute: typeof PricingRoute;
   ProductionRoute: typeof ProductionRoute;
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/integrations';
       fullPath: '/integrations';
       preLoaderRoute: typeof IntegrationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/llms.txt': {
+      id: '/llms.txt';
+      path: '/llms.txt';
+      fullPath: '/llms.txt';
+      preLoaderRoute: typeof LlmsDottxtRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/pos': {
@@ -381,6 +401,7 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadsRoute: DownloadsRoute,
   ErpRoute: ErpRoute,
   IntegrationsRoute: IntegrationsRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   PosRoute: PosRoute,
   PricingRoute: PricingRoute,
   ProductionRoute: ProductionRoute,

@@ -6,8 +6,8 @@ import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitiv
 import {IntegrationIcon} from '@/components/ScaceIcon';
 import {SiteLayout} from '@/components/SiteLayout';
 import {trackEvent} from '@/lib/posthog';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
-import {SEED_INTEGRATIONS, SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
+import {SEED_INTEGRATIONS, SEED_INTEGRATIONS_PAGE, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getIntegrationsPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/integrations')({
@@ -15,14 +15,14 @@ export const Route = createFileRoute('/integrations')({
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
     return mergeRouteSeo({
-      sanitySeo: loaderData?.seo,
+      sanitySeo: loaderData?.seo ?? loaderData?.page?.seo,
       settings,
       fallbackTitle: 'Integrations — M-Pesa, KRA eTIMS, QuickBooks & API | Scace',
       fallbackDescription:
         'Connect M-Pesa Daraja, KRA eTIMS, WhatsApp Business, QuickBooks, Xero, Shopify, Airtel Money, Slack, and REST Webhooks.',
       path: '/integrations',
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -49,6 +49,7 @@ const CATEGORIES = [
 function IntegrationsPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_INTEGRATIONS_PAGE;
   const integrations = Array.isArray(loaderData?.integrations)
     ? loaderData.integrations
     : SEED_INTEGRATIONS;
@@ -79,19 +80,18 @@ function IntegrationsPage() {
           <span className="bg-brand-forest-surface border-brand-border-dark inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
             <Network className="text-brand-lime h-3.5 w-3.5" aria-hidden="true" />
             <span className="font-label text-label-sm text-brand-on-dark uppercase">
-              INTEGRATIONS
+              {page.heroEyebrow}
             </span>
           </span>
           <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-on-dark max-w-[660px] text-balance">
-            Connect Scace to the tools your team{' '}
+            {page.heroHeadlinePrefix}{' '}
             <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-              already
+              {page.heroHeadlineAccent}
             </span>{' '}
-            relies on
+            {page.heroHeadlineSuffix}
           </h1>
           <p className="font-body text-body-md text-brand-on-dark-muted max-w-[560px] text-pretty">
-            Native connectors for East African payments, tax compliance, accounting ledgers,
-            e-commerce storefronts, and team messaging.
+            {page.heroDescription}
           </p>
         </RevealBlock>
       </section>
@@ -104,9 +104,11 @@ function IntegrationsPage() {
               <h2 className="font-headline text-headline-md text-brand-ink">
                 Certified Connectors ({filtered.length})
               </h2>
-              <span className="text-mono-sm text-brand-ink-muted font-mono">
-                99.95% Webhook Delivery
-              </span>
+              {page.webhookSlaNote && (
+                <span className="text-mono-sm text-brand-ink-muted font-mono">
+                  {page.webhookSlaNote}
+                </span>
+              )}
             </div>
 
             <div className="relative w-full md:w-72">
@@ -118,7 +120,7 @@ function IntegrationsPage() {
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search connectors..."
+                placeholder={page.searchPlaceholder}
                 aria-label="Search integrations"
                 className="border-brand-border bg-brand-surface font-body text-body-sm text-brand-ink focus:border-brand-forest w-full rounded-sm border py-2 pr-3.5 pl-9 focus:ring-0"
               />
@@ -164,7 +166,9 @@ function IntegrationsPage() {
               className="bg-brand-surface-sage border-brand-border flex flex-col items-center gap-3 rounded-lg border p-10 text-center"
             >
               <p className="font-title text-title-md text-brand-ink">
-                No connectors matched &ldquo;{searchTerm}&rdquo;
+                {searchTerm.trim()
+                  ? `${page.emptyStateMessage} (“${searchTerm}”)`
+                  : page.emptyStateMessage}
               </p>
               <button
                 type="button"
@@ -174,7 +178,7 @@ function IntegrationsPage() {
                 }}
                 className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm px-4 py-2 transition-transform duration-150 active:scale-[0.98]"
               >
-                Reset Filters
+                {page.resetButtonLabel}
               </button>
             </motion.div>
           ) : (

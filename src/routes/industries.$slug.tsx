@@ -4,10 +4,11 @@ import {motion} from 'motion/react';
 import {useState} from 'react';
 import {RevealBlock, SCACE_EASE} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
+import {SmartLink} from '@/components/SmartLink';
 import {SiteLayout} from '@/components/SiteLayout';
 import {trackEvent, trackNavigationClick} from '@/lib/posthog';
-import {buildBreadcrumbJsonLd, mergeRouteSeo} from '@/lib/seo';
-import {SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
+import {SEED_INDUSTRIES_PAGE, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getIndustryPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/industries/$slug')({
@@ -15,12 +16,14 @@ export const Route = createFileRoute('/industries/$slug')({
   head: ({loaderData, params}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
     const industry = loaderData?.industry;
+    const pricingTiers = loaderData?.pricingTiers ?? [];
     const fallbackTitle = industry
       ? `${industry.name} — Scace Industry Playbook`
       : 'Industry Playbook — Scace';
     const fallbackDescription =
       industry?.summary ||
       'See how Scace unifies inventory, M-Pesa POS checkout, production BOMs, and Android shifts for your industry.';
+    const orgSchema = buildOrganizationJsonLd(settings, pricingTiers);
 
     return mergeRouteSeo({
       sanitySeo: industry?.seo,
@@ -33,18 +36,9 @@ export const Route = createFileRoute('/industries/$slug')({
       jsonLd: industry
         ? [
             {
-              '@context': 'https://schema.org',
-              '@type': 'SoftwareApplication',
+              ...orgSchema,
               name: `Scace for ${industry.name}`,
-              applicationCategory: 'BusinessApplication',
-              operatingSystem: 'Web, Android',
               description: fallbackDescription,
-              offers: {
-                '@type': 'AggregateOffer',
-                priceCurrency: 'KES',
-                lowPrice: '6500',
-                highPrice: '45000',
-              },
             },
             buildBreadcrumbJsonLd(
               [
@@ -64,6 +58,7 @@ export const Route = createFileRoute('/industries/$slug')({
 function IndustryDetailPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_INDUSTRIES_PAGE;
   const industry = loaderData?.industry ?? null;
   const otherIndustries = Array.isArray(loaderData?.otherIndustries)
     ? loaderData.otherIndustries
@@ -80,11 +75,10 @@ function IndustryDetailPage() {
               INDUSTRY GUIDE NOT FOUND
             </span>
             <h1 className="font-headline text-headline-md text-brand-ink">
-              We couldn&apos;t find that industry playbook
+              {page.detailNotFoundTitle}
             </h1>
             <p className="font-body text-body-sm text-brand-ink-muted">
-              Browse all supported industry blueprints or book a tailored walkthrough for your exact
-              operational model.
+              {page.detailNotFoundDescription}
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link
@@ -92,14 +86,14 @@ function IndustryDetailPage() {
                 className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex min-h-[44px] items-center gap-1.5 rounded-sm px-5 py-2.5"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>All Industries</span>
+                <span>{page.detailBackLabel}</span>
               </Link>
-              <Link
-                to="/demo"
+              <SmartLink
+                href={page.detailSecondaryCtaTo}
                 className="border-brand-border bg-brand-surface text-brand-ink font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5"
               >
-                Book Live Demo
-              </Link>
+                {page.detailSecondaryCtaLabel}
+              </SmartLink>
             </div>
           </div>
         </section>
@@ -138,33 +132,33 @@ function IndustryDetailPage() {
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-              <Link
-                to="/demo"
+              <SmartLink
+                href={page.detailSecondaryCtaTo}
                 onClick={() =>
                   trackNavigationClick({
                     label: `Book ${industry.name} Demo`,
-                    destination: '/demo',
+                    destination: page.detailSecondaryCtaTo,
                     area: 'hero',
                   })
                 }
                 className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-6 py-3 whitespace-nowrap transition-colors"
               >
-                <span>Walk Through This Setup</span>
+                <span>{page.detailSecondaryCtaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <a
-                href="https://auth.scace.io/sign-up"
+              </SmartLink>
+              <SmartLink
+                href={page.detailPrimaryCtaTo}
                 onClick={() =>
                   trackNavigationClick({
-                    label: 'Start 14-Day Trial',
-                    destination: 'https://auth.scace.io/sign-up',
+                    label: page.detailPrimaryCtaLabel,
+                    destination: page.detailPrimaryCtaTo,
                     area: 'hero',
                   })
                 }
                 className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg inline-flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-colors"
               >
-                Start 14-Day Free Trial
-              </a>
+                {page.detailPrimaryCtaLabel}
+              </SmartLink>
             </div>
           </RevealBlock>
 
@@ -410,14 +404,14 @@ function IndustryDetailPage() {
                 to="/solutions"
                 className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex min-h-[44px] items-center gap-2 rounded-sm px-5 py-2.5 whitespace-nowrap"
               >
-                <span>Explore All 6 Options</span>
+                <span>{page.detailAllSolutionsLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/pricing"
                 className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
               >
-                View Ksh Plans
+                {page.detailPricingLabel}
               </Link>
             </div>
           </div>

@@ -37,6 +37,47 @@ export interface PageSeoDocument extends SanitySeoFields {
   pageLabel?: string;
 }
 
+export interface LinkItem {
+  label: string;
+  href: string;
+}
+
+export interface NavItem extends LinkItem {
+  children?: LinkItem[];
+}
+
+export interface FooterColumn {
+  title: string;
+  links: LinkItem[];
+}
+
+export interface SocialLinkItem extends LinkItem {
+  platform: string;
+}
+
+export interface PreFooterBanner {
+  hidden?: boolean;
+  eyebrow?: string;
+  headlinePrefix?: string;
+  headlineAccent?: string;
+  headlineSuffix?: string;
+  description?: string;
+  primaryCtaLabel?: string;
+  primaryCtaHref?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+}
+
+export interface SeoOrganizationData {
+  legalName?: string;
+  description?: string;
+  applicationCategory?: string;
+  applicationSubCategory?: string;
+  operatingSystem?: string;
+  featureList?: string[];
+  areaServed?: string[];
+}
+
 export interface SiteSettingsData {
   brandName: string;
   contactEmail: string;
@@ -48,6 +89,15 @@ export interface SiteSettingsData {
   defaultSeoTitle: string;
   defaultSeoDescription: string;
   defaultOgImage?: SanityImageAsset | null;
+  mainNav?: NavItem[];
+  mobileExtraNav?: LinkItem[];
+  headerSecondaryCta?: LinkItem;
+  headerPrimaryCta?: LinkItem;
+  footerColumns?: FooterColumn[];
+  compactFooterLinks?: LinkItem[];
+  socialLinks?: SocialLinkItem[];
+  preFooter?: PreFooterBanner;
+  seoOrganization?: SeoOrganizationData;
 }
 
 export interface FloatingAvatarItem {
@@ -85,6 +135,29 @@ export interface FloorActivityItem {
   media: MediaSource;
 }
 
+export interface HomePillarModuleItem {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  metricLabel: string;
+  metricValue: string;
+  ctaLabel: string;
+  ctaTo: string;
+  darkAccent?: boolean;
+}
+
+export interface HomeHiddenSections {
+  partners?: boolean;
+  suite?: boolean;
+  ops?: boolean;
+  integrations?: boolean;
+  testimonial?: boolean;
+  industries?: boolean;
+  faq?: boolean;
+  preFooter?: boolean;
+}
+
 export interface HomePageData {
   heroEyebrow: string;
   heroHeadlinePrefix: string;
@@ -98,32 +171,67 @@ export interface HomePageData {
   partnerCaption: string;
   partners: string[];
   avatars: FloatingAvatarItem[];
+  suiteSectionNumber?: string;
   suiteEyebrow: string;
   suiteHeadline: string;
   suiteDescription: string;
+  suiteTabLabels?: string[];
   erpCardTitle: string;
   erpCardDescription: string;
   erpBranchLabel: string;
   erpGrowthBadge: string;
+  erpCtaLabel?: string;
+  erpCtaTo?: string;
   erpMonthlyRevenue: RevenueMonthPoint[];
   posCardTitle: string;
   posCardDescription: string;
+  posCtaLabel?: string;
+  posCtaTo?: string;
   posChannels: AlertChannelItem[];
   workforceCardTitle: string;
   workforceCardDescription: string;
+  productionCtaLabel?: string;
+  productionCtaTo?: string;
+  workforceCtaLabel?: string;
+  workforceCtaTo?: string;
   floorFeed: FloorActivityItem[];
+  opsEyebrow?: string;
+  opsHeadline?: string;
+  opsDescription?: string;
+  pillarModules?: HomePillarModuleItem[];
+  integrationsSectionNumber?: string;
   integrationsEyebrow: string;
   integrationsHeadline: string;
   integrationsDescription: string;
+  integrationFilterLabels?: string[];
+  integrationsCtaLabel?: string;
+  integrationsCtaTo?: string;
+  testimonialBadge?: string;
   testimonialQuote: string;
   testimonialAuthor: string;
   testimonialRole: string;
   testimonialMedia: MediaSource;
+  complianceLine?: string;
   stats: Array<{value: string; label: string}>;
+  industriesEyebrow?: string;
+  industriesHeadline?: string;
+  industriesDescription?: string;
+  industriesCtaLabel?: string;
+  industriesCtaTo?: string;
+  industryCardCtaLabel?: string;
   preFooterHeadlinePrefix: string;
   preFooterHeadlineAccent: string;
   preFooterHeadlineSuffix: string;
+  preFooterDescription?: string;
+  preFooterPrimaryCtaLabel?: string;
+  preFooterPrimaryCtaTo?: string;
+  preFooterSecondaryCtaLabel?: string;
+  preFooterSecondaryCtaTo?: string;
   showcaseMedia: MediaSource;
+  aboutSummary?: string;
+  faqHeading?: string;
+  faqs?: Array<{question: string; answer: string}>;
+  hiddenSections?: HomeHiddenSections;
   seo?: SanitySeoFields;
 }
 
@@ -303,10 +411,16 @@ export interface WorkforcePageData {
   heroHeadlineAccent: string;
   heroHeadlineSuffix: string;
   heroDescription: string;
+  heroTrustItems?: string[];
   primaryCtaLabel: string;
+  primaryCtaTo?: string;
   secondaryCtaLabel: string;
+  secondaryCtaTo?: string;
   androidVersionBadge: string;
   deviceBranchLabel: string;
+  devicePersonaName?: string;
+  devicePersonaRole?: string;
+  deviceOfflineNote?: string;
   featuresEyebrow: string;
   featuresHeadline: string;
   featuresDescription: string;
@@ -315,6 +429,9 @@ export interface WorkforcePageData {
   floorConsoleHeadline: string;
   floorConsoleDescription: string;
   checklistTemplates: WorkforceChecklistPreview[];
+  downloadsHeading?: string;
+  downloadsDescription?: string;
+  proofEyebrow?: string;
   proofQuote: string;
   proofAuthor: string;
   proofRole: string;
@@ -322,7 +439,281 @@ export interface WorkforcePageData {
   ctaEyebrow: string;
   ctaHeadline: string;
   ctaDescription: string;
+  ctaPrimaryLabel?: string;
+  ctaPrimaryTo?: string;
+  ctaSecondaryLabel?: string;
+  ctaSecondaryTo?: string;
   showcaseMedia: MediaSource;
+  hiddenSections?: {
+    features?: boolean;
+    console?: boolean;
+    downloads?: boolean;
+    proof?: boolean;
+    cta?: boolean;
+  };
+  seo?: SanitySeoFields;
+}
+
+export interface SimplePillarItem {
+  id: string;
+  code?: string;
+  title: string;
+  description: string;
+  metricLabel?: string;
+  metricValue?: string;
+}
+
+export interface SolutionsPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  primaryCtaLabel: string;
+  primaryCtaTo: string;
+  secondaryCtaLabel: string;
+  secondaryCtaTo: string;
+  foundationEyebrow: string;
+  foundationHeadline: string;
+  foundationDescription: string;
+  foundationCtaLabel: string;
+  foundationCtaTo: string;
+  foundationMetrics: Array<{value: string; label: string}>;
+  builtInPillars: SimplePillarItem[];
+  catalogEyebrow: string;
+  catalogHeadline: string;
+  industriesEyebrow: string;
+  industriesHeadline: string;
+  industriesDescription: string;
+  industriesCtaLabel: string;
+  industriesCtaTo: string;
+  fieldOpsEyebrow: string;
+  fieldOpsHeadline: string;
+  fieldOpsDescription: string;
+  fieldOpsPrimaryCtaLabel: string;
+  fieldOpsPrimaryCtaTo: string;
+  fieldOpsSecondaryCtaLabel: string;
+  fieldOpsSecondaryCtaTo: string;
+  fieldOpsMedia: MediaSource;
+  hiddenSections?: {
+    foundation?: boolean;
+    industries?: boolean;
+    fieldOps?: boolean;
+  };
+  seo?: SanitySeoFields;
+}
+
+export interface IndustriesPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  cardCtaLabel: string;
+  emptyStateMessage: string;
+  detailBackLabel: string;
+  detailNotFoundTitle: string;
+  detailNotFoundDescription: string;
+  detailPrimaryCtaLabel: string;
+  detailPrimaryCtaTo: string;
+  detailSecondaryCtaLabel: string;
+  detailSecondaryCtaTo: string;
+  detailAllSolutionsLabel: string;
+  detailPricingLabel: string;
+  seo?: SanitySeoFields;
+}
+
+export interface IntegrationsPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  searchPlaceholder: string;
+  emptyStateMessage: string;
+  resetButtonLabel: string;
+  webhookSlaNote: string;
+  seo?: SanitySeoFields;
+}
+
+export interface PricingPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  monthlyLabel: string;
+  annualLabel: string;
+  comparisonTitle: string;
+  comparisonSubtitle: string;
+  capabilityColumnLabel: string;
+  starterColumnLabel: string;
+  growthColumnLabel: string;
+  enterpriseColumnLabel: string;
+  seo?: SanitySeoFields;
+}
+
+export interface ErpPageData {
+  eyebrow: string;
+  headline: string;
+  description: string;
+  openPosCtaLabel: string;
+  openPosCtaTo: string;
+  branchesHeading: string;
+  transfersHeading: string;
+  seo?: SanitySeoFields;
+}
+
+export interface PosPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  primaryCtaLabel: string;
+  primaryCtaTo: string;
+  secondaryCtaLabel: string;
+  secondaryCtaTo: string;
+  trustItems: string[];
+  benchmarkLabel: string;
+  benchmarkHeadline: string;
+  benchmarkSubtext: string;
+  sandboxEyebrow: string;
+  sandboxHeadline: string;
+  sandboxDescription: string;
+  capabilitiesEyebrow: string;
+  capabilitiesHeadline: string;
+  capabilities: SimplePillarItem[];
+  downloadsEyebrow: string;
+  downloadsHeadline: string;
+  downloadsDescription: string;
+  quoteText: string;
+  quoteAuthor: string;
+  quoteRole: string;
+  quoteMedia: MediaSource;
+  showcaseMedia: MediaSource;
+  ctaEyebrow: string;
+  ctaHeadline: string;
+  ctaDescription: string;
+  ctaPrimaryLabel: string;
+  ctaPrimaryTo: string;
+  ctaSecondaryLabel: string;
+  ctaSecondaryTo: string;
+  hiddenSections?: {
+    sandbox?: boolean;
+    capabilities?: boolean;
+    downloads?: boolean;
+    quote?: boolean;
+    cta?: boolean;
+  };
+  seo?: SanitySeoFields;
+}
+
+export interface ProductionPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  primaryCtaLabel: string;
+  primaryCtaTo: string;
+  secondaryCtaLabel: string;
+  secondaryCtaTo: string;
+  trustItems: string[];
+  benchmarkLabel: string;
+  benchmarkHeadline: string;
+  benchmarkSubtext: string;
+  workbenchEyebrow: string;
+  workbenchHeadline: string;
+  workbenchDescription: string;
+  pillarsEyebrow: string;
+  pillarsHeadline: string;
+  pillars: SimplePillarItem[];
+  quoteText: string;
+  quoteAuthor: string;
+  quoteRole: string;
+  quoteMedia: MediaSource;
+  ctaEyebrow: string;
+  ctaHeadline: string;
+  ctaDescription: string;
+  ctaPrimaryLabel: string;
+  ctaPrimaryTo: string;
+  ctaSecondaryLabel: string;
+  ctaSecondaryTo: string;
+  hiddenSections?: {
+    workbench?: boolean;
+    pillars?: boolean;
+    quote?: boolean;
+    cta?: boolean;
+  };
+  seo?: SanitySeoFields;
+}
+
+export interface BlogsPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  searchPlaceholder: string;
+  emptyStateMessage: string;
+  resetButtonLabel: string;
+  ctaEyebrow: string;
+  ctaHeadline: string;
+  ctaDescription: string;
+  ctaPrimaryLabel: string;
+  ctaPrimaryTo: string;
+  ctaSecondaryLabel: string;
+  ctaSecondaryTo: string;
+  detailBackLabel: string;
+  detailNotFoundEyebrow: string;
+  detailNotFoundTitle: string;
+  detailNotFoundDescription: string;
+  detailTakeawaysLabel: string;
+  detailContinueLabel: string;
+  detailViewAllLabel: string;
+  seo?: SanitySeoFields;
+}
+
+export interface DemoPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  agendaHeading: string;
+  agendaBullets: string[];
+  contactName: string;
+  contactRole: string;
+  contactMedia: MediaSource;
+  formHeading: string;
+  formSubheading: string;
+  moduleOptions: string[];
+  industryOptions: string[];
+  branchCountOptions: string[];
+  submitButtonLabel: string;
+  successTitle: string;
+  successMessage: string;
+  errorMessage: string;
+  seo?: SanitySeoFields;
+}
+
+export interface DownloadsPageData {
+  heroEyebrow: string;
+  heroHeadlinePrefix: string;
+  heroHeadlineAccent: string;
+  heroHeadlineSuffix: string;
+  heroDescription: string;
+  androidCardTitle: string;
+  androidCardDescription: string;
+  posCardTitle: string;
+  posCardDescription: string;
+  verifyHeading: string;
+  verifyDescription: string;
+  recentTagsHeading: string;
+  recentTagsDescription: string;
+  bottomCtaLabel: string;
+  bottomCtaTo: string;
   seo?: SanitySeoFields;
 }
 

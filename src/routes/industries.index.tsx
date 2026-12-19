@@ -14,8 +14,8 @@ import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitiv
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
 import {trackEvent, trackNavigationClick} from '@/lib/posthog';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
-import {SEED_INDUSTRIES, SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
+import {SEED_INDUSTRIES, SEED_INDUSTRIES_PAGE, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getIndustriesPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/industries/')({
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/industries/')({
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
     return mergeRouteSeo({
-      sanitySeo: loaderData?.seo,
+      sanitySeo: loaderData?.seo ?? loaderData?.page?.seo,
       settings,
       fallbackTitle: 'Industries — Built for Bakeries, Restaurants & Retail | Scace',
       fallbackDescription:
@@ -36,7 +36,7 @@ export const Route = createFileRoute('/industries/')({
         'food manufacturing QC',
       ],
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -66,6 +66,7 @@ function getIndustryIcon(slug: string) {
 function IndustriesHubPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_INDUSTRIES_PAGE;
   const industries = Array.isArray(loaderData?.industries)
     ? loaderData.industries
     : SEED_INDUSTRIES;
@@ -84,19 +85,17 @@ function IndustriesHubPage() {
           <div className="flex max-w-[680px] flex-col gap-4">
             <div className="font-label text-label-sm text-brand-forest inline-flex items-center gap-2 font-semibold uppercase">
               <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>SCACE INDUSTRY PLAYBOOKS</span>
+              <span>{page.heroEyebrow}</span>
             </div>
             <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-ink text-balance">
-              Engineered for the way your{' '}
+              {page.heroHeadlinePrefix}{' '}
               <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-                industry
+                {page.heroHeadlineAccent}
               </span>{' '}
-              actually runs
+              {page.heroHeadlineSuffix}
             </h1>
             <p className="font-body text-body-md text-brand-ink-muted max-w-[58ch] text-pretty">
-              Every vertical battles different stock leakage, rush-hour payment bottlenecks, and
-              shift handoff gaps. Select your sector below to inspect shift-by-shift workflows built
-              on Scace&apos;s core ledger.
+              {page.heroDescription}
             </p>
           </div>
 

@@ -204,7 +204,7 @@ describe('Sentry Deep Error Handling & PostHog Flow Tracking', () => {
 });
 
 describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
-  it('registers all 13 Sanity schemas including workforcePage, seoMetadata, pageSeo, and industryPage', async () => {
+  it('registers all 23 Sanity schemas including all page singletons, seoMetadata, pageSeo, and industryPage', async () => {
     const {sanitySchemaTypes} = await import('@/sanity/schemas');
     const names = sanitySchemaTypes.map((schema) => schema.name);
     expect(names).toEqual([
@@ -213,6 +213,16 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       'pageSeo',
       'homePage',
       'workforcePage',
+      'solutionsPage',
+      'industriesPage',
+      'integrationsPage',
+      'pricingPage',
+      'erpPage',
+      'posPage',
+      'productionPage',
+      'blogsPage',
+      'demoPage',
+      'downloadsPage',
       'solutionModule',
       'industryPage',
       'integrationItem',
@@ -222,7 +232,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
       'demoLead',
       'blogPost',
     ]);
-    expect(new Set(names).size).toBe(13);
+    expect(new Set(names).size).toBe(23);
   });
 
   it('configures Sanity Studio at /studio with singleton structure filtering', async () => {
@@ -230,7 +240,7 @@ describe('Sanity CMS Integration, Schemas & Defensive Fetchers', () => {
     const singleConfig = Array.isArray(studioConfig) ? studioConfig[0] : studioConfig;
     expect(singleConfig.basePath).toBe('/studio');
     expect(singleConfig.title).toBe('Scace Operations CMS');
-    expect(singleConfig.schema?.types).toHaveLength(13);
+    expect(singleConfig.schema?.types).toHaveLength(23);
     expect((singleConfig.plugins ?? []).length).toBeGreaterThanOrEqual(2);
   });
 
@@ -594,5 +604,120 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
     expect(fallback.source).toBe('fallback-snapshot');
     expect(fallback.android.apk.downloadUrl).toContain('github.com/cyrilmwanzi/erpm/releases');
     expect(fallback.pos.installers.length).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe('CMS Merge Helpers, Link Safety, Demo Lead Security, Dynamic SEO & Seed Script', () => {
+  it('merges partial Sanity docs over seed without overwriting populated fields with blanks', async () => {
+    const {mergeWithSeed} = await import('@/sanity/merge');
+    const seed = {
+      title: 'Default Title',
+      count: 10,
+      enabled: true,
+      tags: ['alpha', 'beta'],
+      nested: {heading: 'Seed Heading', hidden: false},
+    };
+
+    const merged = mergeWithSeed(seed, {
+      title: '   ',
+      count: 0,
+      enabled: false,
+      tags: [],
+      nested: {heading: 'Live Heading', hidden: true},
+    });
+
+    expect(merged.title).toBe('Default Title');
+    expect(merged.count).toBe(0);
+    expect(merged.enabled).toBe(false);
+    expect(merged.tags).toEqual(['alpha', 'beta']);
+    expect(merged.nested).toEqual({heading: 'Live Heading', hidden: true});
+  });
+
+  it('validates safe internal paths and https URLs while rejecting unsafe protocols', async () => {
+    const {isExternalHref, isSafeHref, normalizeHref} = await import('@/sanity/merge');
+
+    expect(isSafeHref('/pricing')).toBe(true);
+    expect(isSafeHref('https://auth.scace.io/sign-up')).toBe(true);
+    expect(isSafeHref('//evil.example.com')).toBe(false);
+    expect(isSafeHref('http://insecure.example.com')).toBe(false);
+    expect(isSafeHref('javascript:alert(1)')).toBe(false);
+    expect(isSafeHref('   ')).toBe(false);
+
+    expect(isExternalHref('https://auth.scace.io/sign-in')).toBe(true);
+    expect(isExternalHref('/solutions')).toBe(false);
+
+    expect(normalizeHref('javascript:void(0)', '/demo')).toBe('/demo');
+    expect(normalizeHref('/pos', '/demo')).toBe('/pos');
+  });
+
+  it('prefixes demoLead document IDs with demoLead. so leads stay private', async () => {
+    const {buildDemoLeadDocument} = await import('@/server/cms.functions');
+    const doc = buildDemoLeadDocument(
+      {
+        fullName: 'Jane Doe',
+        workEmail: 'jane@example.co.ke',
+        companyName: 'Savannah Bakery',
+        branchCount: '3 – 10 locations',
+        industryFocus: 'Bakery & Patisserie',
+        selectedModules: ['Scace POS & M-Pesa STK'],
+      },
+      '2026-12-19T12:00:00.000Z',
+      '00000000-0000-4000-8000-000000000001',
+    );
+    expect(doc._id).toBe('demoLead.00000000-0000-4000-8000-000000000001');
+    expect(doc._type).toBe('demoLead');
+    expect(doc.submittedAt).toBe('2026-12-19T12:00:00.000Z');
+  });
+
+  it('computes dynamic Organization JSON-LD offer prices from pricing tiers', async () => {
+    const {buildOrganizationJsonLd} = await import('@/lib/seo');
+    const jsonLd = buildOrganizationJsonLd(SEED_SITE_SETTINGS, [
+      {...SEED_PRICING_TIERS[0], monthlyPriceKsh: 7500},
+      {...SEED_PRICING_TIERS[1], monthlyPriceKsh: 22000},
+      {...SEED_PRICING_TIERS[2], monthlyPriceKsh: 55000},
+    ]);
+    const offers = jsonLd.offers as {lowPrice?: string; highPrice?: string; priceCurrency?: string};
+    expect(offers.lowPrice).toBe('7500');
+    expect(offers.highPrice).toBe('55000');
+    expect(offers.priceCurrency).toBe('KES');
+  });
+
+  it('excludes noIndex blog posts, noIndex industries, and excludedPaths from sitemap entries', () => {
+    const entries = buildPublicSitemapEntries(
+      [
+        {slug: 'public-post', publishedAt: '2026-12-01'},
+        {slug: 'hidden-post', publishedAt: '2026-12-02', noIndex: true},
+      ],
+      [
+        {slug: 'bakery', publishedAt: '2026-12-01'},
+        {slug: 'private-vertical', publishedAt: '2026-12-02', noIndex: true},
+      ],
+      ['/downloads'],
+    );
+    const paths = entries.map((e) => e.path);
+    expect(paths).toContain('/blogs/public-post');
+    expect(paths).not.toContain('/blogs/hidden-post');
+    expect(paths).toContain('/industries/bakery');
+    expect(paths).not.toContain('/industries/private-vertical');
+    expect(paths).not.toContain('/downloads');
+  });
+
+  it('builds sanitized Sanity seed documents without local fallback keys and with testimonial reference', async () => {
+    const {buildSeedDocuments} = await import('../../scripts/seed-sanity');
+    const docs = buildSeedDocuments();
+    const home = docs.find((d) => d._id === 'homePage');
+    const testimonial = docs.find((d) => d._id === 'testimonial-home');
+    expect(home).toBeTruthy();
+    expect(testimonial).toBeTruthy();
+    expect(home?.featuredTestimonial).toEqual({
+      _type: 'reference',
+      _ref: 'testimonial-home',
+    });
+
+    const serialized = JSON.stringify(docs);
+    expect(serialized).not.toContain('"fallbackKey"');
+    expect(serialized).not.toContain('"fallbackInitials"');
+    expect(serialized).not.toContain('"sanityImage"');
+    expect(docs.some((d) => d._type === 'demoLead')).toBe(false);
   });
 });

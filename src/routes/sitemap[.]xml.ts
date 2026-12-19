@@ -1,6 +1,6 @@
 import {createFileRoute} from '@tanstack/react-router';
 import {resolveRequestOrigin} from '@/lib/seo';
-import {fetchBlogSlugs, fetchIndustrySlugs} from '@/sanity/queries';
+import {fetchBlogSlugs, fetchIndustrySlugs, fetchNoIndexRoutes} from '@/sanity/queries';
 import {buildPublicSitemapEntries, buildSitemapXml} from '@/server/sitemap';
 
 export const Route = createFileRoute('/sitemap.xml')({
@@ -8,11 +8,15 @@ export const Route = createFileRoute('/sitemap.xml')({
     handlers: {
       GET: async ({request}) => {
         const origin = resolveRequestOrigin(request);
-        const [blogSlugs, industrySlugs] = await Promise.all([
+        const [blogSlugs, industrySlugs, excludedPaths] = await Promise.all([
           fetchBlogSlugs(),
           fetchIndustrySlugs(),
+          fetchNoIndexRoutes(),
         ]);
-        const xml = buildSitemapXml(origin, buildPublicSitemapEntries(blogSlugs, industrySlugs));
+        const xml = buildSitemapXml(
+          origin,
+          buildPublicSitemapEntries(blogSlugs, industrySlugs, excludedPaths),
+        );
         return new Response(xml, {
           status: 200,
           headers: {

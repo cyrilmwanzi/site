@@ -3,18 +3,20 @@ import {ArrowLeftRight, Building2, CheckCircle2, PackageCheck, Plus} from 'lucid
 import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
 import {SCACE_EASE} from '@/components/MotionPrimitives';
+import {SmartLink} from '@/components/SmartLink';
 import {SiteLayout} from '@/components/SiteLayout';
 import {trackEvent, trackNavigationClick} from '@/lib/posthog';
 import {buildBreadcrumbJsonLd, mergeRouteSeo} from '@/lib/seo';
 import type {StockTransferItem} from '@/lib/types';
-import {SEED_SITE_SETTINGS, SEED_SUITE_DATA} from '@/sanity/seed';
+import {SEED_ERP_PAGE, SEED_SITE_SETTINGS, SEED_SUITE_DATA} from '@/sanity/seed';
 import {getSuiteDataFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/erp')({
-  loader: () => getSuiteDataFn(),
+  loader: () => getSuiteDataFn({data: {routePath: '/erp'}}),
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
     return mergeRouteSeo({
+      sanitySeo: loaderData?.seo ?? loaderData?.erpPage?.seo,
       settings,
       fallbackTitle: 'Core Operations Ledger — Multi-Branch Stock & Transfers | Scace',
       fallbackDescription:
@@ -39,6 +41,7 @@ function formatKsh(value: number): string {
 function ErpDashboardPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.erpPage ?? SEED_ERP_PAGE;
   const branches = Array.isArray(loaderData?.suite?.branches)
     ? loaderData.suite.branches
     : SEED_SUITE_DATA.branches;
@@ -109,11 +112,16 @@ function ErpDashboardPage() {
                 Solutions
               </Link>
               <span>/</span>
-              <span className="text-brand-forest">Scace ERP</span>
+              <span className="text-brand-forest">{page.eyebrow}</span>
             </div>
             <h1 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink">
-              Multi-Branch Inventory &amp; Ledger
+              {page.headline}
             </h1>
+            {page.description && (
+              <p className="font-body text-body-sm text-brand-ink-muted max-w-[68ch]">
+                {page.description}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -283,22 +291,24 @@ function ErpDashboardPage() {
             <div className="flex items-center gap-2">
               <ArrowLeftRight className="text-brand-forest h-4 w-4" aria-hidden="true" />
               <h2 className="font-headline text-headline-sm text-brand-ink">
-                Inter-Branch Stock Transfers
+                {page.transfersHeading}
               </h2>
             </div>
-            <Link
-              to="/pos"
-              onClick={() =>
-                trackNavigationClick({
-                  label: 'Open POS Counter',
-                  destination: '/pos',
-                  area: 'section',
-                })
-              }
-              className="font-label text-label-md text-brand-forest whitespace-nowrap hover:underline"
-            >
-              Open POS Counter →
-            </Link>
+            {page.openPosCtaLabel && page.openPosCtaTo && (
+              <SmartLink
+                href={page.openPosCtaTo}
+                onClick={() =>
+                  trackNavigationClick({
+                    label: page.openPosCtaLabel,
+                    destination: page.openPosCtaTo,
+                    area: 'section',
+                  })
+                }
+                className="font-label text-label-md text-brand-forest whitespace-nowrap hover:underline"
+              >
+                {page.openPosCtaLabel}
+              </SmartLink>
+            )}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] border-collapse text-left">

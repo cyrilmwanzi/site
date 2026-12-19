@@ -21,27 +21,35 @@ export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
 ];
 
 export function buildPublicSitemapEntries(
-  blogPosts: Array<{slug: string; publishedAt?: string}> = [],
-  industries: Array<{slug: string; publishedAt?: string}> = [],
+  blogPosts: Array<{slug: string; publishedAt?: string; noIndex?: boolean}> = [],
+  industries: Array<{slug: string; publishedAt?: string; noIndex?: boolean}> = [],
+  excludedPaths: string[] = [],
 ): SitemapEntry[] {
+  const excludedSet = new Set(excludedPaths.map((p) => (p.startsWith('/') ? p : `/${p}`)));
   const safePosts = Array.isArray(blogPosts) ? blogPosts : [];
   const safeIndustries = Array.isArray(industries) ? industries : [];
 
-  const industryEntries: SitemapEntry[] = safeIndustries.map((industry) => ({
-    path: `/industries/${industry.slug}`,
-    changefreq: 'weekly',
-    priority: 0.85,
-    lastmod: industry.publishedAt,
-  }));
+  const staticEntries = PUBLIC_SITEMAP_ENTRIES.filter((entry) => !excludedSet.has(entry.path));
 
-  const blogEntries: SitemapEntry[] = safePosts.map((post) => ({
-    path: `/blogs/${post.slug}`,
-    changefreq: 'monthly',
-    priority: 0.75,
-    lastmod: post.publishedAt,
-  }));
+  const industryEntries: SitemapEntry[] = safeIndustries
+    .filter((industry) => !industry.noIndex && !excludedSet.has(`/industries/${industry.slug}`))
+    .map((industry) => ({
+      path: `/industries/${industry.slug}`,
+      changefreq: 'weekly',
+      priority: 0.85,
+      lastmod: industry.publishedAt,
+    }));
 
-  return [...PUBLIC_SITEMAP_ENTRIES, ...industryEntries, ...blogEntries];
+  const blogEntries: SitemapEntry[] = safePosts
+    .filter((post) => !post.noIndex && !excludedSet.has(`/blogs/${post.slug}`))
+    .map((post) => ({
+      path: `/blogs/${post.slug}`,
+      changefreq: 'monthly',
+      priority: 0.75,
+      lastmod: post.publishedAt,
+    }));
+
+  return [...staticEntries, ...industryEntries, ...blogEntries];
 }
 
 function escapeXml(value: string): string {
@@ -83,9 +91,29 @@ export function buildSitemapXml(
   ].join('\n');
 }
 
+const AI_AND_SEARCH_CRAWLERS = [
+  'Googlebot',
+  'Bingbot',
+  'OAI-SearchBot',
+  'GPTBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Google-Extended',
+];
+
 export function buildRobotsTxt(baseUrl: string): string {
   const normalizedBase = baseUrl.replace(/\/+$/, '');
+  const agentBlocks = AI_AND_SEARCH_CRAWLERS.flatMap((agent) => [
+    `User-agent: ${agent}`,
+    'Allow: /',
+    'Disallow: /studio',
+    '',
+  ]);
   return [
+    ...agentBlocks,
     'User-agent: *',
     'Allow: /',
     'Disallow: /studio',
@@ -93,4 +121,24 @@ export function buildRobotsTxt(baseUrl: string): string {
     `Sitemap: ${normalizedBase}/sitemap.xml`,
     '',
   ].join('\n');
+}
+
+export function buildLlmsTxt(baseUrl: string): string {
+  const b = baseUrl.replace(/\/+$/, '');
+  return `# Scace
+
+> Scace is a cloud POS and ERP platform for retail, food and manufacturing businesses in Kenya, Uganda and Rwanda. It combines multi-branch inventory and a Ksh ledger, an M-Pesa STK Push point of sale with KRA eTIMS receipts, recipe-driven production with batch quality control, and an Android workforce app. Plans start at Ksh 6,500 per month with a 14-day trial.
+
+## Key pages
+- [Home](${b}/): overview of the platform
+- [Solutions](${b}/solutions): POS, Production, Workforce, Procurement, Finance and eTIMS, Auth
+- [Industries](${b}/industries): bakeries, restaurants, retail chains, food manufacturing
+- [Integrations](${b}/integrations): M-Pesa Daraja, KRA eTIMS, QuickBooks, Xero, Shopify, WooCommerce, WhatsApp, Slack, REST API
+- [Pricing](${b}/pricing): Starter Ksh 6,500, Growth Ksh 18,500, Enterprise Ksh 45,000 per month
+- [Blog](${b}/blogs): guides on M-Pesa reconciliation, eTIMS, stock transfers and production BOMs
+- [Book a demo](${b}/demo)
+
+## Contact
+info@scace.io, +254 712 409 419 (Nairobi)
+`;
 }

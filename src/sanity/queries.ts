@@ -1,36 +1,62 @@
 import type {
+  AlertChannelItem,
   BlogCategory,
   BlogPostItem,
   BlogSectionItem,
+  BlogsPageData,
   ComparisonRowItem,
+  DemoPageData,
+  DownloadsPageData,
+  ErpPageData,
+  FloatingAvatarItem,
+  FloorActivityItem,
   HomePageData,
+  IndustriesPageData,
   IndustryPainSolution,
   IndustryProfileItem,
   IndustryWorkflowStep,
   IntegrationItem,
+  IntegrationsPageData,
+  MediaSource,
   PageSeoDocument,
+  PosPageData,
+  PricingPageData,
   PricingTierItem,
+  ProductionPageData,
+  RevenueMonthPoint,
   SanityImageAsset,
   SanitySeoFields,
   SiteSettingsData,
   SolutionCategory,
   SolutionModuleItem,
+  SolutionsPageData,
   SuiteOperationalData,
   WorkforceChecklistPreview,
   WorkforceFeatureCard,
   WorkforcePageData,
 } from '@/lib/types';
 import {getSanityReadClient} from './client';
+import {mergeWithSeed, pickArray, pickString} from './merge';
 import {
+  SEED_BLOGS_PAGE,
   SEED_BLOG_POSTS,
   SEED_COMPARISON_ROWS,
+  SEED_DEMO_PAGE,
+  SEED_DOWNLOADS_PAGE,
+  SEED_ERP_PAGE,
   SEED_HOME_PAGE,
   SEED_INDUSTRIES,
+  SEED_INDUSTRIES_PAGE,
   SEED_INTEGRATIONS,
+  SEED_INTEGRATIONS_PAGE,
   SEED_PAGE_SEO,
+  SEED_POS_PAGE,
+  SEED_PRICING_PAGE,
   SEED_PRICING_TIERS,
+  SEED_PRODUCTION_PAGE,
   SEED_SITE_SETTINGS,
   SEED_SOLUTIONS,
+  SEED_SOLUTIONS_PAGE,
   SEED_SUITE_DATA,
   SEED_WORKFORCE_PAGE,
 } from './seed';
@@ -54,13 +80,26 @@ const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   twitterHandle,
   defaultSeoTitle,
   defaultSeoDescription,
-  defaultOgImage
+  defaultOgImage,
+  mainNav,
+  mobileExtraNav,
+  headerSecondaryCta,
+  headerPrimaryCta,
+  footerColumns,
+  compactFooterLinks,
+  socialLinks,
+  preFooter,
+  seoOrganization
 }`;
 
 const PAGE_SEO_BY_ROUTE_QUERY = `*[_type == "pageSeo" && routePath == $routePath][0]{
   routePath,
   pageLabel,
   seo ${SEO_PROJECTION}
+}`;
+
+const NO_INDEX_PAGE_SEO_QUERY = `*[_type == "pageSeo" && seo.noIndex == true && defined(routePath)]{
+  routePath
 }`;
 
 const HOME_PAGE_QUERY = `*[_type == "homePage"][0]{
@@ -70,23 +109,69 @@ const HOME_PAGE_QUERY = `*[_type == "homePage"][0]{
   heroHeadlineSuffix,
   heroDescription,
   primaryCtaLabel,
+  primaryCtaTo,
   secondaryCtaLabel,
+  secondaryCtaTo,
   partnerCaption,
   partners,
+  avatars,
+  suiteSectionNumber,
   suiteEyebrow,
   suiteHeadline,
   suiteDescription,
+  suiteTabLabels,
   erpCardTitle,
   erpCardDescription,
+  erpBranchLabel,
+  erpGrowthBadge,
+  erpCtaLabel,
+  erpCtaTo,
+  erpMonthlyRevenue,
   posCardTitle,
   posCardDescription,
+  posCtaLabel,
+  posCtaTo,
+  posChannels,
   workforceCardTitle,
   workforceCardDescription,
+  productionCtaLabel,
+  productionCtaTo,
+  workforceCtaLabel,
+  workforceCtaTo,
+  floorFeed,
+  opsEyebrow,
+  opsHeadline,
+  opsDescription,
+  pillarModules,
+  integrationsSectionNumber,
   integrationsEyebrow,
   integrationsHeadline,
   integrationsDescription,
+  integrationFilterLabels,
+  integrationsCtaLabel,
+  integrationsCtaTo,
+  testimonialBadge,
+  complianceLine,
+  industriesEyebrow,
+  industriesHeadline,
+  industriesDescription,
+  industriesCtaLabel,
+  industriesCtaTo,
+  industryCardCtaLabel,
+  aboutSummary,
+  faqHeading,
+  faqs,
   showcaseImage,
   stats,
+  preFooterHeadlinePrefix,
+  preFooterHeadlineAccent,
+  preFooterHeadlineSuffix,
+  preFooterDescription,
+  preFooterPrimaryCtaLabel,
+  preFooterPrimaryCtaTo,
+  preFooterSecondaryCtaLabel,
+  preFooterSecondaryCtaTo,
+  hiddenSections,
   seo ${SEO_PROJECTION},
   "testimonial": featuredTestimonial->{
     quote,
@@ -102,10 +187,16 @@ const WORKFORCE_PAGE_QUERY = `*[_type == "workforcePage"][0]{
   heroHeadlineAccent,
   heroHeadlineSuffix,
   heroDescription,
+  heroTrustItems,
   primaryCtaLabel,
+  primaryCtaTo,
   secondaryCtaLabel,
+  secondaryCtaTo,
   androidVersionBadge,
   deviceBranchLabel,
+  devicePersonaName,
+  devicePersonaRole,
+  deviceOfflineNote,
   featuresEyebrow,
   featuresHeadline,
   featuresDescription,
@@ -114,6 +205,9 @@ const WORKFORCE_PAGE_QUERY = `*[_type == "workforcePage"][0]{
   floorConsoleHeadline,
   floorConsoleDescription,
   checklistTemplates,
+  downloadsHeading,
+  downloadsDescription,
+  proofEyebrow,
   proofQuote,
   proofAuthor,
   proofRole,
@@ -122,6 +216,52 @@ const WORKFORCE_PAGE_QUERY = `*[_type == "workforcePage"][0]{
   ctaEyebrow,
   ctaHeadline,
   ctaDescription,
+  ctaPrimaryLabel,
+  ctaPrimaryTo,
+  ctaSecondaryLabel,
+  ctaSecondaryTo,
+  hiddenSections,
+  seo ${SEO_PROJECTION}
+}`;
+
+const SOLUTIONS_PAGE_QUERY = `*[_type == "solutionsPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const INDUSTRIES_PAGE_QUERY = `*[_type == "industriesPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const INTEGRATIONS_PAGE_QUERY = `*[_type == "integrationsPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const PRICING_PAGE_QUERY = `*[_type == "pricingPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const ERP_PAGE_QUERY = `*[_type == "erpPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const POS_PAGE_QUERY = `*[_type == "posPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const PRODUCTION_PAGE_QUERY = `*[_type == "productionPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const BLOGS_PAGE_QUERY = `*[_type == "blogsPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const DEMO_PAGE_QUERY = `*[_type == "demoPage"][0]{
+  ...,
+  seo ${SEO_PROJECTION}
+}`;
+const DOWNLOADS_PAGE_QUERY = `*[_type == "downloadsPage"][0]{
+  ...,
   seo ${SEO_PROJECTION}
 }`;
 
@@ -185,7 +325,8 @@ const INDUSTRY_BY_SLUG_QUERY = `*[_type == "industryPage" && slug.current == $sl
 
 const INDUSTRY_SLUGS_QUERY = `*[_type == "industryPage" && defined(slug.current)] | order(order asc){
   "slug": slug.current,
-  publishedAt
+  publishedAt,
+  "noIndex": seo.noIndex
 }`;
 
 const INTEGRATIONS_QUERY = `*[_type == "integrationItem"] | order(order asc){
@@ -261,7 +402,8 @@ const BLOG_POST_BY_SLUG_QUERY = `*[_type == "blogPost" && slug.current == $slug]
 
 const BLOG_SLUGS_QUERY = `*[_type == "blogPost" && defined(slug.current)] | order(publishedAt desc){
   "slug": slug.current,
-  publishedAt
+  publishedAt,
+  "noIndex": seo.noIndex
 }`;
 
 interface SanityBlogDoc {
@@ -527,6 +669,74 @@ function normalizeIndustryDoc(
   };
 }
 
+function mergeMediaSource(
+  image: SanityImageAsset | null | undefined,
+  fallback: MediaSource,
+): MediaSource {
+  if (!image) {
+    return fallback;
+  }
+  return {
+    ...fallback,
+    sanityImage: image,
+    alt: pickString(image.alt, fallback.alt),
+  };
+}
+
+function normalizeHomeAvatars(value: unknown): FloatingAvatarItem[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return SEED_HOME_PAGE.avatars;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry, idx) => {
+      const fallback = SEED_HOME_PAGE.avatars[idx % SEED_HOME_PAGE.avatars.length];
+      const sanityImage = (entry.avatar as SanityImageAsset | null | undefined) ?? null;
+      return {
+        id: pickString(entry.id, fallback.id),
+        name: pickString(entry.name, fallback.name),
+        role: pickString(entry.role, fallback.role),
+        initials: pickString(entry.initials, fallback.initials),
+        positionClass: pickString(entry.positionClass, fallback.positionClass),
+        arrowDirection:
+          entry.arrowDirection === 'left' || entry.arrowDirection === 'right'
+            ? entry.arrowDirection
+            : fallback.arrowDirection,
+        isMonogramOnly:
+          typeof entry.isMonogramOnly === 'boolean'
+            ? entry.isMonogramOnly
+            : fallback.isMonogramOnly,
+        media: mergeMediaSource(sanityImage, fallback.media),
+      };
+    });
+  return parsed.length > 0 ? parsed : SEED_HOME_PAGE.avatars;
+}
+
+function normalizeHomeFloorFeed(value: unknown): FloorActivityItem[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    return SEED_HOME_PAGE.floorFeed;
+  }
+  const parsed = value
+    .filter((entry): entry is Record<string, unknown> =>
+      Boolean(entry && typeof entry === 'object'),
+    )
+    .map((entry, idx) => {
+      const fallback = SEED_HOME_PAGE.floorFeed[idx % SEED_HOME_PAGE.floorFeed.length];
+      const sanityImage = (entry.avatar as SanityImageAsset | null | undefined) ?? null;
+      return {
+        id: pickString(entry.id, fallback.id),
+        authorName: pickString(entry.authorName, fallback.authorName),
+        role: pickString(entry.role, fallback.role),
+        timestamp: pickString(entry.timestamp, fallback.timestamp),
+        message: pickString(entry.message, fallback.message),
+        media: mergeMediaSource(sanityImage, fallback.media),
+      };
+    });
+  return parsed.length > 0 ? parsed : SEED_HOME_PAGE.floorFeed;
+}
+
 export async function fetchSiteSettings(): Promise<SiteSettingsData> {
   const client = getSanityReadClient();
   if (!client) {
@@ -534,10 +744,10 @@ export async function fetchSiteSettings(): Promise<SiteSettingsData> {
   }
   try {
     const doc = await client.fetch<Partial<SiteSettingsData> | null>(SITE_SETTINGS_QUERY);
-    if (!doc?.brandName) {
+    if (!doc) {
       return SEED_SITE_SETTINGS;
     }
-    return {...SEED_SITE_SETTINGS, ...doc};
+    return mergeWithSeed(SEED_SITE_SETTINGS, doc);
   } catch {
     return SEED_SITE_SETTINGS;
   }
@@ -559,12 +769,32 @@ export async function fetchPageSeo(routePath: string): Promise<PageSeoDocument |
       return seed;
     }
     return {
-      routePath: doc.routePath || routePath,
-      pageLabel: doc.pageLabel || seed?.pageLabel,
+      routePath: pickString(doc.routePath, routePath),
+      pageLabel: pickString(doc.pageLabel, seed?.pageLabel ?? ''),
       ...normalizeSeoFields(doc.seo, seed ?? undefined),
     };
   } catch {
     return seed;
+  }
+}
+
+export async function fetchNoIndexRoutes(): Promise<string[]> {
+  const seedExcluded = Object.values(SEED_PAGE_SEO)
+    .filter((entry) => entry.noIndex)
+    .map((entry) => entry.routePath);
+
+  const client = getSanityReadClient();
+  if (!client) {
+    return seedExcluded;
+  }
+  try {
+    const docs = await client.fetch<Array<{routePath?: string}>>(NO_INDEX_PAGE_SEO_QUERY);
+    const dynamicExcluded = (Array.isArray(docs) ? docs : [])
+      .map((item) => item.routePath)
+      .filter((path): path is string => typeof path === 'string' && path.startsWith('/'));
+    return Array.from(new Set([...seedExcluded, ...dynamicExcluded]));
+  } catch {
+    return seedExcluded;
   }
 }
 
@@ -589,33 +819,21 @@ export async function fetchHomePage(): Promise<HomePageData> {
     if (!doc) {
       return SEED_HOME_PAGE;
     }
+    const merged = mergeWithSeed(SEED_HOME_PAGE, doc);
     return {
-      ...SEED_HOME_PAGE,
-      ...doc,
-      partners:
-        Array.isArray(doc.partners) && doc.partners.length ? doc.partners : SEED_HOME_PAGE.partners,
-      stats: Array.isArray(doc.stats) && doc.stats.length ? doc.stats : SEED_HOME_PAGE.stats,
-      avatars: SEED_HOME_PAGE.avatars,
-      erpMonthlyRevenue: SEED_HOME_PAGE.erpMonthlyRevenue,
-      posChannels: SEED_HOME_PAGE.posChannels,
-      floorFeed: SEED_HOME_PAGE.floorFeed,
-      testimonialQuote: doc.testimonial?.quote || SEED_HOME_PAGE.testimonialQuote,
-      testimonialAuthor: doc.testimonial?.authorName || SEED_HOME_PAGE.testimonialAuthor,
-      testimonialRole: doc.testimonial?.authorRole || SEED_HOME_PAGE.testimonialRole,
-      testimonialMedia: doc.testimonial?.avatar
-        ? {
-            ...SEED_HOME_PAGE.testimonialMedia,
-            sanityImage: doc.testimonial.avatar,
-            alt: doc.testimonial.avatar.alt || SEED_HOME_PAGE.testimonialMedia.alt,
-          }
-        : SEED_HOME_PAGE.testimonialMedia,
-      showcaseMedia: doc.showcaseImage
-        ? {
-            ...SEED_HOME_PAGE.showcaseMedia,
-            sanityImage: doc.showcaseImage,
-            alt: doc.showcaseImage.alt || SEED_HOME_PAGE.showcaseMedia.alt,
-          }
-        : SEED_HOME_PAGE.showcaseMedia,
+      ...merged,
+      avatars: normalizeHomeAvatars(doc.avatars),
+      erpMonthlyRevenue: pickArray<RevenueMonthPoint>(
+        doc.erpMonthlyRevenue,
+        SEED_HOME_PAGE.erpMonthlyRevenue,
+      ),
+      posChannels: pickArray<AlertChannelItem>(doc.posChannels, SEED_HOME_PAGE.posChannels),
+      floorFeed: normalizeHomeFloorFeed(doc.floorFeed),
+      testimonialQuote: pickString(doc.testimonial?.quote, merged.testimonialQuote),
+      testimonialAuthor: pickString(doc.testimonial?.authorName, merged.testimonialAuthor),
+      testimonialRole: pickString(doc.testimonial?.authorRole, merged.testimonialRole),
+      testimonialMedia: mergeMediaSource(doc.testimonial?.avatar, SEED_HOME_PAGE.testimonialMedia),
+      showcaseMedia: mergeMediaSource(doc.showcaseImage, SEED_HOME_PAGE.showcaseMedia),
       seo: normalizeSeoFields(doc.seo, SEED_HOME_PAGE.seo),
     };
   } catch {
@@ -696,30 +914,111 @@ export async function fetchWorkforcePage(): Promise<WorkforcePageData> {
     if (!doc) {
       return SEED_WORKFORCE_PAGE;
     }
+    const merged = mergeWithSeed(SEED_WORKFORCE_PAGE, doc);
     return {
-      ...SEED_WORKFORCE_PAGE,
-      ...doc,
+      ...merged,
       features: normalizeWorkforceFeatures(doc.features),
       checklistTemplates: normalizeWorkforceChecklist(doc.checklistTemplates),
-      proofMedia: doc.proofAvatar
-        ? {
-            ...SEED_WORKFORCE_PAGE.proofMedia,
-            sanityImage: doc.proofAvatar,
-            alt: doc.proofAvatar.alt || SEED_WORKFORCE_PAGE.proofMedia.alt,
-          }
-        : SEED_WORKFORCE_PAGE.proofMedia,
-      showcaseMedia: doc.showcaseImage
-        ? {
-            ...SEED_WORKFORCE_PAGE.showcaseMedia,
-            sanityImage: doc.showcaseImage,
-            alt: doc.showcaseImage.alt || SEED_WORKFORCE_PAGE.showcaseMedia.alt,
-          }
-        : SEED_WORKFORCE_PAGE.showcaseMedia,
+      proofMedia: mergeMediaSource(doc.proofAvatar, SEED_WORKFORCE_PAGE.proofMedia),
+      showcaseMedia: mergeMediaSource(doc.showcaseImage, SEED_WORKFORCE_PAGE.showcaseMedia),
       seo: normalizeSeoFields(doc.seo, SEED_WORKFORCE_PAGE.seo),
     };
   } catch {
     return SEED_WORKFORCE_PAGE;
   }
+}
+
+async function fetchSingletonPage<T extends {seo?: SanitySeoFields}>(
+  query: string,
+  seed: T,
+  transform?: (doc: Record<string, unknown>, merged: T) => T,
+): Promise<T> {
+  const client = getSanityReadClient();
+  if (!client) {
+    return seed;
+  }
+  try {
+    const doc = await client.fetch<Record<string, unknown> | null>(query);
+    if (!doc) {
+      return seed;
+    }
+    const merged = mergeWithSeed(seed, doc);
+    const result: T = {
+      ...merged,
+      seo: normalizeSeoFields(doc.seo as SanitySeoFields | null | undefined, seed.seo),
+    };
+    return transform ? transform(doc, result) : result;
+  } catch {
+    return seed;
+  }
+}
+
+export function fetchSolutionsPage(): Promise<SolutionsPageData> {
+  return fetchSingletonPage(SOLUTIONS_PAGE_QUERY, SEED_SOLUTIONS_PAGE, (doc, merged) => ({
+    ...merged,
+    fieldOpsMedia: mergeMediaSource(
+      doc.fieldOpsImage as SanityImageAsset | null | undefined,
+      SEED_SOLUTIONS_PAGE.fieldOpsMedia,
+    ),
+  }));
+}
+
+export function fetchIndustriesPage(): Promise<IndustriesPageData> {
+  return fetchSingletonPage(INDUSTRIES_PAGE_QUERY, SEED_INDUSTRIES_PAGE);
+}
+
+export function fetchIntegrationsPage(): Promise<IntegrationsPageData> {
+  return fetchSingletonPage(INTEGRATIONS_PAGE_QUERY, SEED_INTEGRATIONS_PAGE);
+}
+
+export function fetchPricingPage(): Promise<PricingPageData> {
+  return fetchSingletonPage(PRICING_PAGE_QUERY, SEED_PRICING_PAGE);
+}
+
+export function fetchErpPage(): Promise<ErpPageData> {
+  return fetchSingletonPage(ERP_PAGE_QUERY, SEED_ERP_PAGE);
+}
+
+export function fetchPosPage(): Promise<PosPageData> {
+  return fetchSingletonPage(POS_PAGE_QUERY, SEED_POS_PAGE, (doc, merged) => ({
+    ...merged,
+    quoteMedia: mergeMediaSource(
+      doc.quoteAvatar as SanityImageAsset | null | undefined,
+      SEED_POS_PAGE.quoteMedia,
+    ),
+    showcaseMedia: mergeMediaSource(
+      doc.showcaseImage as SanityImageAsset | null | undefined,
+      SEED_POS_PAGE.showcaseMedia,
+    ),
+  }));
+}
+
+export function fetchProductionPage(): Promise<ProductionPageData> {
+  return fetchSingletonPage(PRODUCTION_PAGE_QUERY, SEED_PRODUCTION_PAGE, (doc, merged) => ({
+    ...merged,
+    quoteMedia: mergeMediaSource(
+      doc.quoteAvatar as SanityImageAsset | null | undefined,
+      SEED_PRODUCTION_PAGE.quoteMedia,
+    ),
+  }));
+}
+
+export function fetchBlogsPage(): Promise<BlogsPageData> {
+  return fetchSingletonPage(BLOGS_PAGE_QUERY, SEED_BLOGS_PAGE);
+}
+
+export function fetchDemoPage(): Promise<DemoPageData> {
+  return fetchSingletonPage(DEMO_PAGE_QUERY, SEED_DEMO_PAGE, (doc, merged) => ({
+    ...merged,
+    contactMedia: mergeMediaSource(
+      doc.contactAvatar as SanityImageAsset | null | undefined,
+      SEED_DEMO_PAGE.contactMedia,
+    ),
+  }));
+}
+
+export function fetchDownloadsPage(): Promise<DownloadsPageData> {
+  return fetchSingletonPage(DOWNLOADS_PAGE_QUERY, SEED_DOWNLOADS_PAGE);
 }
 
 function normalizeSolutionDoc(doc: Partial<SolutionModuleItem>, index: number): SolutionModuleItem {
@@ -842,10 +1141,13 @@ export async function fetchIndustryBySlug(slug: string): Promise<IndustryProfile
   }
 }
 
-export async function fetchIndustrySlugs(): Promise<Array<{slug: string; publishedAt?: string}>> {
+export async function fetchIndustrySlugs(): Promise<
+  Array<{slug: string; publishedAt?: string; noIndex?: boolean}>
+> {
   const seedSlugs = SEED_INDUSTRIES.map((ind) => ({
     slug: ind.slug,
     publishedAt: ind.publishedAt,
+    noIndex: ind.seo?.noIndex,
   }));
   const client = getSanityReadClient();
   if (!client) {
@@ -853,15 +1155,20 @@ export async function fetchIndustrySlugs(): Promise<Array<{slug: string; publish
   }
   try {
     const docs =
-      await client.fetch<Array<{slug?: string; publishedAt?: string}>>(INDUSTRY_SLUGS_QUERY);
+      await client.fetch<Array<{slug?: string; publishedAt?: string; noIndex?: boolean}>>(
+        INDUSTRY_SLUGS_QUERY,
+      );
     if (!Array.isArray(docs) || docs.length === 0) {
       return seedSlugs;
     }
     const normalized = docs
-      .filter((item): item is {slug: string; publishedAt?: string} => Boolean(item?.slug))
+      .filter((item): item is {slug: string; publishedAt?: string; noIndex?: boolean} =>
+        Boolean(item?.slug),
+      )
       .map((item) => ({
         slug: item.slug,
         publishedAt: item.publishedAt ? item.publishedAt.slice(0, 10) : undefined,
+        noIndex: Boolean(item.noIndex),
       }));
     return normalized.length ? normalized : seedSlugs;
   } catch {
@@ -959,25 +1266,34 @@ export async function fetchBlogPostBySlug(slug: string): Promise<BlogPostItem | 
   }
 }
 
-export async function fetchBlogSlugs(): Promise<Array<{slug: string; publishedAt?: string}>> {
+export async function fetchBlogSlugs(): Promise<
+  Array<{slug: string; publishedAt?: string; noIndex?: boolean}>
+> {
   const seedSlugs = SEED_BLOG_POSTS.map((post) => ({
     slug: post.slug,
     publishedAt: post.publishedAt,
+    noIndex: post.seo?.noIndex,
   }));
   const client = getSanityReadClient();
   if (!client) {
     return seedSlugs;
   }
   try {
-    const docs = await client.fetch<Array<{slug?: string; publishedAt?: string}>>(BLOG_SLUGS_QUERY);
+    const docs =
+      await client.fetch<Array<{slug?: string; publishedAt?: string; noIndex?: boolean}>>(
+        BLOG_SLUGS_QUERY,
+      );
     if (!Array.isArray(docs) || docs.length === 0) {
       return seedSlugs;
     }
     const normalized = docs
-      .filter((item): item is {slug: string; publishedAt?: string} => Boolean(item?.slug))
+      .filter((item): item is {slug: string; publishedAt?: string; noIndex?: boolean} =>
+        Boolean(item?.slug),
+      )
       .map((item) => ({
         slug: item.slug,
         publishedAt: item.publishedAt ? item.publishedAt.slice(0, 10) : undefined,
+        noIndex: Boolean(item.noIndex),
       }));
     return normalized.length ? normalized : seedSlugs;
   } catch {

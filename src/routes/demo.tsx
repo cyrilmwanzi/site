@@ -6,23 +6,24 @@ import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
 import {identifyUser, trackEvent} from '@/lib/posthog';
 import {captureException} from '@/lib/sentry';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
-import {SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
+import {SEED_DEMO_PAGE, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getDemoPageFn, submitDemoLeadFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/demo')({
   loader: () => getDemoPageFn(),
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    const page = loaderData?.page ?? SEED_DEMO_PAGE;
     return mergeRouteSeo({
-      sanitySeo: loaderData?.seo,
+      sanitySeo: loaderData?.seo ?? page.seo,
       settings,
       fallbackTitle: 'Book a Live Demo — Scace Solutions Engineers',
       fallbackDescription:
         'Book a tailored 25-minute Scace walkthrough with our Nairobi solutions engineers for Scace POS, Production BOMs, Workforce Android, and KRA eTIMS.',
       path: '/demo',
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -36,37 +37,31 @@ export const Route = createFileRoute('/demo')({
   component: DemoPage,
 });
 
-const MODULE_OPTIONS = [
-  'Scace POS & M-Pesa STK',
-  'Scace Production & BOMs',
-  'Workforce Android',
-  'Replenishment & Supplier POs',
-  'KRA eTIMS & Accounting Sync',
-  'Scace Auth & Branch Governance',
-] as const;
-
-const INDUSTRY_OPTIONS = [
-  'Bakery & Patisserie',
-  'Restaurant, Café & Quick Service',
-  'Retail Chain & Mini-Mart',
-  'Food Processing & Manufacturing',
-  'Wholesale & Multi-Depot Distribution',
-] as const;
-
 function DemoPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_DEMO_PAGE;
   const submitLead = useServerFn(submitDemoLeadFn);
+
+  const moduleOptions =
+    page.moduleOptions.length > 0 ? page.moduleOptions : SEED_DEMO_PAGE.moduleOptions;
+  const industryOptions =
+    page.industryOptions.length > 0 ? page.industryOptions : SEED_DEMO_PAGE.industryOptions;
+  const branchCountOptions =
+    page.branchCountOptions.length > 0
+      ? page.branchCountOptions
+      : SEED_DEMO_PAGE.branchCountOptions;
 
   const [fullName, setFullName] = useState('');
   const [workEmail, setWorkEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
-  const [branchCount, setBranchCount] = useState('3 – 10 locations');
-  const [industryFocus, setIndustryFocus] = useState<string>(INDUSTRY_OPTIONS[0]);
-  const [selectedModules, setSelectedModules] = useState<string[]>([
-    'Scace POS & M-Pesa STK',
-    'Scace Production & BOMs',
-  ]);
+  const [branchCount, setBranchCount] = useState(
+    branchCountOptions[1] ?? branchCountOptions[0] ?? '3 – 10 locations',
+  );
+  const [industryFocus, setIndustryFocus] = useState<string>(
+    industryOptions[0] ?? 'Bakery & Patisserie',
+  );
+  const [selectedModules, setSelectedModules] = useState<string[]>(() => moduleOptions.slice(0, 2));
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
@@ -118,6 +113,10 @@ function DemoPage() {
           selectedModules,
         },
       });
+      if (!result.ok) {
+        setErrorMessage(result.error || page.errorMessage);
+        return;
+      }
       setConfirmation({
         leadId: result.leadId,
         persistedToSanity: result.persistedToSanity,
@@ -140,7 +139,7 @@ function DemoPage() {
         scope: 'demo_form_submission',
         companyName: companyName.trim(),
       });
-      setErrorMessage('Unable to submit right now. Please verify your details and try again.');
+      setErrorMessage(page.errorMessage);
     } finally {
       setSubmitting(false);
     }
@@ -156,59 +155,48 @@ function DemoPage() {
         <div className="flex flex-col gap-6 pt-2 lg:col-span-5">
           <div className="font-label text-label-sm text-brand-forest inline-flex items-center gap-1.5 font-semibold uppercase">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>BOOK A WALKTHROUGH</span>
+            <span>{page.heroEyebrow}</span>
           </div>
 
           <h1 className="font-headline text-headline-lg text-brand-ink text-balance">
-            See how Scace fits your{' '}
+            {page.heroHeadlinePrefix}{' '}
             <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-              exact
+              {page.heroHeadlineAccent}
             </span>{' '}
-            workflow
+            {page.heroHeadlineSuffix}
           </h1>
 
           <p className="font-body text-body-md text-brand-ink-muted text-pretty">
-            Schedule a tailored 25-minute session with our Nairobi solutions engineers. Every
-            workspace includes Scace&apos;s core multi-branch stock ledger by default—we&apos;ll map
-            your POS registers, production BOMs, and shift rosters live.
+            {page.heroDescription}
           </p>
 
           <div className="bg-brand-surface border-brand-border flex flex-col gap-2.5 rounded-md border p-5">
             <span className="font-label text-label-sm text-brand-forest uppercase">
-              WHAT WE&apos;LL COVER
+              {page.agendaHeading}
             </span>
-            <div className="font-body text-body-sm text-brand-ink flex items-center gap-2">
-              <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Included Core Ledger: branch transfers &amp; supplier POs</span>
-            </div>
-            <div className="font-body text-body-sm text-brand-ink flex items-center gap-2">
-              <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>M-Pesa STK Push &amp; KRA eTIMS counter checkout</span>
-            </div>
-            <div className="font-body text-body-sm text-brand-ink flex items-center gap-2">
-              <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Industry recipe BOMs &amp; Workforce Android shifts</span>
-            </div>
+            {page.agendaBullets.map((bullet) => (
+              <div
+                key={bullet}
+                className="font-body text-body-sm text-brand-ink flex items-center gap-2"
+              >
+                <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{bullet}</span>
+              </div>
+            ))}
           </div>
 
           <div className="bg-brand-surface border-brand-border flex flex-col gap-3 rounded-md border p-5">
             <div className="flex items-center gap-3">
               <OptimizedImage
-                media={{
-                  fallbackKey: 'marcusAvatar',
-                  fallbackInitials: 'MV',
-                  alt: 'Marcus Vance, Solutions Lead East Africa',
-                }}
+                media={page.contactMedia}
                 width={80}
                 height={80}
                 className="border-brand-border h-10 w-10 rounded-full border object-cover"
                 fallbackClassName="w-10 h-10 rounded-full border border-brand-border text-label-sm"
               />
               <div>
-                <p className="font-title text-title-md text-brand-ink">Marcus Vance</p>
-                <p className="font-body text-body-sm text-brand-ink-muted">
-                  Solutions Lead · East Africa
-                </p>
+                <p className="font-title text-title-md text-brand-ink">{page.contactName}</p>
+                <p className="font-body text-body-sm text-brand-ink-muted">{page.contactRole}</p>
               </div>
             </div>
             <p className="text-mono-sm text-brand-ink-muted font-mono tabular-nums">
@@ -223,15 +211,18 @@ function DemoPage() {
           noValidate
           className="bg-brand-surface border-brand-border flex flex-col gap-5 rounded-lg border p-6 sm:p-8 lg:col-span-7"
         >
-          <h2 className="font-headline text-headline-sm text-brand-ink">
-            Request a Personalized Demo
-          </h2>
+          <div className="flex flex-col gap-1">
+            <h2 className="font-headline text-headline-sm text-brand-ink">{page.formHeading}</h2>
+            {page.formSubheading && (
+              <p className="font-body text-body-sm text-brand-ink-muted">{page.formSubheading}</p>
+            )}
+          </div>
 
           {confirmation && (
             <output className="border-success bg-success-container text-on-success-container flex items-center gap-2 rounded-sm border px-4 py-3">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="font-label text-label-md">
-                Demo request received! We&apos;ve sent calendar options to {workEmail}.
+                {page.successTitle} {page.successMessage} ({workEmail})
               </span>
             </output>
           )}
@@ -301,9 +292,11 @@ function DemoPage() {
                 onChange={(e) => setBranchCount(e.target.value)}
                 className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
               >
-                <option value="1 – 2 locations">1 – 2 locations</option>
-                <option value="3 – 10 locations">3 – 10 locations</option>
-                <option value="10+ locations">10+ locations</option>
+                {branchCountOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -318,7 +311,7 @@ function DemoPage() {
               onChange={(e) => setIndustryFocus(e.target.value)}
               className="border-brand-border bg-brand-surface font-body text-body-md text-brand-ink focus:border-brand-forest min-h-[44px] w-full rounded-sm border px-3.5 py-2.5 focus:ring-0"
             >
-              {INDUSTRY_OPTIONS.map((industry) => (
+              {industryOptions.map((industry) => (
                 <option key={industry} value={industry}>
                   {industry}
                 </option>
@@ -336,7 +329,7 @@ function DemoPage() {
               </span>
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {MODULE_OPTIONS.map((mod) => {
+              {moduleOptions.map((mod) => {
                 const checked = selectedModules.includes(mod);
                 return (
                   <label
@@ -361,7 +354,7 @@ function DemoPage() {
             disabled={submitting}
             className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg mt-2 min-h-[48px] w-full rounded-sm py-3 transition-colors duration-150 disabled:opacity-60"
           >
-            {submitting ? 'Booking Demo...' : 'Book Live Demo'}
+            {submitting ? 'Booking Demo...' : page.submitButtonLabel}
           </button>
         </form>
       </div>

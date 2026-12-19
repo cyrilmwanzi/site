@@ -4,9 +4,10 @@ import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
 import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
+import {SmartLink} from '@/components/SmartLink';
 import {SiteLayout} from '@/components/SiteLayout';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
-import {SEED_BLOG_POSTS, SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
+import {SEED_BLOG_POSTS, SEED_BLOGS_PAGE, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getBlogsPageFn} from '@/server/cms.functions';
 import {trackEvent} from '@/lib/posthog';
 
@@ -14,15 +15,16 @@ export const Route = createFileRoute('/blogs/')({
   loader: () => getBlogsPageFn(),
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+    const page = loaderData?.page ?? SEED_BLOGS_PAGE;
     return mergeRouteSeo({
-      sanitySeo: loaderData?.seo,
+      sanitySeo: loaderData?.seo ?? page.seo,
       settings,
       fallbackTitle: 'Operations Playbooks & Engineering Blog — Scace',
       fallbackDescription:
         'Field playbooks on M-Pesa Daraja reconciliation, KRA eTIMS compliance, multi-branch stock transfers, bakery BOMs, and Android workforce operations.',
       path: '/blogs',
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -59,6 +61,7 @@ function formatPublishedDate(isoDate: string): string {
 function BlogsIndexPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_BLOGS_PAGE;
   const posts = Array.isArray(loaderData?.posts) ? loaderData.posts : SEED_BLOG_POSTS;
 
   const [selectedCategory, setSelectedCategory] = useState<(typeof BLOG_CATEGORIES)[number]>('All');
@@ -102,18 +105,17 @@ function BlogsIndexPage() {
         >
           <div className="text-mono-sm text-brand-forest inline-flex items-center gap-2 font-mono uppercase">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>SCACE JOURNAL · OPERATIONS &amp; ENGINEERING</span>
+            <span>{page.heroEyebrow}</span>
           </div>
           <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-ink max-w-[720px] text-balance">
-            Field playbooks for{' '}
+            {page.heroHeadlinePrefix}{' '}
             <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-              modern
+              {page.heroHeadlineAccent}
             </span>{' '}
-            multi-branch teams
+            {page.heroHeadlineSuffix}
           </h1>
           <p className="font-body text-body-md text-brand-ink-muted max-w-[580px] text-pretty">
-            Practical guides from East African retail operators and Scace engineers on M-Pesa
-            reconciliation, eTIMS tax signing, recipe BOMs, and Android floor workflows.
+            {page.heroDescription}
           </p>
         </RevealBlock>
       </section>
@@ -162,7 +164,7 @@ function BlogsIndexPage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search playbooks..."
+                placeholder={page.searchPlaceholder}
                 aria-label="Search blog articles"
                 className="border-brand-border bg-brand-surface font-body text-body-sm text-brand-ink focus:border-brand-forest w-full rounded-sm border py-2 pr-3.5 pl-9 focus:ring-0"
               />
@@ -249,9 +251,7 @@ function BlogsIndexPage() {
               transition={{duration: 0.2, ease: SCACE_EASE}}
               className="bg-brand-surface-sage border-brand-border flex flex-col items-center gap-3 rounded-lg border p-10 text-center"
             >
-              <p className="font-title text-title-md text-brand-ink">
-                No articles matched your current filters.
-              </p>
+              <p className="font-title text-title-md text-brand-ink">{page.emptyStateMessage}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -260,7 +260,7 @@ function BlogsIndexPage() {
                 }}
                 className="bg-brand-forest text-brand-surface font-label text-label-md rounded-sm px-4 py-2 transition-transform duration-150 active:scale-[0.98]"
               >
-                Reset Blog Filters
+                {page.resetButtonLabel}
               </button>
             </motion.div>
           ) : (
@@ -350,29 +350,28 @@ function BlogsIndexPage() {
           <div className="bg-brand-forest-deep text-brand-on-dark flex flex-col items-start justify-between gap-6 rounded-xl p-6 sm:p-8 md:flex-row md:items-center">
             <div className="flex flex-col gap-1.5">
               <span className="text-mono-sm text-brand-lime font-mono uppercase">
-                LIVE OPERATIONS WALKTHROUGH
+                {page.ctaEyebrow}
               </span>
               <h2 className="font-headline text-headline-md text-brand-on-dark text-balance">
-                Want to see these workflows running across your branches?
+                {page.ctaHeadline}
               </h2>
               <p className="font-body text-body-sm text-brand-on-dark-muted max-w-[540px]">
-                Book a 25-minute technical walkthrough with our Kenyan team or explore how each
-                Scace module fits your floor.
+                {page.ctaDescription}
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <Link
-                to="/demo"
+              <SmartLink
+                href={page.ctaPrimaryTo}
                 className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md rounded-sm px-5 py-2.5 whitespace-nowrap transition-colors"
               >
-                Schedule Live Demo
-              </Link>
-              <Link
-                to="/solutions"
+                {page.ctaPrimaryLabel}
+              </SmartLink>
+              <SmartLink
+                href={page.ctaSecondaryTo}
                 className="border-brand-border-dark bg-brand-forest-surface text-brand-on-dark hover:bg-brand-forest font-label text-label-md rounded-sm border px-5 py-2.5 whitespace-nowrap transition-colors"
               >
-                Explore Suite
-              </Link>
+                {page.ctaSecondaryLabel}
+              </SmartLink>
             </div>
           </div>
         </div>

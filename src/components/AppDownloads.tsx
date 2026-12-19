@@ -84,10 +84,14 @@ export function AndroidReleaseCard({
   android,
   releasesUrl,
   sourcePage,
+  title = 'Scace Android App',
+  description = 'Run mobile POS checkouts, branch stock transfers, biometric shift clock-ins, and guided floor checklists on Android tablets and handhelds—with offline queue sync built in.',
 }: {
   android: AndroidAppRelease;
   releasesUrl: string;
   sourcePage: string;
+  title?: string;
+  description?: string;
 }) {
   const {apk} = android;
 
@@ -100,7 +104,7 @@ export function AndroidReleaseCard({
               <Smartphone className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-headline text-headline-sm text-brand-ink">Scace Android App</h3>
+              <h3 className="font-headline text-headline-sm text-brand-ink">{title}</h3>
               <p className="text-brand-ink-muted font-mono text-xs tabular-nums">
                 {android.tagName} · {apk.sizeLabel} · {formatReleaseDate(android.publishedAt)}
               </p>
@@ -118,8 +122,7 @@ export function AndroidReleaseCard({
         </div>
 
         <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed text-pretty">
-          Run mobile POS checkouts, branch stock transfers, biometric shift clock-ins, and guided
-          floor checklists on Android tablets and handhelds—with offline queue sync built in.
+          {description}
         </p>
 
         <div className="bg-brand-surface-sage border-brand-border flex flex-col gap-2 rounded-md border p-4">
@@ -225,10 +228,14 @@ export function PosReleaseCard({
   pos,
   releasesUrl,
   sourcePage,
+  title = 'Scace POS Desktop App',
+  description = 'Native desktop counter register with local SQLite offline resilience, USB/network thermal printer support, M-Pesa Daraja STK Push, and direct KRA eTIMS CU fiscal signing.',
 }: {
   pos: PosAppRelease;
   releasesUrl: string;
   sourcePage: string;
+  title?: string;
+  description?: string;
 }) {
   const detectedHint = useSyncExternalStore(
     subscribeNoop,
@@ -257,9 +264,7 @@ export function PosReleaseCard({
               <Monitor className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-headline text-headline-sm text-brand-ink">
-                Scace POS Desktop App
-              </h3>
+              <h3 className="font-headline text-headline-sm text-brand-ink">{title}</h3>
               <p className="text-brand-ink-muted font-mono text-xs tabular-nums">
                 Release {pos.tagName} · POS v{pos.appVersion} · {formatReleaseDate(pos.publishedAt)}
               </p>
@@ -277,8 +282,7 @@ export function PosReleaseCard({
         </div>
 
         <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed text-pretty">
-          Native desktop counter register with local SQLite offline resilience, USB/network thermal
-          printer support, M-Pesa Daraja STK Push, and direct KRA eTIMS CU fiscal signing.
+          {description}
         </p>
 
         {/* Platform Switcher Tabs */}

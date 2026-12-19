@@ -3,7 +3,7 @@ import {ArrowLeft, ArrowRight, CheckCircle2} from 'lucide-react';
 import {OptimizedImage} from '@/components/OptimizedImage';
 import {SiteLayout} from '@/components/SiteLayout';
 import {buildBreadcrumbJsonLd, mergeRouteSeo} from '@/lib/seo';
-import {SEED_BLOG_POSTS, SEED_SITE_SETTINGS} from '@/sanity/seed';
+import {SEED_BLOG_POSTS, SEED_BLOGS_PAGE, SEED_SITE_SETTINGS} from '@/sanity/seed';
 import {getBlogPostPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/blogs/$slug')({
@@ -76,6 +76,7 @@ function formatArticleDate(isoDate: string): string {
 function BlogPostDetailPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_BLOGS_PAGE;
   const post = loaderData?.post ?? null;
   const relatedPosts = Array.isArray(loaderData?.relatedPosts)
     ? loaderData.relatedPosts
@@ -87,21 +88,20 @@ function BlogPostDetailPage() {
         <section className="bg-brand-surface-sage hero-grid flex flex-1 items-center justify-center px-4 py-16 sm:px-8">
           <div className="bg-brand-surface border-brand-border flex w-full max-w-lg flex-col items-center gap-4 rounded-lg border p-8 text-center">
             <span className="text-mono-sm text-brand-forest font-mono uppercase">
-              ARTICLE NOT FOUND
+              {page.detailNotFoundEyebrow}
             </span>
             <h1 className="font-headline text-headline-md text-brand-ink">
-              We couldn&apos;t find that Scace article
+              {page.detailNotFoundTitle}
             </h1>
             <p className="font-body text-body-sm text-brand-ink-muted">
-              It may have moved or been archived in Sanity Studio. Browse all published operations
-              playbooks instead.
+              {page.detailNotFoundDescription}
             </p>
             <Link
               to="/blogs"
               className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex items-center gap-1.5 rounded-sm px-5 py-2.5"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to Blogs</span>
+              <span>{page.detailBackLabel}</span>
             </Link>
           </div>
         </section>
@@ -122,7 +122,7 @@ function BlogPostDetailPage() {
             className="font-label text-label-md text-brand-forest inline-flex items-center gap-1.5 self-start hover:underline"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>All Operations Playbooks</span>
+            <span>{page.detailBackLabel}</span>
           </Link>
 
           <div className="text-mono-sm text-brand-forest flex flex-wrap items-center gap-2 font-mono uppercase tabular-nums">
@@ -173,7 +173,7 @@ function BlogPostDetailPage() {
           {takeaways.length > 0 && (
             <div className="bg-brand-surface-sage border-brand-border flex flex-col gap-3 rounded-lg border p-6">
               <span className="text-mono-sm text-brand-forest font-mono uppercase">
-                KEY OPERATIONAL TAKEAWAYS
+                {page.detailTakeawaysLabel}
               </span>
               <ul className="flex flex-col gap-2.5">
                 {takeaways.map((point) => (
@@ -214,12 +214,14 @@ function BlogPostDetailPage() {
           {relatedPosts.length > 0 && (
             <div className="border-brand-border flex flex-col gap-5 border-t pt-8">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-headline text-headline-sm text-brand-ink">Continue Reading</h2>
+                <h2 className="font-headline text-headline-sm text-brand-ink">
+                  {page.detailContinueLabel}
+                </h2>
                 <Link
                   to="/blogs"
                   className="font-label text-label-md text-brand-forest hover:underline"
                 >
-                  View all articles →
+                  {page.detailViewAllLabel}
                 </Link>
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

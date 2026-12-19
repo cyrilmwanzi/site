@@ -12,11 +12,17 @@ import {AnimatePresence, motion} from 'motion/react';
 import {useMemo, useState} from 'react';
 import {RevealBlock, SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
+import {SmartLink} from '@/components/SmartLink';
 import {SiteLayout} from '@/components/SiteLayout';
 import {trackEvent, trackNavigationClick} from '@/lib/posthog';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
 import type {SolutionCategory} from '@/lib/types';
-import {SEED_HOME_PAGE, SEED_INDUSTRIES, SEED_SITE_SETTINGS, SEED_SOLUTIONS} from '@/sanity/seed';
+import {
+  SEED_INDUSTRIES,
+  SEED_SITE_SETTINGS,
+  SEED_SOLUTIONS,
+  SEED_SOLUTIONS_PAGE,
+} from '@/sanity/seed';
 import {getSolutionsPageFn} from '@/server/cms.functions';
 
 export const Route = createFileRoute('/solutions')({
@@ -24,7 +30,7 @@ export const Route = createFileRoute('/solutions')({
   head: ({loaderData}) => {
     const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
     return mergeRouteSeo({
-      sanitySeo: loaderData?.seo,
+      sanitySeo: loaderData?.seo ?? loaderData?.page?.seo,
       settings,
       fallbackTitle: 'Solutions — Scace Modular Apps & Built-In Core Ledger',
       fallbackDescription:
@@ -38,7 +44,7 @@ export const Route = createFileRoute('/solutions')({
         'KRA eTIMS',
       ],
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -59,28 +65,11 @@ const CATEGORY_TABS: Array<'All Options' | SolutionCategory> = [
   'People & Compliance',
 ];
 
-const BUILT_IN_PILLARS = [
-  {
-    title: 'Multi-Branch Stock Transfers',
-    detail: 'Two-step dispatch reserve and destination QC sign-off across warehouses and stores.',
-  },
-  {
-    title: 'Ksh Weighted-Average Ledger',
-    detail: 'Live stock valuation, margin tracking, and automated COGS posting on every movement.',
-  },
-  {
-    title: 'Supplier Payables & GRNs',
-    detail: 'Match supplier invoices cleanly against received quantities and short-shipment logs.',
-  },
-  {
-    title: 'POS & Printer Fleet Registry',
-    detail: 'Enroll branch Android terminals, receipt printers, and eTIMS control units centrally.',
-  },
-];
-
 function SolutionsPage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
+  const page = loaderData?.page ?? SEED_SOLUTIONS_PAGE;
+  const hidden = page.hiddenSections ?? {};
   const modules = Array.isArray(loaderData?.modules) ? loaderData.modules : SEED_SOLUTIONS;
   const industries = Array.isArray(loaderData?.industries)
     ? loaderData.industries
@@ -105,7 +94,7 @@ function SolutionsPage() {
           <RevealBlock immediate className="flex flex-col gap-5 lg:col-span-7">
             <div className="font-label text-label-sm text-brand-forest flex flex-wrap items-center gap-2 font-semibold tracking-wide uppercase">
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>SCACE MODULAR ARCHITECTURE</span>
+              <span>{page.heroEyebrow}</span>
               <span aria-hidden="true" className="text-brand-border-dark/40">
                 ·
               </span>
@@ -115,139 +104,148 @@ function SolutionsPage() {
             </div>
 
             <h1 className="font-headline text-headline-lg sm:text-display-lg text-brand-ink text-balance">
-              One core operations platform,{' '}
+              {page.heroHeadlinePrefix}{' '}
               <span className="decoration-brand-lime underline decoration-4 underline-offset-4">
-                six specialized
+                {page.heroHeadlineAccent}
               </span>{' '}
-              workflows
+              {page.heroHeadlineSuffix}
             </h1>
 
             <p className="font-body text-body-md text-brand-ink-muted max-w-[58ch] leading-relaxed text-pretty">
-              Unlike legacy software where stock, POS, and production require fragile ERP
-              connectors, Scace IS your central operations ledger. Turn on the exact front-of-house,
-              manufacturing, tax, and workforce options your branches need—everything writes to the
-              same real-time data model.
+              {page.heroDescription}
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-              <Link
-                to="/demo"
-                onClick={() =>
-                  trackNavigationClick({
-                    label: 'Schedule Walkthrough',
-                    destination: '/demo',
-                    area: 'hero',
-                  })
-                }
-                className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-6 py-3 whitespace-nowrap transition-colors"
-              >
-                <span>Schedule Live Walkthrough</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/industries"
-                onClick={() =>
-                  trackNavigationClick({
-                    label: 'Explore Industry Playbooks',
-                    destination: '/industries',
-                    area: 'hero',
-                  })
-                }
-                className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg inline-flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-colors"
-              >
-                Browse Industry Playbooks
-              </Link>
+              {page.primaryCtaLabel && page.primaryCtaTo && (
+                <SmartLink
+                  href={page.primaryCtaTo}
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: page.primaryCtaLabel,
+                      destination: page.primaryCtaTo,
+                      area: 'hero',
+                    })
+                  }
+                  className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-lg inline-flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-6 py-3 whitespace-nowrap transition-colors"
+                >
+                  <span>{page.primaryCtaLabel}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </SmartLink>
+              )}
+              {page.secondaryCtaLabel && page.secondaryCtaTo && (
+                <SmartLink
+                  href={page.secondaryCtaTo}
+                  onClick={() =>
+                    trackNavigationClick({
+                      label: page.secondaryCtaLabel,
+                      destination: page.secondaryCtaTo,
+                      area: 'hero',
+                    })
+                  }
+                  className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg inline-flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-colors"
+                >
+                  {page.secondaryCtaLabel}
+                </SmartLink>
+              )}
             </div>
           </RevealBlock>
 
           {/* Core Platform Foundation Architecture Card */}
-          <RevealBlock delay={0.05} immediate className="lg:col-span-5">
-            <div className="bg-brand-forest-deep text-brand-on-dark border-brand-border-dark flex flex-col gap-5 rounded-lg border p-6 shadow-sm sm:p-7">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-brand-lime font-mono text-xs font-semibold uppercase">
-                  BUILT-IN FOUNDATION
-                </span>
-                <span className="font-mono text-xs text-white/75 tabular-nums">
-                  Included in Every Plan
-                </span>
-              </div>
+          {!hidden.foundation && (
+            <RevealBlock delay={0.05} immediate className="lg:col-span-5">
+              <div className="bg-brand-forest-deep text-brand-on-dark border-brand-border-dark flex flex-col gap-5 rounded-lg border p-6 shadow-sm sm:p-7">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-brand-lime font-mono text-xs font-semibold uppercase">
+                    {page.foundationEyebrow}
+                  </span>
+                  <span className="font-mono text-xs text-white/75 tabular-nums">
+                    Included in Every Plan
+                  </span>
+                </div>
 
-              <div className="flex flex-col gap-1.5">
-                <h2 className="font-headline text-headline-sm text-white">
-                  Core Scace Operations Ledger
-                </h2>
-                <p className="font-body text-body-sm text-brand-on-dark-muted text-pretty">
-                  Not a paid add-on or external ERP integration—every Scace workspace ships with
-                  multi-branch inventory, supplier POs, and live Ksh accounting at its core.
-                </p>
-              </div>
-
-              <div className="border-brand-border-dark grid grid-cols-2 gap-3 border-y py-4">
-                <div>
-                  <p className="font-mono text-xs text-white/70">Sync Latency</p>
-                  <p className="font-headline text-headline-sm text-brand-lime tabular-nums">
-                    &lt; 250ms
+                <div className="flex flex-col gap-1.5">
+                  <h2 className="font-headline text-headline-sm text-white">
+                    {page.foundationHeadline}
+                  </h2>
+                  <p className="font-body text-body-sm text-brand-on-dark-muted text-pretty">
+                    {page.foundationDescription}
                   </p>
                 </div>
-                <div>
-                  <p className="font-mono text-xs text-white/70">Branches Synced</p>
-                  <p className="font-headline text-headline-sm text-white tabular-nums">
-                    Unlimited
-                  </p>
-                </div>
-              </div>
 
-              <Link
-                to="/erp"
-                onClick={() =>
-                  trackNavigationClick({
-                    label: 'Open Core Ledger Workspace',
-                    destination: '/erp',
-                    area: 'hero',
-                  })
-                }
-                className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 font-semibold whitespace-nowrap transition-colors"
-              >
-                <span>Open Core Ledger Workspace</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </RevealBlock>
+                <div className="border-brand-border-dark grid grid-cols-2 gap-3 border-y py-4">
+                  {page.foundationMetrics.map((metric, idx) => (
+                    <div key={metric.label}>
+                      <p className="font-mono text-xs text-white/70">{metric.label}</p>
+                      <p
+                        className={`font-headline text-headline-sm tabular-nums ${
+                          idx === 0 ? 'text-brand-lime' : 'text-white'
+                        }`}
+                      >
+                        {metric.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {page.foundationCtaLabel && page.foundationCtaTo && (
+                  <SmartLink
+                    href={page.foundationCtaTo}
+                    onClick={() =>
+                      trackNavigationClick({
+                        label: page.foundationCtaLabel,
+                        destination: page.foundationCtaTo,
+                        area: 'hero',
+                      })
+                    }
+                    className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-md inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 font-semibold whitespace-nowrap transition-colors"
+                  >
+                    <span>{page.foundationCtaLabel}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </SmartLink>
+                )}
+              </div>
+            </RevealBlock>
+          )}
         </div>
       </section>
 
       {/* Built-in Core Pillars Strip */}
-      <section className="bg-brand-surface border-brand-border border-b px-4 py-10 sm:px-8 lg:px-12">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <span className="font-label text-label-sm text-brand-forest font-semibold uppercase">
-                INCLUDED IN EVERY WORKSPACE
-              </span>
-              <h2 className="font-headline text-headline-md text-brand-ink mt-1">
-                Core inventory &amp; branch control comes standard
-              </h2>
-            </div>
-            <span className="text-mono-sm text-brand-ink-muted font-mono">
-              Zero ERP connector fees
-            </span>
-          </div>
-
-          <div className="border-brand-border bg-brand-surface-sage divide-brand-border grid grid-cols-1 divide-y overflow-hidden rounded-lg border sm:grid-cols-2 sm:divide-x sm:divide-y lg:grid-cols-4 lg:divide-y-0">
-            {BUILT_IN_PILLARS.map((pillar) => (
-              <div key={pillar.title} className="flex flex-col gap-2 p-5">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
-                  <h3 className="font-title text-title-md text-brand-ink">{pillar.title}</h3>
-                </div>
-                <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed">
-                  {pillar.detail}
-                </p>
+      {!hidden.foundation && page.builtInPillars.length > 0 && (
+        <section className="bg-brand-surface border-brand-border border-b px-4 py-10 sm:px-8 lg:px-12">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <span className="font-label text-label-sm text-brand-forest font-semibold uppercase">
+                  INCLUDED IN EVERY WORKSPACE
+                </span>
+                <h2 className="font-headline text-headline-md text-brand-ink mt-1">
+                  Core inventory &amp; branch control comes standard
+                </h2>
               </div>
-            ))}
+              <span className="text-mono-sm text-brand-ink-muted font-mono">
+                Zero ERP connector fees
+              </span>
+            </div>
+
+            <div className="border-brand-border bg-brand-surface-sage divide-brand-border grid grid-cols-1 divide-y overflow-hidden rounded-lg border sm:grid-cols-2 sm:divide-x sm:divide-y lg:grid-cols-4 lg:divide-y-0">
+              {page.builtInPillars.map((pillar) => (
+                <div key={pillar.id || pillar.title} className="flex flex-col gap-2 p-5">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck
+                      className="text-brand-forest h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-title text-title-md text-brand-ink">{pillar.title}</h3>
+                  </div>
+                  <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Interactive Modular Options Catalog */}
       <section className="bg-brand-surface px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
@@ -255,10 +253,10 @@ function SolutionsPage() {
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="flex flex-col gap-2">
               <span className="font-label text-label-sm text-brand-forest font-semibold uppercase">
-                CONFIGURABLE SCACE OPTIONS ({visibleModules.length})
+                {page.catalogEyebrow} ({visibleModules.length})
               </span>
               <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink">
-                Choose the operational options your teams run daily
+                {page.catalogHeadline}
               </h2>
             </div>
 
@@ -405,8 +403,8 @@ function SolutionsPage() {
                       </p>
                     </div>
 
-                    {mod.ctaTo.startsWith('http') ? (
-                      <a
+                    {mod.ctaLabel && mod.ctaTo && (
+                      <SmartLink
                         href={mod.ctaTo}
                         onClick={() =>
                           trackNavigationClick({
@@ -423,26 +421,7 @@ function SolutionsPage() {
                       >
                         <span>{mod.ctaLabel}</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <Link
-                        to={mod.ctaTo as '/pos'}
-                        onClick={() =>
-                          trackNavigationClick({
-                            label: mod.ctaLabel,
-                            destination: mod.ctaTo,
-                            area: 'section',
-                          })
-                        }
-                        className={`font-label text-label-md mt-1 flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-4 py-2.5 whitespace-nowrap transition-colors ${
-                          mod.darkAccent
-                            ? 'bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-semibold'
-                            : 'bg-brand-forest text-brand-surface hover:bg-brand-forest-hover'
-                        }`}
-                      >
-                        <span>{mod.ctaLabel}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
+                      </SmartLink>
                     )}
                   </div>
                 </motion.article>
@@ -453,126 +432,141 @@ function SolutionsPage() {
       </section>
 
       {/* Industry Playbooks Showcase Band */}
-      <section className="bg-brand-surface-sage border-brand-border border-t px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="flex flex-col gap-2">
-              <span className="font-label text-label-sm text-brand-forest inline-flex items-center gap-1.5 font-semibold uppercase">
-                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>TAILORED INDUSTRY FIT</span>
-              </span>
-              <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink text-balance">
-                See how Scace runs inside your exact industry
-              </h2>
-            </div>
-            <Link
-              to="/industries"
-              onClick={() =>
-                trackNavigationClick({
-                  label: 'All Industry Playbooks',
-                  destination: '/industries',
-                  area: 'section',
-                })
-              }
-              className="text-brand-forest font-label text-label-md inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap hover:underline"
-            >
-              <span>Compare all 4 verticals</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {industries.map((industry) => (
-              <Link
-                key={industry.id}
-                to="/industries/$slug"
-                params={{slug: industry.slug}}
-                onClick={() =>
-                  trackNavigationClick({
-                    label: industry.name,
-                    destination: `/industries/${industry.slug}`,
-                    area: 'section',
-                  })
-                }
-                className="group bg-brand-surface border-brand-border hover:border-brand-forest flex flex-col justify-between gap-4 rounded-lg border p-5 transition-colors duration-150"
-              >
-                <div className="flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-mono-sm text-brand-forest font-mono uppercase">
-                      {industry.slug}
+      {(!hidden.industries || !hidden.fieldOps) && (
+        <section className="bg-brand-surface-sage border-brand-border border-t px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
+            {!hidden.industries && (
+              <>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                  <div className="flex flex-col gap-2">
+                    <span className="font-label text-label-sm text-brand-forest inline-flex items-center gap-1.5 font-semibold uppercase">
+                      <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{page.industriesEyebrow}</span>
                     </span>
-                    <Store className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
+                    <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink text-balance">
+                      {page.industriesHeadline}
+                    </h2>
                   </div>
-                  <h3 className="font-headline text-headline-sm text-brand-ink group-hover:text-brand-forest transition-colors">
-                    {industry.name}
-                  </h3>
-                  <p className="font-body text-body-sm text-brand-ink-muted line-clamp-3">
-                    {industry.summary}
-                  </p>
+                  {page.industriesCtaLabel && page.industriesCtaTo && (
+                    <SmartLink
+                      href={page.industriesCtaTo}
+                      onClick={() =>
+                        trackNavigationClick({
+                          label: page.industriesCtaLabel,
+                          destination: page.industriesCtaTo,
+                          area: 'section',
+                        })
+                      }
+                      className="text-brand-forest font-label text-label-md inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap hover:underline"
+                    >
+                      <span>{page.industriesCtaLabel}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </SmartLink>
+                  )}
                 </div>
 
-                <div className="border-brand-border/70 flex items-center justify-between border-t pt-3">
-                  <span className="text-brand-ink font-mono text-xs font-semibold tabular-nums">
-                    {industry.heroMetrics[0]?.value} {industry.heroMetrics[0]?.label}
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+                  {industries.map((industry) => (
+                    <Link
+                      key={industry.id}
+                      to="/industries/$slug"
+                      params={{slug: industry.slug}}
+                      onClick={() =>
+                        trackNavigationClick({
+                          label: industry.name,
+                          destination: `/industries/${industry.slug}`,
+                          area: 'section',
+                        })
+                      }
+                      className="group bg-brand-surface border-brand-border hover:border-brand-forest flex flex-col justify-between gap-4 rounded-lg border p-5 transition-colors duration-150"
+                    >
+                      <div className="flex flex-col gap-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-mono-sm text-brand-forest font-mono uppercase">
+                            {industry.slug}
+                          </span>
+                          <Store
+                            className="text-brand-forest h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <h3 className="font-headline text-headline-sm text-brand-ink group-hover:text-brand-forest transition-colors">
+                          {industry.name}
+                        </h3>
+                        <p className="font-body text-body-sm text-brand-ink-muted line-clamp-3">
+                          {industry.summary}
+                        </p>
+                      </div>
+
+                      <div className="border-brand-border/70 flex items-center justify-between border-t pt-3">
+                        <span className="text-brand-ink font-mono text-xs font-semibold tabular-nums">
+                          {industry.heroMetrics[0]?.value} {industry.heroMetrics[0]?.label}
+                        </span>
+                        <ArrowRight
+                          className="text-brand-forest h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Field Operations Visual Banner */}
+            {!hidden.fieldOps && (
+              <div className="bg-brand-surface border-brand-border grid grid-cols-1 items-stretch overflow-hidden rounded-lg border lg:grid-cols-12">
+                <div className="flex flex-col justify-center gap-3 p-6 sm:p-8 lg:col-span-6">
+                  <span className="text-mono-sm text-brand-forest inline-flex items-center gap-1.5 font-mono uppercase">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{page.fieldOpsEyebrow}</span>
                   </span>
-                  <ArrowRight
-                    className="text-brand-forest h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
+                  <h2 className="font-headline text-headline-md text-brand-ink">
+                    {page.fieldOpsHeadline}
+                  </h2>
+                  <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
+                    {page.fieldOpsDescription}
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    {page.fieldOpsPrimaryCtaLabel && page.fieldOpsPrimaryCtaTo && (
+                      <SmartLink
+                        href={page.fieldOpsPrimaryCtaTo}
+                        className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm px-5 py-2.5 whitespace-nowrap"
+                      >
+                        {page.fieldOpsPrimaryCtaLabel}
+                      </SmartLink>
+                    )}
+                    <Link
+                      to="/downloads"
+                      className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
+                    >
+                      Download Android &amp; POS Apps
+                    </Link>
+                    {page.fieldOpsSecondaryCtaLabel && page.fieldOpsSecondaryCtaTo && (
+                      <SmartLink
+                        href={page.fieldOpsSecondaryCtaTo}
+                        className="border-brand-border bg-brand-surface-sage text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
+                      >
+                        {page.fieldOpsSecondaryCtaLabel}
+                      </SmartLink>
+                    )}
+                  </div>
+                </div>
+                <div className="min-h-[240px] lg:col-span-6">
+                  <OptimizedImage
+                    media={page.fieldOpsMedia}
+                    width={960}
+                    height={540}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="h-full w-full object-cover"
+                    fallbackClassName="w-full h-full min-h-[240px] text-headline-md"
                   />
                 </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Field Operations Visual Banner */}
-          <div className="bg-brand-surface border-brand-border grid grid-cols-1 items-stretch overflow-hidden rounded-lg border lg:grid-cols-12">
-            <div className="flex flex-col justify-center gap-3 p-6 sm:p-8 lg:col-span-6">
-              <span className="text-mono-sm text-brand-forest inline-flex items-center gap-1.5 font-mono uppercase">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>IN THE FIELD · EAST AFRICA</span>
-              </span>
-              <h2 className="font-headline text-headline-md text-brand-ink">
-                Built for real counters, ovens, kitchens, and depots
-              </h2>
-              <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
-                Whether running morning sourdough bakes, evening restaurant service, or multi-till
-                retail queues in Westlands, Scace keeps stock counts, fiscal receipts, and shift
-                handoffs aligned automatically.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  to="/demo"
-                  className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm px-5 py-2.5 whitespace-nowrap"
-                >
-                  Book a Storefront Walkthrough
-                </Link>
-                <Link
-                  to="/downloads"
-                  className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
-                >
-                  Download Android &amp; POS Apps
-                </Link>
-                <a
-                  href="https://auth.scace.io/sign-up"
-                  className="border-brand-border bg-brand-surface-sage text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center rounded-sm border px-5 py-2.5 whitespace-nowrap"
-                >
-                  Start 14-Day Free Trial
-                </a>
               </div>
-            </div>
-            <div className="min-h-[240px] lg:col-span-6">
-              <OptimizedImage
-                media={SEED_HOME_PAGE.showcaseMedia}
-                width={960}
-                height={540}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="h-full w-full object-cover"
-                fallbackClassName="w-full h-full min-h-[240px] text-headline-md"
-              />
-            </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </SiteLayout>
   );
 }

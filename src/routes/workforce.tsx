@@ -24,9 +24,10 @@ import {
   SCACE_SPRING,
 } from '@/components/MotionPrimitives';
 import {OptimizedImage} from '@/components/OptimizedImage';
+import {SmartLink} from '@/components/SmartLink';
 import {SiteLayout} from '@/components/SiteLayout';
 import {trackEvent, trackNavigationClick} from '@/lib/posthog';
-import {buildBreadcrumbJsonLd, mergeRouteSeo, SCACE_ORGANIZATION_JSONLD} from '@/lib/seo';
+import {buildBreadcrumbJsonLd, buildOrganizationJsonLd, mergeRouteSeo} from '@/lib/seo';
 import type {WorkforceChecklistPreview, WorkforceShiftItem} from '@/lib/types';
 import {SEED_SITE_SETTINGS, SEED_SUITE_DATA, SEED_WORKFORCE_PAGE} from '@/sanity/seed';
 import {getWorkforcePageFn} from '@/server/cms.functions';
@@ -44,7 +45,7 @@ export const Route = createFileRoute('/workforce')({
       fallbackDescription: workforce.heroDescription,
       path: '/workforce',
       jsonLd: [
-        SCACE_ORGANIZATION_JSONLD,
+        buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
           [
             {name: 'Home', path: '/'},
@@ -67,6 +68,7 @@ function WorkforcePage() {
   const loaderData = Route.useLoaderData();
   const settings = loaderData?.settings ?? SEED_SITE_SETTINGS;
   const workforce = loaderData?.workforce ?? SEED_WORKFORCE_PAGE;
+  const hidden = workforce.hiddenSections ?? {};
   const initialShifts = Array.isArray(loaderData?.suite?.shifts)
     ? loaderData.suite.shifts
     : SEED_SUITE_DATA.shifts;
@@ -210,8 +212,8 @@ function WorkforcePage() {
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-              <a
-                href="https://auth.scace.io/sign-up"
+              <SmartLink
+                href={workforce.primaryCtaTo || 'https://auth.scace.io/sign-up'}
                 onClick={() => {
                   trackEvent('cta_clicked', {
                     source: 'workforce_hero',
@@ -219,7 +221,7 @@ function WorkforcePage() {
                   });
                   trackNavigationClick({
                     label: workforce.primaryCtaLabel,
-                    destination: 'https://auth.scace.io/sign-up',
+                    destination: workforce.primaryCtaTo || 'https://auth.scace.io/sign-up',
                     area: 'hero',
                   });
                 }}
@@ -227,28 +229,47 @@ function WorkforcePage() {
               >
                 <span>{workforce.primaryCtaLabel}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  trackEvent('workforce_scroll_to_console');
-                  scrollToSection('supervisor-console');
-                }}
-                className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
-              >
-                {workforce.secondaryCtaLabel}
-              </button>
+              </SmartLink>
+              {workforce.secondaryCtaTo && !workforce.secondaryCtaTo.startsWith('#') ? (
+                <SmartLink
+                  href={workforce.secondaryCtaTo}
+                  className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+                >
+                  {workforce.secondaryCtaLabel}
+                </SmartLink>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent('workforce_scroll_to_console');
+                    scrollToSection(
+                      (workforce.secondaryCtaTo || '#supervisor-console').replace(/^#/, ''),
+                    );
+                  }}
+                  className="bg-brand-surface border-brand-border text-brand-ink hover:bg-brand-surface-muted font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm border px-6 py-3 whitespace-nowrap transition-all duration-150 active:scale-[0.98]"
+                >
+                  {workforce.secondaryCtaLabel}
+                </button>
+              )}
             </div>
 
             <div className="font-body text-body-sm text-brand-ink-muted border-brand-border/70 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Branch Geofence Lock</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Synced with Scace POS PINs</span>
-              </span>
+              {(workforce.heroTrustItems?.length
+                ? workforce.heroTrustItems
+                : ['Branch Geofence Lock', 'Synced with Scace POS PINs']
+              ).map((item, idx) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  {idx === 0 ? (
+                    <MapPin className="text-brand-forest h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ShieldCheck
+                      className="text-brand-forest h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{item}</span>
+                </span>
+              ))}
               <a
                 href={releases.android.apk.downloadUrl}
                 target="_blank"
@@ -314,9 +335,11 @@ function WorkforcePage() {
                     >
                       <div className="bg-brand-forest-surface border-brand-border-dark flex items-center justify-between gap-3 rounded-lg border p-3.5">
                         <div>
-                          <p className="font-headline text-headline-sm text-white">Amina Wanjiku</p>
+                          <p className="font-headline text-headline-sm text-white">
+                            {workforce.devicePersonaName || 'Amina Wanjiku'}
+                          </p>
                           <p className="font-body text-body-sm text-brand-on-dark-muted">
-                            Senior POS Cashier · 08:00 – 17:00
+                            {workforce.devicePersonaRole || 'Senior POS Cashier · 08:00 – 17:00'}
                           </p>
                         </div>
                         <span
@@ -367,8 +390,8 @@ function WorkforcePage() {
                       </button>
 
                       <p className="text-brand-on-dark-muted font-body text-center text-xs">
-                        POS Terminal Till 01 &amp; 02 PIN permissions follow clock-in status
-                        automatically.
+                        {workforce.deviceOfflineNote ||
+                          'POS Terminal Till 01 & 02 PIN permissions follow clock-in status automatically.'}
                       </p>
                     </motion.div>
                   )}
@@ -590,344 +613,376 @@ function WorkforcePage() {
       </section>
 
       {/* Explainer Feature Grid (Sanity CMS Editable) */}
-      <section className="bg-brand-surface border-brand-border border-b px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
-          <div className="flex max-w-[680px] flex-col gap-2">
-            <span className="font-label text-label-sm text-brand-forest font-semibold uppercase">
-              {workforce.featuresEyebrow}
-            </span>
-            <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink text-balance">
-              {workforce.featuresHeadline}
-            </h2>
-            <p className="font-body text-body-md text-brand-ink-muted text-pretty">
-              {workforce.featuresDescription}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {workforce.features.map((feature, idx) => {
-              const IconComp = FEATURE_ICONS[idx % FEATURE_ICONS.length];
-              return (
-                <InteractiveCard
-                  key={feature.id}
-                  delay={idx * 0.04}
-                  className="bg-brand-surface-sage border-brand-border flex flex-col justify-between gap-5 rounded-lg border p-6 sm:p-7"
-                >
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-mono-sm text-brand-forest font-mono font-semibold uppercase">
-                        {feature.tag}
-                      </span>
-                      <div className="bg-brand-surface border-brand-border flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border">
-                        <IconComp className="text-brand-forest h-4 w-4" aria-hidden="true" />
-                      </div>
-                    </div>
-                    <h3 className="font-headline text-headline-sm text-brand-ink">
-                      {feature.title}
-                    </h3>
-                    <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed text-pretty">
-                      {feature.description}
-                    </p>
-                  </div>
-
-                  <div className="border-brand-border bg-brand-surface flex items-center justify-between gap-2 rounded-sm border px-4 py-2.5 font-mono text-xs tabular-nums">
-                    <span className="text-brand-ink-muted">{feature.metricLabel}</span>
-                    <span className="text-brand-forest font-semibold">{feature.metricValue}</span>
-                  </div>
-                </InteractiveCard>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Live Shift Roster & Supervisor Console */}
-      <section
-        id="supervisor-console"
-        className="bg-brand-surface-sage border-brand-border border-b px-4 py-12 sm:px-8 sm:py-16 lg:px-12"
-      >
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <div className="flex max-w-[660px] flex-col gap-2">
+      {!hidden.features && (
+        <section className="bg-brand-surface border-brand-border border-b px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-10">
+            <div className="flex max-w-[680px] flex-col gap-2">
               <span className="font-label text-label-sm text-brand-forest font-semibold uppercase">
-                {workforce.floorConsoleEyebrow}
+                {workforce.featuresEyebrow}
               </span>
               <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink text-balance">
-                {workforce.floorConsoleHeadline}
+                {workforce.featuresHeadline}
               </h2>
-              <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
-                {workforce.floorConsoleDescription}
+              <p className="font-body text-body-md text-brand-ink-muted text-pretty">
+                {workforce.featuresDescription}
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bg-brand-surface border-brand-border rounded-sm border px-4 py-2.5">
-                <span className="text-mono-sm text-brand-ink-muted block font-mono">On Shift</span>
-                <span className="font-headline text-headline-sm text-brand-ink tabular-nums">
-                  {clockedInCount}/{shifts.length}
-                </span>
-              </div>
-              <div className="bg-brand-surface border-brand-border rounded-sm border px-4 py-2.5">
-                <span className="text-mono-sm text-brand-ink-muted block font-mono">
-                  Swap Queue
-                </span>
-                <span className="font-headline text-headline-sm text-brand-forest tabular-nums">
-                  {pendingSwapCount} Open
-                </span>
-              </div>
-              <div className="bg-brand-surface border-brand-border rounded-sm border px-4 py-2.5">
-                <span className="text-mono-sm text-brand-ink-muted block font-mono">Checklist</span>
-                <span className="font-headline text-headline-sm text-brand-ink tabular-nums">
-                  {completedChecklistCount}/{checklist.length}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Branch Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {branchOptions.map((branch) => {
-              const active = branchFilter === branch;
-              return (
-                <button
-                  key={branch}
-                  type="button"
-                  onClick={() => {
-                    setBranchFilter(branch);
-                    trackEvent('workforce_branch_filtered', {branch});
-                  }}
-                  className={`font-label text-label-md relative min-h-[44px] shrink-0 rounded-sm px-4 py-2 whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-brand-forest text-brand-surface font-semibold'
-                      : 'bg-brand-surface border-brand-border text-brand-ink-muted hover:text-brand-ink border'
-                  }`}
-                >
-                  {branch}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Shift Cards */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {filteredShifts.map((shift) => {
-              const pct = Math.round((shift.tasksCompleted / Math.max(1, shift.totalTasks)) * 100);
-              return (
-                <div
-                  key={shift.id}
-                  className="bg-brand-surface border-brand-border flex flex-col justify-between gap-4 rounded-lg border p-6"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {workforce.features.map((feature, idx) => {
+                const IconComp = FEATURE_ICONS[idx % FEATURE_ICONS.length];
+                return (
+                  <InteractiveCard
+                    key={feature.id}
+                    delay={idx * 0.04}
+                    className="bg-brand-surface-sage border-brand-border flex flex-col justify-between gap-5 rounded-lg border p-6 sm:p-7"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-mono-sm text-brand-forest font-mono font-semibold uppercase">
+                          {feature.tag}
+                        </span>
+                        <div className="bg-brand-surface border-brand-border flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border">
+                          <IconComp className="text-brand-forest h-4 w-4" aria-hidden="true" />
+                        </div>
+                      </div>
                       <h3 className="font-headline text-headline-sm text-brand-ink">
-                        {shift.staffName}
+                        {feature.title}
                       </h3>
-                      <p className="font-body text-body-sm text-brand-ink-muted">
-                        {shift.role} · {shift.branch}
+                      <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed text-pretty">
+                        {feature.description}
                       </p>
                     </div>
-                    <span
-                      className={`rounded-sm px-2.5 py-1 font-mono text-xs font-semibold whitespace-nowrap ${
-                        shift.clockedIn
-                          ? 'bg-success-container text-on-success-container'
-                          : 'bg-brand-surface-sage text-brand-ink-muted border-brand-border border'
-                      }`}
-                    >
-                      {shift.clockedIn ? 'Clocked In' : 'Scheduled'}
-                    </span>
-                  </div>
 
-                  <div className="bg-brand-surface-sage border-brand-border flex flex-col gap-2 rounded-sm border p-3.5">
-                    <div className="text-mono-sm flex items-center justify-between gap-2 font-mono tabular-nums">
-                      <span className="text-brand-ink flex items-center gap-1.5">
-                        <Clock className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{shift.shiftWindow}</span>
-                      </span>
-                      <span className="text-brand-ink font-semibold">
-                        Tasks: {shift.tasksCompleted}/{shift.totalTasks} ({pct}%)
+                    <div className="border-brand-border bg-brand-surface flex items-center justify-between gap-2 rounded-sm border px-4 py-2.5 font-mono text-xs tabular-nums">
+                      <span className="text-brand-ink-muted">{feature.metricLabel}</span>
+                      <span className="text-brand-forest font-semibold">{feature.metricValue}</span>
+                    </div>
+                  </InteractiveCard>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Interactive Live Shift Roster & Supervisor Console */}
+      {!hidden.console && (
+        <section
+          id="supervisor-console"
+          className="bg-brand-surface-sage border-brand-border border-b px-4 py-12 sm:px-8 sm:py-16 lg:px-12"
+        >
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+              <div className="flex max-w-[660px] flex-col gap-2">
+                <span className="font-label text-label-sm text-brand-forest font-semibold uppercase">
+                  {workforce.floorConsoleEyebrow}
+                </span>
+                <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink text-balance">
+                  {workforce.floorConsoleHeadline}
+                </h2>
+                <p className="font-body text-body-sm text-brand-ink-muted text-pretty">
+                  {workforce.floorConsoleDescription}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-brand-surface border-brand-border rounded-sm border px-4 py-2.5">
+                  <span className="text-mono-sm text-brand-ink-muted block font-mono">
+                    On Shift
+                  </span>
+                  <span className="font-headline text-headline-sm text-brand-ink tabular-nums">
+                    {clockedInCount}/{shifts.length}
+                  </span>
+                </div>
+                <div className="bg-brand-surface border-brand-border rounded-sm border px-4 py-2.5">
+                  <span className="text-mono-sm text-brand-ink-muted block font-mono">
+                    Swap Queue
+                  </span>
+                  <span className="font-headline text-headline-sm text-brand-forest tabular-nums">
+                    {pendingSwapCount} Open
+                  </span>
+                </div>
+                <div className="bg-brand-surface border-brand-border rounded-sm border px-4 py-2.5">
+                  <span className="text-mono-sm text-brand-ink-muted block font-mono">
+                    Checklist
+                  </span>
+                  <span className="font-headline text-headline-sm text-brand-ink tabular-nums">
+                    {completedChecklistCount}/{checklist.length}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Branch Filter Tabs */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {branchOptions.map((branch) => {
+                const active = branchFilter === branch;
+                return (
+                  <button
+                    key={branch}
+                    type="button"
+                    onClick={() => {
+                      setBranchFilter(branch);
+                      trackEvent('workforce_branch_filtered', {branch});
+                    }}
+                    className={`font-label text-label-md relative min-h-[44px] shrink-0 rounded-sm px-4 py-2 whitespace-nowrap transition-colors ${
+                      active
+                        ? 'bg-brand-forest text-brand-surface font-semibold'
+                        : 'bg-brand-surface border-brand-border text-brand-ink-muted hover:text-brand-ink border'
+                    }`}
+                  >
+                    {branch}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Shift Cards */}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {filteredShifts.map((shift) => {
+                const pct = Math.round(
+                  (shift.tasksCompleted / Math.max(1, shift.totalTasks)) * 100,
+                );
+                return (
+                  <div
+                    key={shift.id}
+                    className="bg-brand-surface border-brand-border flex flex-col justify-between gap-4 rounded-lg border p-6"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-headline text-headline-sm text-brand-ink">
+                          {shift.staffName}
+                        </h3>
+                        <p className="font-body text-body-sm text-brand-ink-muted">
+                          {shift.role} · {shift.branch}
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-sm px-2.5 py-1 font-mono text-xs font-semibold whitespace-nowrap ${
+                          shift.clockedIn
+                            ? 'bg-success-container text-on-success-container'
+                            : 'bg-brand-surface-sage text-brand-ink-muted border-brand-border border'
+                        }`}
+                      >
+                        {shift.clockedIn ? 'Clocked In' : 'Scheduled'}
                       </span>
                     </div>
-                    <div className="bg-brand-border h-1.5 w-full overflow-hidden rounded-full">
-                      <div
-                        className="bg-brand-forest h-full transition-all duration-300"
-                        style={{width: `${pct}%`}}
-                      />
+
+                    <div className="bg-brand-surface-sage border-brand-border flex flex-col gap-2 rounded-sm border p-3.5">
+                      <div className="text-mono-sm flex items-center justify-between gap-2 font-mono tabular-nums">
+                        <span className="text-brand-ink flex items-center gap-1.5">
+                          <Clock className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{shift.shiftWindow}</span>
+                        </span>
+                        <span className="text-brand-ink font-semibold">
+                          Tasks: {shift.tasksCompleted}/{shift.totalTasks} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="bg-brand-border h-1.5 w-full overflow-hidden rounded-full">
+                        <div
+                          className="bg-brand-forest h-full transition-all duration-300"
+                          style={{width: `${pct}%`}}
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => toggleShiftClockIn(shift.id)}
-                      className="border-brand-border bg-brand-surface hover:bg-brand-surface-sage font-label text-label-sm text-brand-ink inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-3.5 py-2 whitespace-nowrap transition-colors"
-                    >
-                      <UserCheck className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{shift.clockedIn ? 'Clock Out Shift' : 'Biometric Clock In'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={shift.tasksCompleted >= shift.totalTasks}
-                      onClick={() => verifyShiftTask(shift.id)}
-                      className="border-brand-border bg-brand-surface-sage hover:bg-brand-surface-muted font-label text-label-sm text-brand-ink inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-3.5 py-2 whitespace-nowrap transition-colors disabled:opacity-50"
-                    >
-                      <ListChecks className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        {shift.tasksCompleted >= shift.totalTasks
-                          ? 'All Tasks Verified'
-                          : 'Verify Task (+1)'}
-                      </span>
-                    </button>
-
-                    {shift.swapRequested && (
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
                       <button
                         type="button"
-                        onClick={() => approveRosterSwap(shift.id)}
-                        className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-sm inline-flex min-h-[44px] items-center gap-1.5 rounded-sm px-3.5 py-2 whitespace-nowrap transition-colors"
+                        onClick={() => toggleShiftClockIn(shift.id)}
+                        className="border-brand-border bg-brand-surface hover:bg-brand-surface-sage font-label text-label-sm text-brand-ink inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-3.5 py-2 whitespace-nowrap transition-colors"
                       >
-                        <CheckCircle2 className="text-brand-lime h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Approve Shift Swap</span>
+                        <UserCheck className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{shift.clockedIn ? 'Clock Out Shift' : 'Biometric Clock In'}</span>
                       </button>
-                    )}
+
+                      <button
+                        type="button"
+                        disabled={shift.tasksCompleted >= shift.totalTasks}
+                        onClick={() => verifyShiftTask(shift.id)}
+                        className="border-brand-border bg-brand-surface-sage hover:bg-brand-surface-muted font-label text-label-sm text-brand-ink inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-3.5 py-2 whitespace-nowrap transition-colors disabled:opacity-50"
+                      >
+                        <ListChecks className="text-brand-forest h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {shift.tasksCompleted >= shift.totalTasks
+                            ? 'All Tasks Verified'
+                            : 'Verify Task (+1)'}
+                        </span>
+                      </button>
+
+                      {shift.swapRequested && (
+                        <button
+                          type="button"
+                          onClick={() => approveRosterSwap(shift.id)}
+                          className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-sm inline-flex min-h-[44px] items-center gap-1.5 rounded-sm px-3.5 py-2 whitespace-nowrap transition-colors"
+                        >
+                          <CheckCircle2
+                            className="text-brand-lime h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Approve Shift Swap</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Direct Android APK Release Download Section */}
-      <section className="bg-brand-surface-sage border-brand-border border-t px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-brand-forest font-mono text-xs font-semibold uppercase">
-                INSTALL ON ANDROID · GITHUB RELEASES
-              </p>
-              <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink mt-1 text-balance">
-                Download the latest Scace Android APK
-              </h2>
-            </div>
-            <Link
-              to="/downloads"
-              className="text-brand-forest font-label text-label-md inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:underline"
-            >
-              <span>All Releases &amp; POS Desktop</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <AndroidReleaseCard
-            android={releases.android}
-            releasesUrl={releases.releasesUrl}
-            sourcePage="workforce_page"
-          />
-        </div>
-      </section>
-
-      {/* Customer Proof & Conversion Footer Banner */}
-      <section className="bg-brand-surface px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-          <div className="bg-brand-surface-sage border-brand-border grid grid-cols-1 overflow-hidden rounded-lg border sm:grid-cols-12 lg:col-span-7">
-            <div className="min-h-[220px] sm:col-span-5">
-              <OptimizedImage
-                media={workforce.showcaseMedia}
-                width={640}
-                height={520}
-                sizes="(max-width: 640px) 100vw, 280px"
-                className="h-full w-full object-cover"
-                fallbackClassName="h-full min-h-[220px] w-full text-headline-md"
-              />
-            </div>
-            <div className="flex flex-col justify-between gap-5 p-6 sm:col-span-7">
-              <div className="flex flex-col gap-3">
-                <span className="text-mono-sm text-brand-forest inline-flex items-center gap-1.5 font-mono uppercase">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>IN THE FIELD · CUSTOMER PROOF</span>
-                </span>
-                <blockquote className="font-body text-body-md text-brand-ink leading-relaxed text-pretty">
-                  {workforce.proofQuote}
-                </blockquote>
+      {!hidden.downloads && (
+        <section className="bg-brand-surface-sage border-brand-border border-t px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-6">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-brand-forest font-mono text-xs font-semibold uppercase">
+                  INSTALL ON ANDROID · GITHUB RELEASES
+                </p>
+                <h2 className="font-headline text-headline-md sm:text-headline-lg text-brand-ink mt-1 text-balance">
+                  {workforce.downloadsHeading || 'Download the latest Scace Android APK'}
+                </h2>
               </div>
-
-              <div className="border-brand-border flex items-center justify-between gap-3 border-t pt-4">
-                <div className="flex items-center gap-3">
-                  <OptimizedImage
-                    media={workforce.proofMedia}
-                    width={96}
-                    height={96}
-                    className="h-10 w-10 rounded-full object-cover"
-                    fallbackClassName="h-10 w-10 rounded-full text-xs"
-                  />
-                  <div>
-                    <p className="font-label text-label-md text-brand-ink">
-                      {workforce.proofAuthor}
-                    </p>
-                    <p className="font-body text-brand-ink-muted text-xs">{workforce.proofRole}</p>
-                  </div>
-                </div>
-                <Link
-                  to="/pos"
-                  className="text-brand-forest font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap hover:underline"
-                >
-                  <span>Scace POS</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-brand-forest-deep text-brand-on-dark flex flex-col justify-between gap-6 rounded-lg p-6 sm:p-8 lg:col-span-5">
-            <div className="flex flex-col gap-2">
-              <span className="font-label text-label-sm text-brand-lime font-semibold tracking-wide">
-                {workforce.ctaEyebrow}
-              </span>
-              <h2 className="font-headline text-headline-md text-brand-on-dark text-balance">
-                {workforce.ctaHeadline}
-              </h2>
-              <p className="font-body text-body-sm text-brand-on-dark-muted text-pretty">
-                {workforce.ctaDescription}
-              </p>
-            </div>
-            <div className="flex flex-col gap-3">
-              <a
-                href="https://auth.scace.io/sign-up"
-                onClick={() => {
-                  trackEvent('cta_clicked', {
-                    source: 'workforce_bottom_card',
-                    label: 'Start 14-Day Free Trial',
-                  });
-                  trackNavigationClick({
-                    label: 'Start 14-Day Free Trial',
-                    destination: 'https://auth.scace.io/sign-up',
-                    area: 'cta_banner',
-                  });
-                }}
-                className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm px-5 py-3 font-semibold whitespace-nowrap transition-colors"
-              >
-                Start 14-Day Free Trial
-              </a>
               <Link
-                to="/demo"
-                onClick={() => {
-                  trackEvent('cta_clicked', {
-                    source: 'workforce_bottom_card',
-                    label: 'Book Workforce Walkthrough',
-                  });
-                  trackNavigationClick({
-                    label: 'Book Workforce Walkthrough',
-                    destination: '/demo',
-                    area: 'cta_banner',
-                  });
-                }}
-                className="bg-brand-forest-surface text-brand-on-dark hover:bg-brand-forest font-label text-label-md flex min-h-[44px] items-center justify-center rounded-sm border border-white/15 px-5 py-2.5 whitespace-nowrap transition-colors"
+                to="/downloads"
+                className="text-brand-forest font-label text-label-md inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap hover:underline"
               >
-                Book Guided Team Walkthrough
+                <span>All Releases &amp; POS Desktop</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
+            <AndroidReleaseCard
+              android={releases.android}
+              releasesUrl={releases.releasesUrl}
+              sourcePage="workforce_page"
+              description={workforce.downloadsDescription}
+            />
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* Customer Proof & Conversion Footer Banner */}
+      {(!hidden.proof || !hidden.cta) && (
+        <section className="bg-brand-surface px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+            {!hidden.proof && (
+              <div
+                className={`bg-brand-surface-sage border-brand-border grid grid-cols-1 overflow-hidden rounded-lg border sm:grid-cols-12 ${
+                  hidden.cta ? 'lg:col-span-12' : 'lg:col-span-7'
+                }`}
+              >
+                <div className="min-h-[220px] sm:col-span-5">
+                  <OptimizedImage
+                    media={workforce.showcaseMedia}
+                    width={640}
+                    height={520}
+                    sizes="(max-width: 640px) 100vw, 280px"
+                    className="h-full w-full object-cover"
+                    fallbackClassName="h-full min-h-[220px] w-full text-headline-md"
+                  />
+                </div>
+                <div className="flex flex-col justify-between gap-5 p-6 sm:col-span-7">
+                  <div className="flex flex-col gap-3">
+                    <span className="text-mono-sm text-brand-forest inline-flex items-center gap-1.5 font-mono uppercase">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{workforce.proofEyebrow || 'IN THE FIELD · CUSTOMER PROOF'}</span>
+                    </span>
+                    <blockquote className="font-body text-body-md text-brand-ink leading-relaxed text-pretty">
+                      {workforce.proofQuote}
+                    </blockquote>
+                  </div>
+
+                  <div className="border-brand-border flex items-center justify-between gap-3 border-t pt-4">
+                    <div className="flex items-center gap-3">
+                      <OptimizedImage
+                        media={workforce.proofMedia}
+                        width={96}
+                        height={96}
+                        className="h-10 w-10 rounded-full object-cover"
+                        fallbackClassName="h-10 w-10 rounded-full text-xs"
+                      />
+                      <div>
+                        <p className="font-label text-label-md text-brand-ink">
+                          {workforce.proofAuthor}
+                        </p>
+                        <p className="font-body text-brand-ink-muted text-xs">
+                          {workforce.proofRole}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/pos"
+                      className="text-brand-forest font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap hover:underline"
+                    >
+                      <span>Scace POS</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {!hidden.cta && (
+              <div
+                className={`bg-brand-forest-deep text-brand-on-dark flex flex-col justify-between gap-6 rounded-lg p-6 sm:p-8 ${
+                  hidden.proof ? 'lg:col-span-12' : 'lg:col-span-5'
+                }`}
+              >
+                <div className="flex flex-col gap-2">
+                  <span className="font-label text-label-sm text-brand-lime font-semibold tracking-wide">
+                    {workforce.ctaEyebrow}
+                  </span>
+                  <h2 className="font-headline text-headline-md text-brand-on-dark text-balance">
+                    {workforce.ctaHeadline}
+                  </h2>
+                  <p className="font-body text-body-sm text-brand-on-dark-muted text-pretty">
+                    {workforce.ctaDescription}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <SmartLink
+                    href={workforce.ctaPrimaryTo || 'https://auth.scace.io/sign-up'}
+                    onClick={() => {
+                      trackEvent('cta_clicked', {
+                        source: 'workforce_bottom_card',
+                        label: workforce.ctaPrimaryLabel || 'Start 14-Day Free Trial',
+                      });
+                      trackNavigationClick({
+                        label: workforce.ctaPrimaryLabel || 'Start 14-Day Free Trial',
+                        destination: workforce.ctaPrimaryTo || 'https://auth.scace.io/sign-up',
+                        area: 'cta_banner',
+                      });
+                    }}
+                    className="bg-brand-lime text-brand-on-lime hover:bg-brand-lime-hover font-label text-label-lg flex min-h-[48px] items-center justify-center rounded-sm px-5 py-3 font-semibold whitespace-nowrap transition-colors"
+                  >
+                    {workforce.ctaPrimaryLabel || 'Start 14-Day Free Trial'}
+                  </SmartLink>
+                  <SmartLink
+                    href={workforce.ctaSecondaryTo || '/demo'}
+                    onClick={() => {
+                      trackEvent('cta_clicked', {
+                        source: 'workforce_bottom_card',
+                        label: workforce.ctaSecondaryLabel || 'Book Guided Team Walkthrough',
+                      });
+                      trackNavigationClick({
+                        label: workforce.ctaSecondaryLabel || 'Book Guided Team Walkthrough',
+                        destination: workforce.ctaSecondaryTo || '/demo',
+                        area: 'cta_banner',
+                      });
+                    }}
+                    className="bg-brand-forest-surface text-brand-on-dark hover:bg-brand-forest font-label text-label-md flex min-h-[44px] items-center justify-center rounded-sm border border-white/15 px-5 py-2.5 whitespace-nowrap transition-colors"
+                  >
+                    {workforce.ctaSecondaryLabel || 'Book Guided Team Walkthrough'}
+                  </SmartLink>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </SiteLayout>
   );
 }
