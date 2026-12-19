@@ -1,8 +1,9 @@
 import {Link, useRouterState} from '@tanstack/react-router';
-import {Layers, Menu, X} from 'lucide-react';
+import {Menu, X} from 'lucide-react';
 import {AnimatePresence, motion} from 'motion/react';
 import {useEffect, useState, type ReactNode} from 'react';
 import {SCACE_EASE, SCACE_SPRING} from '@/components/MotionPrimitives';
+import {ScaceLogo} from '@/components/ScaceLogo';
 import {SmartLink} from '@/components/SmartLink';
 import {trackEvent, trackNavigationClick} from '@/lib/posthog';
 import type {SiteSettingsData} from '@/lib/types';
@@ -70,9 +71,11 @@ export function SiteLayout({
       <header className="bg-brand-surface-sage/95 border-brand-border sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b px-4 backdrop-blur-sm sm:px-8 lg:px-12">
         <div className="flex min-w-0 items-center gap-6 lg:gap-10">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-            <div className="bg-brand-forest text-brand-lime flex h-8 w-8 shrink-0 items-center justify-center rounded-sm transition-transform duration-200 group-hover:scale-105">
-              <Layers className="h-4 w-4" aria-hidden="true" />
-            </div>
+            <ScaceLogo
+              alt=""
+              size="md"
+              className="transition-transform duration-200 group-hover:scale-105"
+            />
             <span className="font-headline text-headline-sm text-brand-ink">
               {settings.brandName}
             </span>
@@ -208,9 +211,7 @@ export function SiteLayout({
                     onClick={() => setOpenedPath(null)}
                     className="flex items-center gap-2.5"
                   >
-                    <div className="bg-brand-forest text-brand-lime flex h-8 w-8 shrink-0 items-center justify-center rounded-sm">
-                      <Layers className="h-4 w-4" aria-hidden="true" />
-                    </div>
+                    <ScaceLogo alt="" size="md" />
                     <span className="font-headline text-headline-sm text-brand-ink">
                       {settings.brandName}
                     </span>
@@ -346,9 +347,7 @@ export function SiteLayout({
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
               <div className="flex flex-col gap-3 lg:col-span-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="bg-brand-lime text-brand-on-lime flex h-7 w-7 items-center justify-center rounded-sm">
-                    <Layers className="h-4 w-4" aria-hidden="true" />
-                  </div>
+                  <ScaceLogo alt="" size="sm" tone="dark-surface" />
                   <span className="font-headline text-headline-sm text-brand-on-dark">
                     {settings.brandName}
                   </span>
@@ -413,9 +412,7 @@ export function SiteLayout({
           <div className="mx-auto flex max-w-[1060px] flex-col gap-8">
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-2.5">
-                <div className="bg-brand-lime text-brand-on-lime flex h-7 w-7 items-center justify-center rounded-sm">
-                  <Layers className="h-4 w-4" aria-hidden="true" />
-                </div>
+                <ScaceLogo alt="" size="sm" tone="dark-surface" />
                 <span className="font-headline text-headline-sm text-brand-on-dark">
                   {settings.brandName}
                 </span>

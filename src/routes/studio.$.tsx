@@ -1,6 +1,7 @@
 import {ClientOnly, createFileRoute, Link} from '@tanstack/react-router';
-import {Database, ExternalLink, Layers, ShieldCheck} from 'lucide-react';
+import {Database, ExternalLink, ShieldCheck} from 'lucide-react';
 import {lazy, Suspense} from 'react';
+import {ScaceLogo} from '@/components/ScaceLogo';
 import {buildRouteHead} from '@/lib/seo';
 import {isSanityConfigured, sanityEnv} from '@/sanity/env';
 import {
@@ -51,9 +52,7 @@ function StudioRoutePage() {
       <div className="bg-brand-surface-sage hero-grid flex min-h-screen flex-col">
         <header className="bg-brand-surface border-brand-border flex h-16 items-center justify-between border-b px-4 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="bg-brand-forest text-brand-lime flex h-8 w-8 items-center justify-center rounded-sm">
-              <Layers className="h-4 w-4" aria-hidden="true" />
-            </div>
+            <ScaceLogo alt="" size="md" />
             <span className="font-headline text-headline-sm text-brand-ink">
               Scace Sanity Studio
             </span>
