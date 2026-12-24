@@ -255,13 +255,8 @@ export const SEED_PAGE_SEO: Record<string, PageSeoDocument> = {
     pageLabel: 'App Downloads',
     metaTitle: 'Download Scace Apps — Android APK & Scace POS Desktop Installers',
     metaDescription:
-      'Download the latest verified Scace Android APK and Scace POS desktop installers for Windows, macOS, and Linux directly from official GitHub Releases.',
-    focusKeywords: [
-      'Scace download',
-      'Scace Android APK',
-      'Scace POS desktop installer',
-      'cyrilmwanzi erpm releases',
-    ],
+      'Download the latest verified Scace Android APK and Scace POS desktop installers for Windows, macOS, and Linux directly from Scace.',
+    focusKeywords: ['Scace download', 'Scace Android APK', 'Scace POS desktop installer'],
     canonicalPath: '/downloads',
   },
 };
@@ -2099,12 +2094,12 @@ export const SEED_DEMO_PAGE: DemoPageData = {
 };
 
 export const SEED_DOWNLOADS_PAGE: DownloadsPageData = {
-  heroEyebrow: 'OFFICIAL GITHUB RELEASES',
+  heroEyebrow: 'OFFICIAL SCACE RELEASES',
   heroHeadlinePrefix: 'Download the latest',
   heroHeadlineAccent: 'Scace Android & POS',
   heroHeadlineSuffix: 'releases',
   heroDescription:
-    'Every official installer is pulled live from our GitHub release artifacts, complete with SHA-256 checksums for counter verification.',
+    'Every official installer is delivered directly through Scace, complete with SHA-256 checksums for counter verification.',
   androidCardTitle: 'Scace Android App',
   androidCardDescription:
     'Run mobile POS checkouts, branch stock transfers, biometric shift clock-ins, and guided floor checklists on Android tablets and handhelds—with offline queue sync built in.',

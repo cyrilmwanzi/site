@@ -27,6 +27,7 @@ import { Route as BlogsSlugRouteImport } from './routes/blogs.$slug';
 import { Route as IndustriesIndexRouteImport } from './routes/industries.index';
 import { Route as IndustriesSlugRouteImport } from './routes/industries.$slug';
 import { Route as StudioSplatRouteImport } from './routes/studio.$';
+import { Route as ApiDownloadsTagFilenameRouteImport } from './routes/api.downloads.$tag.$filename';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -118,6 +119,11 @@ const StudioSplatRoute = StudioSplatRouteImport.update({
   path: '/studio/$',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ApiDownloadsTagFilenameRoute = ApiDownloadsTagFilenameRouteImport.update({
+  id: '/api/downloads/$tag/$filename',
+  path: '/api/downloads/$tag/$filename',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/studio/$': typeof StudioSplatRoute;
   '/blogs/': typeof BlogsIndexRoute;
   '/industries/': typeof IndustriesIndexRoute;
+  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/studio/$': typeof StudioSplatRoute;
   '/blogs': typeof BlogsIndexRoute;
   '/industries': typeof IndustriesIndexRoute;
+  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/studio/$': typeof StudioSplatRoute;
   '/blogs/': typeof BlogsIndexRoute;
   '/industries/': typeof IndustriesIndexRoute;
+  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -200,7 +209,8 @@ export interface FileRouteTypes {
     | '/industries/$slug'
     | '/studio/$'
     | '/blogs/'
-    | '/industries/';
+    | '/industries/'
+    | '/api/downloads/$tag/$filename';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -220,7 +230,8 @@ export interface FileRouteTypes {
     | '/industries/$slug'
     | '/studio/$'
     | '/blogs'
-    | '/industries';
+    | '/industries'
+    | '/api/downloads/$tag/$filename';
   id:
     | '__root__'
     | '/'
@@ -240,7 +251,8 @@ export interface FileRouteTypes {
     | '/industries/$slug'
     | '/studio/$'
     | '/blogs/'
-    | '/industries/';
+    | '/industries/'
+    | '/api/downloads/$tag/$filename';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   StudioSplatRoute: typeof StudioSplatRoute;
   BlogsIndexRoute: typeof BlogsIndexRoute;
   IndustriesIndexRoute: typeof IndustriesIndexRoute;
+  ApiDownloadsTagFilenameRoute: typeof ApiDownloadsTagFilenameRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioSplatRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/api/downloads/$tag/$filename': {
+      id: '/api/downloads/$tag/$filename';
+      path: '/api/downloads/$tag/$filename';
+      fullPath: '/api/downloads/$tag/$filename';
+      preLoaderRoute: typeof ApiDownloadsTagFilenameRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -414,6 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudioSplatRoute: StudioSplatRoute,
   BlogsIndexRoute: BlogsIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
+  ApiDownloadsTagFilenameRoute: ApiDownloadsTagFilenameRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

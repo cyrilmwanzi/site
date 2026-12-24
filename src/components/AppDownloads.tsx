@@ -2,7 +2,6 @@ import {
   Check,
   Copy,
   Download,
-  ExternalLink,
   Laptop,
   Monitor,
   ShieldCheck,
@@ -110,15 +109,9 @@ export function AndroidReleaseCard({
               </p>
             </div>
           </div>
-          <a
-            href={android.releaseUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand-forest font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap hover:underline"
-          >
-            <span>Release Notes</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <span className="text-brand-forest font-mono text-xs font-medium whitespace-nowrap">
+            {android.tagName}
+          </span>
         </div>
 
         <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed text-pretty">
@@ -144,8 +137,7 @@ export function AndroidReleaseCard({
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <a
             href={apk.downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            download={apk.name}
             onClick={() =>
               trackEvent('app_download_clicked', {
                 app: 'android',
@@ -165,8 +157,7 @@ export function AndroidReleaseCard({
           {apk.checksumFileUrl && (
             <a
               href={apk.checksumFileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              download={`${apk.name}.sha256`}
               onClick={() =>
                 trackEvent('app_checksum_clicked', {
                   app: 'android',
@@ -183,15 +174,7 @@ export function AndroidReleaseCard({
         </div>
 
         <p className="text-brand-ink-muted font-mono text-xs">
-          Source:{' '}
-          <a
-            href={releasesUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand-forest hover:underline"
-          >
-            github.com/cyrilmwanzi/erpm/releases
-          </a>
+          {releasesUrl ? 'Verified direct download via Scace' : 'Verified direct download'}
         </p>
       </div>
     </div>
@@ -270,15 +253,9 @@ export function PosReleaseCard({
               </p>
             </div>
           </div>
-          <a
-            href={pos.releaseUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand-forest font-label text-label-sm inline-flex items-center gap-1 whitespace-nowrap hover:underline"
-          >
-            <span>Release Notes</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <span className="text-brand-forest font-mono text-xs font-medium whitespace-nowrap">
+            v{pos.appVersion}
+          </span>
         </div>
 
         <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed text-pretty">
@@ -349,8 +326,7 @@ export function PosReleaseCard({
                   {asset.sha256 && <CopyShaButton sha256={asset.sha256} assetName={asset.name} />}
                   <a
                     href={asset.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    download={asset.name}
                     onClick={() =>
                       trackEvent('app_download_clicked', {
                         app: 'pos',
@@ -378,15 +354,7 @@ export function PosReleaseCard({
       </div>
 
       <p className="text-brand-ink-muted font-mono text-xs">
-        Source:{' '}
-        <a
-          href={releasesUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-brand-forest hover:underline"
-        >
-          github.com/cyrilmwanzi/erpm/releases
-        </a>
+        {releasesUrl ? 'Verified direct download via Scace' : 'Verified direct download'}
       </p>
     </div>
   );

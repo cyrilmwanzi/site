@@ -488,14 +488,16 @@ describe('Docker Compose Production & Reverse Proxy Deployment', () => {
   });
 });
 
-describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
+describe('GitHub Releases Download Proxy', () => {
   it('includes /downloads in PUBLIC_SITEMAP_ENTRIES', () => {
     expect(PUBLIC_SITEMAP_ENTRIES.some((entry) => entry.path === '/downloads')).toBe(true);
   });
 
-  it('extracts latest Android APK and POS Desktop installers separately across releases and rejects untrusted URLs', async () => {
+  it('extracts latest Android APK and POS Desktop installers as proxied URLs without exposing GitHub links', async () => {
     const {
       fetchLatestAppReleases,
+      isSafeReleaseSegment,
+      isTrustedAssetRedirectUrl,
       isTrustedGitHubUrl,
       parseGitHubReleasesPayload,
       resetReleasesCache,
@@ -506,8 +508,28 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
         'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.4/scace-v1.2.4.apk',
       ),
     ).toBe(true);
+    expect(
+      isTrustedGitHubUrl('https://api.github.com/repos/cyrilmwanzi/erpm/releases/assets/101'),
+    ).toBe(true);
     expect(isTrustedGitHubUrl('https://evil.example.com/scace-v1.2.4.apk')).toBe(false);
+    expect(isTrustedGitHubUrl('https://user:pass@api.github.com/repos/cyrilmwanzi/erpm/')).toBe(
+      false,
+    );
     expect(isTrustedGitHubUrl('javascript:alert(1)')).toBe(false);
+
+    expect(
+      isTrustedAssetRedirectUrl('https://objects.githubusercontent.com/github-production-release'),
+    ).toBe(true);
+    expect(isTrustedAssetRedirectUrl('https://release-assets.githubusercontent.com/file.apk')).toBe(
+      true,
+    );
+    expect(isTrustedAssetRedirectUrl('https://evil.example.com/file.apk')).toBe(false);
+    expect(isTrustedAssetRedirectUrl('http://objects.githubusercontent.com/file.apk')).toBe(false);
+
+    expect(isSafeReleaseSegment('v1.2.4')).toBe(true);
+    expect(isSafeReleaseSegment('scace-v1.2.4.apk')).toBe(true);
+    expect(isSafeReleaseSegment('../secret')).toBe(false);
+    expect(isSafeReleaseSegment('a/b')).toBe(false);
 
     const parsed = parseGitHubReleasesPayload([
       {
@@ -523,6 +545,7 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
             name: 'scace-v1.2.5.apk',
             size: 32000000,
             digest: 'sha256:ba58208b535cae8cbe360911a10826db5fe1fa1454d74d39e20a40369648dc9d',
+            url: 'https://api.github.com/repos/cyrilmwanzi/erpm/releases/assets/101',
             browser_download_url:
               'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.5/scace-v1.2.5.apk',
           },
@@ -530,6 +553,7 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
             id: 102,
             name: 'scace-v1.2.5.apk.sha256',
             size: 83,
+            url: 'https://api.github.com/repos/cyrilmwanzi/erpm/releases/assets/102',
             browser_download_url:
               'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.5/scace-v1.2.5.apk.sha256',
           },
@@ -547,6 +571,7 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
             id: 201,
             name: 'Scace.POS_4.12.0_x64-setup.exe',
             size: 5774467,
+            url: 'https://api.github.com/repos/cyrilmwanzi/erpm/releases/assets/201',
             browser_download_url:
               'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/Scace.POS_4.12.0_x64-setup.exe',
           },
@@ -554,6 +579,7 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
             id: 202,
             name: 'Scace.POS_4.12.0_universal.dmg',
             size: 16122569,
+            url: 'https://api.github.com/repos/cyrilmwanzi/erpm/releases/assets/202',
             browser_download_url:
               'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/Scace.POS_4.12.0_universal.dmg',
           },
@@ -561,6 +587,7 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
             id: 203,
             name: 'Scace.POS_4.12.0_amd64.deb',
             size: 9212730,
+            url: 'https://api.github.com/repos/cyrilmwanzi/erpm/releases/assets/203',
             browser_download_url:
               'https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.3/Scace.POS_4.12.0_amd64.deb',
           },
@@ -583,16 +610,23 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
 
     expect(parsed.source).toBe('github-live');
     expect(parsed.android.tagName).toBe('v1.2.5');
-    expect(parsed.android.apk.name).toBe('scace-v1.2.5.apk');
-    expect(parsed.android.apk.checksumFileUrl).toContain('scace-v1.2.5.apk.sha256');
+    expect(parsed.android.apk.downloadUrl).toBe('/api/downloads/v1.2.5/scace-v1.2.5.apk');
+    expect(parsed.android.apk.checksumFileUrl).toBe(
+      '/api/downloads/v1.2.5/scace-v1.2.5.apk.sha256',
+    );
     expect(parsed.pos.tagName).toBe('v1.2.3');
     expect(parsed.pos.appVersion).toBe('4.12.0');
-    // Filters out linuxdeploy helper and rejects untrusted URL
     expect(parsed.pos.installers.map((i) => i.name)).toEqual([
       'Scace.POS_4.12.0_x64-setup.exe',
       'Scace.POS_4.12.0_universal.dmg',
       'Scace.POS_4.12.0_amd64.deb',
     ]);
+
+    // Zero GitHub URLs or repo slug leaked anywhere in client payload
+    const serialized = JSON.stringify(parsed);
+    expect(serialized).not.toContain('github.com');
+    expect(serialized).not.toContain('githubusercontent.com');
+    expect(serialized).not.toContain('cyrilmwanzi/erpm');
 
     resetReleasesCache();
     const fallback = await fetchLatestAppReleases({
@@ -602,8 +636,157 @@ describe('GitHub Releases Download Resolver (cyrilmwanzi/erpm)', () => {
       }) as unknown as typeof fetch,
     });
     expect(fallback.source).toBe('fallback-snapshot');
-    expect(fallback.android.apk.downloadUrl).toContain('github.com/cyrilmwanzi/erpm/releases');
+    expect(fallback.android.apk.downloadUrl).toBe('/api/downloads/v1.2.4/scace-v1.2.4.apk');
+    expect(JSON.stringify(fallback)).not.toContain('github.com');
     expect(fallback.pos.installers.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('proxies private-repo assets with bearer token, strips auth on redirect, and blocks unsafe requests', async () => {
+    const {proxyReleaseAsset, resetReleasesCache} = await import('@/server/releases');
+    const prevToken = process.env.GITHUB_RELEASES_TOKEN;
+    const prevRepo = process.env.GITHUB_RELEASES_REPO;
+
+    process.env.GITHUB_RELEASES_REPO = 'acme-private/scace-apps';
+    process.env.GITHUB_RELEASES_TOKEN = 'ghp_test_secret_token_value';
+    resetReleasesCache();
+
+    const calls: Array<{url: string; headers: Headers; redirect?: RequestRedirect}> = [];
+    const mockReleases = [
+      {
+        tag_name: 'v2.0.0',
+        draft: false,
+        prerelease: false,
+        published_at: '2026-12-20T00:00:00Z',
+        assets: [
+          {
+            id: 901,
+            name: 'scace-v2.0.0.apk',
+            size: 11,
+            url: 'https://api.github.com/repos/acme-private/scace-apps/releases/assets/901',
+          },
+          {
+            id: 902,
+            name: 'unrelated-script.sh',
+            size: 12,
+            url: 'https://api.github.com/repos/acme-private/scace-apps/releases/assets/902',
+          },
+        ],
+      },
+    ];
+
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const headers = new Headers(init?.headers);
+      calls.push({url, headers, redirect: init?.redirect});
+
+      if (url.includes('/releases?per_page=')) {
+        return new Response(JSON.stringify(mockReleases), {
+          status: 200,
+          headers: {'Content-Type': 'application/json'},
+        });
+      }
+      if (url === 'https://api.github.com/repos/acme-private/scace-apps/releases/assets/901') {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: 'https://objects.githubusercontent.com/signed/scace-v2.0.0.apk?sig=abc',
+          },
+        });
+      }
+      if (url.startsWith('https://objects.githubusercontent.com/signed/')) {
+        return new Response('APK-PAYLOAD', {
+          status: 200,
+          headers: {'Content-Length': '11'},
+        });
+      }
+      return new Response('not found', {status: 404});
+    }) as unknown as typeof fetch;
+
+    try {
+      // Traversal / unsafe params rejected with 400
+      const badRes = await proxyReleaseAsset({
+        tag: '../etc',
+        filename: 'passwd',
+        fetchImpl,
+      });
+      expect(badRes.status).toBe(400);
+
+      // Non-allowlisted repo asset rejected with 404
+      const disallowedRes = await proxyReleaseAsset({
+        tag: 'v2.0.0',
+        filename: 'unrelated-script.sh',
+        fetchImpl,
+      });
+      expect(disallowedRes.status).toBe(404);
+
+      // Valid GET proxies bytes, sends token to API only, strips token on CDN redirect
+      const okRes = await proxyReleaseAsset({
+        tag: 'v2.0.0',
+        filename: 'scace-v2.0.0.apk',
+        method: 'GET',
+        fetchImpl,
+      });
+      expect(okRes.status).toBe(200);
+      expect(await okRes.text()).toBe('APK-PAYLOAD');
+      expect(okRes.headers.get('content-type')).toBe('application/vnd.android.package-archive');
+      expect(okRes.headers.get('content-disposition')).toBe(
+        'attachment; filename="scace-v2.0.0.apk"',
+      );
+      expect(okRes.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(okRes.headers.get('cache-control')).toBe('private, max-age=300');
+      expect(okRes.headers.get('location')).toBeNull();
+
+      const apiAssetCall = calls.find((c) => c.url.endsWith('/releases/assets/901'));
+      const cdnCall = calls.find((c) => c.url.startsWith('https://objects.githubusercontent.com/'));
+      expect(apiAssetCall?.headers.get('authorization')).toBe('Bearer ghp_test_secret_token_value');
+      expect(apiAssetCall?.redirect).toBe('manual');
+      expect(cdnCall?.headers.get('authorization')).toBeNull();
+      expect(cdnCall?.redirect).toBe('error');
+
+      // HEAD returns metadata without body
+      const headRes = await proxyReleaseAsset({
+        tag: 'v2.0.0',
+        filename: 'scace-v2.0.0.apk',
+        method: 'HEAD',
+        fetchImpl,
+      });
+      expect(headRes.status).toBe(200);
+      expect(headRes.headers.get('content-length')).toBe('11');
+      expect(await headRes.text()).toBe('');
+
+      // Untrusted redirect host is blocked and never leaks token or URL
+      const untrustedRedirectRes = await proxyReleaseAsset({
+        tag: 'v2.0.0',
+        filename: 'scace-v2.0.0.apk',
+        fetchImpl: (async (input: RequestInfo | URL) => {
+          const url = String(input);
+          if (url.includes('/releases/assets/901')) {
+            return new Response(null, {
+              status: 302,
+              headers: {Location: 'https://evil.example.com/steal'},
+            });
+          }
+          return new Response('unexpected', {status: 500});
+        }) as unknown as typeof fetch,
+      });
+      expect(untrustedRedirectRes.status).toBe(502);
+      const errBody = await untrustedRedirectRes.text();
+      expect(errBody).not.toContain('ghp_test_secret_token_value');
+      expect(errBody).not.toContain('evil.example.com');
+      expect(errBody).not.toContain('acme-private');
+    } finally {
+      resetReleasesCache();
+      if (prevToken === undefined) {
+        delete process.env.GITHUB_RELEASES_TOKEN;
+      } else {
+        process.env.GITHUB_RELEASES_TOKEN = prevToken;
+      }
+      if (prevRepo === undefined) {
+        delete process.env.GITHUB_RELEASES_REPO;
+      } else {
+        process.env.GITHUB_RELEASES_REPO = prevRepo;
+      }
+    }
   });
 });
 

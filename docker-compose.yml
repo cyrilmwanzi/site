@@ -17,6 +17,8 @@ services:
       - SENTRY_DSN=${SENTRY_DSN:-}
       - VITE_POSTHOG_KEY=${VITE_POSTHOG_KEY:-}
       - VITE_POSTHOG_HOST=${VITE_POSTHOG_HOST:-https://us.i.posthog.com}
+      - GITHUB_RELEASES_REPO=${GITHUB_RELEASES_REPO:-cyrilmwanzi/erpm}
+      - GITHUB_RELEASES_TOKEN=${GITHUB_RELEASES_TOKEN:-}
     # Ports are intentionally not published or exposed to the host machine.
     # The application is deployed behind a reverse proxy (e.g. Nginx, Traefik, Caddy)
     # which routes incoming HTTP/HTTPS traffic to this container on port 3000 via the shared network.

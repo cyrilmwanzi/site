@@ -364,10 +364,9 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     expect(container.textContent).toContain('Scace Android App');
     expect(container.textContent).toContain('Scace POS Desktop App');
     expect(
-      container.querySelector(
-        'a[href="https://github.com/cyrilmwanzi/erpm/releases/download/v1.2.4/scace-v1.2.4.apk"]',
-      ),
+      container.querySelector('a[href="/api/downloads/v1.2.4/scace-v1.2.4.apk"]'),
     ).toBeTruthy();
+    expect(container.querySelector('a[href*="github.com"]')).toBeNull();
 
     const macTab = Array.from(container.querySelectorAll('button[role="tab"]')).find((btn) =>
       btn.textContent?.includes('macOS'),

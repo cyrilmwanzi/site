@@ -272,8 +272,7 @@ function WorkforcePage() {
               ))}
               <a
                 href={releases.android.apk.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={releases.android.apk.name}
                 onClick={() =>
                   trackEvent('app_download_clicked', {
                     app: 'android',

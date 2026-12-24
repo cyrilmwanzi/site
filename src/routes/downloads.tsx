@@ -1,5 +1,5 @@
 import {createFileRoute, Link} from '@tanstack/react-router';
-import {ArrowRight, Download, ExternalLink, ShieldCheck, Terminal} from 'lucide-react';
+import {ArrowRight, Download, ShieldCheck, Terminal} from 'lucide-react';
 import {AndroidReleaseCard, PosReleaseCard, formatReleaseDate} from '@/components/AppDownloads';
 import {RevealBlock} from '@/components/MotionPrimitives';
 import {SmartLink} from '@/components/SmartLink';
@@ -18,14 +18,9 @@ export const Route = createFileRoute('/downloads')({
       settings,
       fallbackTitle: 'Download Scace Apps — Android APK & Scace POS Desktop Releases',
       fallbackDescription:
-        'Download the latest verified Scace Android APK and Scace POS desktop installers (Windows, macOS, Linux) directly from official GitHub Releases.',
+        'Download the latest verified Scace Android APK and Scace POS desktop installers (Windows, macOS, Linux) directly from Scace.',
       path: '/downloads',
-      keywords: [
-        'Scace download',
-        'Scace Android APK',
-        'Scace POS installer',
-        'cyrilmwanzi erpm releases',
-      ],
+      keywords: ['Scace download', 'Scace Android APK', 'Scace POS installer'],
       jsonLd: [
         buildOrganizationJsonLd(settings),
         buildBreadcrumbJsonLd(
@@ -59,7 +54,7 @@ function DownloadsPage() {
                 ·
               </span>
               <span className="text-brand-ink-muted font-normal tabular-nums">
-                {releases.repository}
+                Android &amp; Desktop
               </span>
             </div>
 
@@ -72,35 +67,24 @@ function DownloadsPage() {
             </h1>
 
             <p className="font-body text-body-md text-brand-ink-muted max-w-[62ch] leading-relaxed text-pretty">
-              {page.heroDescription}{' '}
-              <a
-                href={releases.releasesUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-forest font-medium hover:underline"
-              >
-                github.com/{releases.repository}
-              </a>
+              {page.heroDescription}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href={releases.android.apk.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                download={releases.android.apk.name}
                 className="bg-brand-forest text-brand-surface hover:bg-brand-forest-hover font-label text-label-md inline-flex min-h-[44px] items-center gap-2 rounded-sm px-5 py-2.5 whitespace-nowrap transition-colors"
               >
                 <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Android APK ({releases.android.tagName})</span>
               </a>
               <a
-                href={releases.releasesUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#pos"
                 className="border-brand-border bg-brand-surface text-brand-ink hover:bg-brand-surface-muted font-label text-label-md inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-5 py-2.5 whitespace-nowrap transition-colors"
               >
-                <span>All GitHub Releases</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>POS Desktop Installers</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </RevealBlock>
@@ -172,7 +156,10 @@ function DownloadsPage() {
             </div>
           </div>
 
-          <div className="bg-brand-surface border-brand-border flex flex-col justify-between gap-4 rounded-lg border p-6 sm:p-8 lg:col-span-5">
+          <div
+            id="releases"
+            className="bg-brand-surface border-brand-border flex flex-col justify-between gap-4 rounded-lg border p-6 sm:p-8 lg:col-span-5"
+          >
             <div className="flex flex-col gap-3">
               <h2 className="font-headline text-headline-sm text-brand-ink">
                 {page.recentTagsHeading}
@@ -186,8 +173,6 @@ function DownloadsPage() {
                   <a
                     key={tag.tagName}
                     href={tag.releaseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="hover:bg-brand-surface-sage flex items-center justify-between gap-3 px-4 py-3 transition-colors"
                   >
                     <div>
@@ -204,7 +189,7 @@ function DownloadsPage() {
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </div>
                   </a>
                 ))}
