@@ -8,198 +8,198 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DemoRouteImport } from './routes/demo'
-import { Route as DownloadsRouteImport } from './routes/downloads'
-import { Route as ErpRouteImport } from './routes/erp'
-import { Route as IntegrationsRouteImport } from './routes/integrations'
-import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
-import { Route as PosRouteImport } from './routes/pos'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as ProductionRouteImport } from './routes/production'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SolutionsRouteImport } from './routes/solutions'
-import { Route as WorkforceRouteImport } from './routes/workforce'
-import { Route as BlogsIndexRouteImport } from './routes/blogs.index'
-import { Route as BlogsSlugRouteImport } from './routes/blogs.$slug'
-import { Route as IndustriesIndexRouteImport } from './routes/industries.index'
-import { Route as IndustriesSlugRouteImport } from './routes/industries.$slug'
-import { Route as StudioSplatRouteImport } from './routes/studio.$'
-import { Route as ApiDownloadsTagFilenameRouteImport } from './routes/api.downloads.$tag.$filename'
+import { Route as rootRouteImport } from './routes/__root';
+import { Route as IndexRouteImport } from './routes/index';
+import { Route as DemoRouteImport } from './routes/demo';
+import { Route as DownloadsRouteImport } from './routes/downloads';
+import { Route as ErpRouteImport } from './routes/erp';
+import { Route as IntegrationsRouteImport } from './routes/integrations';
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt';
+import { Route as PosRouteImport } from './routes/pos';
+import { Route as PricingRouteImport } from './routes/pricing';
+import { Route as PrivacyRouteImport } from './routes/privacy';
+import { Route as ProductionRouteImport } from './routes/production';
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt';
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
+import { Route as SolutionsRouteImport } from './routes/solutions';
+import { Route as WorkforceRouteImport } from './routes/workforce';
+import { Route as BlogsIndexRouteImport } from './routes/blogs.index';
+import { Route as BlogsSlugRouteImport } from './routes/blogs.$slug';
+import { Route as IndustriesIndexRouteImport } from './routes/industries.index';
+import { Route as IndustriesSlugRouteImport } from './routes/industries.$slug';
+import { Route as StudioSplatRouteImport } from './routes/studio.$';
+import { Route as ApiDownloadsTagFilenameRouteImport } from './routes/api.downloads.$tag.$filename';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const DownloadsRoute = DownloadsRouteImport.update({
   id: '/downloads',
   path: '/downloads',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ErpRoute = ErpRouteImport.update({
   id: '/erp',
   path: '/erp',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const IntegrationsRoute = IntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   id: '/llms.txt',
   path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PosRoute = PosRouteImport.update({
   id: '/pos',
   path: '/pos',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ProductionRoute = ProductionRouteImport.update({
   id: '/production',
   path: '/production',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SolutionsRoute = SolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WorkforceRoute = WorkforceRouteImport.update({
   id: '/workforce',
   path: '/workforce',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BlogsIndexRoute = BlogsIndexRouteImport.update({
   id: '/blogs/',
   path: '/blogs/',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BlogsSlugRoute = BlogsSlugRouteImport.update({
   id: '/blogs/$slug',
   path: '/blogs/$slug',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const IndustriesIndexRoute = IndustriesIndexRouteImport.update({
   id: '/industries/',
   path: '/industries/',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const IndustriesSlugRoute = IndustriesSlugRouteImport.update({
   id: '/industries/$slug',
   path: '/industries/$slug',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const StudioSplatRoute = StudioSplatRouteImport.update({
   id: '/studio/$',
   path: '/studio/$',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiDownloadsTagFilenameRoute = ApiDownloadsTagFilenameRouteImport.update({
   id: '/api/downloads/$tag/$filename',
   path: '/api/downloads/$tag/$filename',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/demo': typeof DemoRoute
-  '/downloads': typeof DownloadsRoute
-  '/erp': typeof ErpRoute
-  '/integrations': typeof IntegrationsRoute
-  '/llms.txt': typeof LlmsDottxtRoute
-  '/pos': typeof PosRoute
-  '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/production': typeof ProductionRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/solutions': typeof SolutionsRoute
-  '/workforce': typeof WorkforceRoute
-  '/blogs/$slug': typeof BlogsSlugRoute
-  '/industries/$slug': typeof IndustriesSlugRoute
-  '/studio/$': typeof StudioSplatRoute
-  '/blogs/': typeof BlogsIndexRoute
-  '/industries/': typeof IndustriesIndexRoute
-  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute
+  '/': typeof IndexRoute;
+  '/demo': typeof DemoRoute;
+  '/downloads': typeof DownloadsRoute;
+  '/erp': typeof ErpRoute;
+  '/integrations': typeof IntegrationsRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
+  '/pos': typeof PosRoute;
+  '/pricing': typeof PricingRoute;
+  '/privacy': typeof PrivacyRoute;
+  '/production': typeof ProductionRoute;
+  '/robots.txt': typeof RobotsDottxtRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/solutions': typeof SolutionsRoute;
+  '/workforce': typeof WorkforceRoute;
+  '/blogs/$slug': typeof BlogsSlugRoute;
+  '/industries/$slug': typeof IndustriesSlugRoute;
+  '/studio/$': typeof StudioSplatRoute;
+  '/blogs/': typeof BlogsIndexRoute;
+  '/industries/': typeof IndustriesIndexRoute;
+  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/demo': typeof DemoRoute
-  '/downloads': typeof DownloadsRoute
-  '/erp': typeof ErpRoute
-  '/integrations': typeof IntegrationsRoute
-  '/llms.txt': typeof LlmsDottxtRoute
-  '/pos': typeof PosRoute
-  '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/production': typeof ProductionRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/solutions': typeof SolutionsRoute
-  '/workforce': typeof WorkforceRoute
-  '/blogs/$slug': typeof BlogsSlugRoute
-  '/industries/$slug': typeof IndustriesSlugRoute
-  '/studio/$': typeof StudioSplatRoute
-  '/blogs': typeof BlogsIndexRoute
-  '/industries': typeof IndustriesIndexRoute
-  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute
+  '/': typeof IndexRoute;
+  '/demo': typeof DemoRoute;
+  '/downloads': typeof DownloadsRoute;
+  '/erp': typeof ErpRoute;
+  '/integrations': typeof IntegrationsRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
+  '/pos': typeof PosRoute;
+  '/pricing': typeof PricingRoute;
+  '/privacy': typeof PrivacyRoute;
+  '/production': typeof ProductionRoute;
+  '/robots.txt': typeof RobotsDottxtRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/solutions': typeof SolutionsRoute;
+  '/workforce': typeof WorkforceRoute;
+  '/blogs/$slug': typeof BlogsSlugRoute;
+  '/industries/$slug': typeof IndustriesSlugRoute;
+  '/studio/$': typeof StudioSplatRoute;
+  '/blogs': typeof BlogsIndexRoute;
+  '/industries': typeof IndustriesIndexRoute;
+  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/demo': typeof DemoRoute
-  '/downloads': typeof DownloadsRoute
-  '/erp': typeof ErpRoute
-  '/integrations': typeof IntegrationsRoute
-  '/llms.txt': typeof LlmsDottxtRoute
-  '/pos': typeof PosRoute
-  '/pricing': typeof PricingRoute
-  '/privacy': typeof PrivacyRoute
-  '/production': typeof ProductionRoute
-  '/robots.txt': typeof RobotsDottxtRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/solutions': typeof SolutionsRoute
-  '/workforce': typeof WorkforceRoute
-  '/blogs/$slug': typeof BlogsSlugRoute
-  '/industries/$slug': typeof IndustriesSlugRoute
-  '/studio/$': typeof StudioSplatRoute
-  '/blogs/': typeof BlogsIndexRoute
-  '/industries/': typeof IndustriesIndexRoute
-  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute
+  __root__: typeof rootRouteImport;
+  '/': typeof IndexRoute;
+  '/demo': typeof DemoRoute;
+  '/downloads': typeof DownloadsRoute;
+  '/erp': typeof ErpRoute;
+  '/integrations': typeof IntegrationsRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
+  '/pos': typeof PosRoute;
+  '/pricing': typeof PricingRoute;
+  '/privacy': typeof PrivacyRoute;
+  '/production': typeof ProductionRoute;
+  '/robots.txt': typeof RobotsDottxtRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/solutions': typeof SolutionsRoute;
+  '/workforce': typeof WorkforceRoute;
+  '/blogs/$slug': typeof BlogsSlugRoute;
+  '/industries/$slug': typeof IndustriesSlugRoute;
+  '/studio/$': typeof StudioSplatRoute;
+  '/blogs/': typeof BlogsIndexRoute;
+  '/industries/': typeof IndustriesIndexRoute;
+  '/api/downloads/$tag/$filename': typeof ApiDownloadsTagFilenameRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | '/'
     | '/demo'
@@ -220,8 +220,8 @@ export interface FileRouteTypes {
     | '/studio/$'
     | '/blogs/'
     | '/industries/'
-    | '/api/downloads/$tag/$filename'
-  fileRoutesByTo: FileRoutesByTo
+    | '/api/downloads/$tag/$filename';
+  fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
     | '/demo'
@@ -242,7 +242,7 @@ export interface FileRouteTypes {
     | '/studio/$'
     | '/blogs'
     | '/industries'
-    | '/api/downloads/$tag/$filename'
+    | '/api/downloads/$tag/$filename';
   id:
     | '__root__'
     | '/'
@@ -264,174 +264,174 @@ export interface FileRouteTypes {
     | '/studio/$'
     | '/blogs/'
     | '/industries/'
-    | '/api/downloads/$tag/$filename'
-  fileRoutesById: FileRoutesById
+    | '/api/downloads/$tag/$filename';
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  DemoRoute: typeof DemoRoute
-  DownloadsRoute: typeof DownloadsRoute
-  ErpRoute: typeof ErpRoute
-  IntegrationsRoute: typeof IntegrationsRoute
-  LlmsDottxtRoute: typeof LlmsDottxtRoute
-  PosRoute: typeof PosRoute
-  PricingRoute: typeof PricingRoute
-  PrivacyRoute: typeof PrivacyRoute
-  ProductionRoute: typeof ProductionRoute
-  RobotsDottxtRoute: typeof RobotsDottxtRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SolutionsRoute: typeof SolutionsRoute
-  WorkforceRoute: typeof WorkforceRoute
-  BlogsSlugRoute: typeof BlogsSlugRoute
-  IndustriesSlugRoute: typeof IndustriesSlugRoute
-  StudioSplatRoute: typeof StudioSplatRoute
-  BlogsIndexRoute: typeof BlogsIndexRoute
-  IndustriesIndexRoute: typeof IndustriesIndexRoute
-  ApiDownloadsTagFilenameRoute: typeof ApiDownloadsTagFilenameRoute
+  IndexRoute: typeof IndexRoute;
+  DemoRoute: typeof DemoRoute;
+  DownloadsRoute: typeof DownloadsRoute;
+  ErpRoute: typeof ErpRoute;
+  IntegrationsRoute: typeof IntegrationsRoute;
+  LlmsDottxtRoute: typeof LlmsDottxtRoute;
+  PosRoute: typeof PosRoute;
+  PricingRoute: typeof PricingRoute;
+  PrivacyRoute: typeof PrivacyRoute;
+  ProductionRoute: typeof ProductionRoute;
+  RobotsDottxtRoute: typeof RobotsDottxtRoute;
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  SolutionsRoute: typeof SolutionsRoute;
+  WorkforceRoute: typeof WorkforceRoute;
+  BlogsSlugRoute: typeof BlogsSlugRoute;
+  IndustriesSlugRoute: typeof IndustriesSlugRoute;
+  StudioSplatRoute: typeof StudioSplatRoute;
+  BlogsIndexRoute: typeof BlogsIndexRoute;
+  IndustriesIndexRoute: typeof IndustriesIndexRoute;
+  ApiDownloadsTagFilenameRoute: typeof ApiDownloadsTagFilenameRoute;
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
     '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/';
+      path: '/';
+      fullPath: '/';
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/demo': {
-      id: '/demo'
-      path: '/demo'
-      fullPath: '/demo'
-      preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/demo';
+      path: '/demo';
+      fullPath: '/demo';
+      preLoaderRoute: typeof DemoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/downloads': {
-      id: '/downloads'
-      path: '/downloads'
-      fullPath: '/downloads'
-      preLoaderRoute: typeof DownloadsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/downloads';
+      path: '/downloads';
+      fullPath: '/downloads';
+      preLoaderRoute: typeof DownloadsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/erp': {
-      id: '/erp'
-      path: '/erp'
-      fullPath: '/erp'
-      preLoaderRoute: typeof ErpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/erp';
+      path: '/erp';
+      fullPath: '/erp';
+      preLoaderRoute: typeof ErpRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/integrations': {
-      id: '/integrations'
-      path: '/integrations'
-      fullPath: '/integrations'
-      preLoaderRoute: typeof IntegrationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/integrations';
+      path: '/integrations';
+      fullPath: '/integrations';
+      preLoaderRoute: typeof IntegrationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/llms.txt': {
-      id: '/llms.txt'
-      path: '/llms.txt'
-      fullPath: '/llms.txt'
-      preLoaderRoute: typeof LlmsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/llms.txt';
+      path: '/llms.txt';
+      fullPath: '/llms.txt';
+      preLoaderRoute: typeof LlmsDottxtRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/pos': {
-      id: '/pos'
-      path: '/pos'
-      fullPath: '/pos'
-      preLoaderRoute: typeof PosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/pos';
+      path: '/pos';
+      fullPath: '/pos';
+      preLoaderRoute: typeof PosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/pricing';
+      path: '/pricing';
+      fullPath: '/pricing';
+      preLoaderRoute: typeof PricingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/privacy';
+      path: '/privacy';
+      fullPath: '/privacy';
+      preLoaderRoute: typeof PrivacyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/production': {
-      id: '/production'
-      path: '/production'
-      fullPath: '/production'
-      preLoaderRoute: typeof ProductionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/production';
+      path: '/production';
+      fullPath: '/production';
+      preLoaderRoute: typeof ProductionRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/robots.txt';
+      path: '/robots.txt';
+      fullPath: '/robots.txt';
+      preLoaderRoute: typeof RobotsDottxtRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/sitemap.xml';
+      path: '/sitemap.xml';
+      fullPath: '/sitemap.xml';
+      preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/solutions': {
-      id: '/solutions'
-      path: '/solutions'
-      fullPath: '/solutions'
-      preLoaderRoute: typeof SolutionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/solutions';
+      path: '/solutions';
+      fullPath: '/solutions';
+      preLoaderRoute: typeof SolutionsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/workforce': {
-      id: '/workforce'
-      path: '/workforce'
-      fullPath: '/workforce'
-      preLoaderRoute: typeof WorkforceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/workforce';
+      path: '/workforce';
+      fullPath: '/workforce';
+      preLoaderRoute: typeof WorkforceRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/blogs/': {
-      id: '/blogs/'
-      path: '/blogs'
-      fullPath: '/blogs/'
-      preLoaderRoute: typeof BlogsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/blogs/';
+      path: '/blogs';
+      fullPath: '/blogs/';
+      preLoaderRoute: typeof BlogsIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/blogs/$slug': {
-      id: '/blogs/$slug'
-      path: '/blogs/$slug'
-      fullPath: '/blogs/$slug'
-      preLoaderRoute: typeof BlogsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/blogs/$slug';
+      path: '/blogs/$slug';
+      fullPath: '/blogs/$slug';
+      preLoaderRoute: typeof BlogsSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/industries/': {
-      id: '/industries/'
-      path: '/industries'
-      fullPath: '/industries/'
-      preLoaderRoute: typeof IndustriesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/industries/';
+      path: '/industries';
+      fullPath: '/industries/';
+      preLoaderRoute: typeof IndustriesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/industries/$slug': {
-      id: '/industries/$slug'
-      path: '/industries/$slug'
-      fullPath: '/industries/$slug'
-      preLoaderRoute: typeof IndustriesSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/industries/$slug';
+      path: '/industries/$slug';
+      fullPath: '/industries/$slug';
+      preLoaderRoute: typeof IndustriesSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/studio/$': {
-      id: '/studio/$'
-      path: '/studio/$'
-      fullPath: '/studio/$'
-      preLoaderRoute: typeof StudioSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/studio/$';
+      path: '/studio/$';
+      fullPath: '/studio/$';
+      preLoaderRoute: typeof StudioSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/api/downloads/$tag/$filename': {
-      id: '/api/downloads/$tag/$filename'
-      path: '/api/downloads/$tag/$filename'
-      fullPath: '/api/downloads/$tag/$filename'
-      preLoaderRoute: typeof ApiDownloadsTagFilenameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+      id: '/api/downloads/$tag/$filename';
+      path: '/api/downloads/$tag/$filename';
+      fullPath: '/api/downloads/$tag/$filename';
+      preLoaderRoute: typeof ApiDownloadsTagFilenameRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -456,16 +456,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogsIndexRoute: BlogsIndexRoute,
   IndustriesIndexRoute: IndustriesIndexRoute,
   ApiDownloadsTagFilenameRoute: ApiDownloadsTagFilenameRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
+  ._addFileTypes<FileRouteTypes>();

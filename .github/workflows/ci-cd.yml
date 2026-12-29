@@ -23,37 +23,46 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock', 'bun.lockb') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
         run: |
-          if [ -f pnpm-lock.yaml ]; then
-            pnpm install --frozen-lockfile
+          if [ -f bun.lock ] || [ -f bun.lockb ]; then
+            bun install --frozen-lockfile
           else
-            pnpm install
+            bun install
           fi
 
       - name: Check code formatting (Prettier)
-        run: pnpm run format:check
+        run: bun run format:check
 
       - name: Run linters (Oxlint & ESLint)
-        run: pnpm run lint
+        run: bun run lint
 
       - name: Run TypeScript typecheck
-        run: pnpm run typecheck
+        run: bun run typecheck
 
       - name: Run Vitest suite
-        run: pnpm test
+        run: bun run test
 
       - name: Build TanStack Start application
-        run: pnpm run build
+        run: bun run build
         env:
           APP_URL: ${{ vars.APP_URL || 'https://scace.io' }}
           VITE_SANITY_PROJECT_ID: ${{ vars.VITE_SANITY_PROJECT_ID || '' }}

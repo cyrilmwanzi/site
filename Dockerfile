@@ -1,11 +1,13 @@
-# Multi-stage production Dockerfile for Scace (TanStack Start + Nitro + Sanity CMS + pnpm)
+# Multi-stage production Dockerfile for Scace (TanStack Start + Nitro + Sanity CMS + Bun)
+FROM oven/bun:1-alpine AS bun-bin
+
 FROM node:22-alpine AS base
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@12.25.1 --activate
+COPY --from=bun-bin /usr/local/bin/bun /usr/local/bin/bun
 
 FROM base AS deps
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
-RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
+COPY package.json bun.lock* bun.lockb* .npmrc* ./
+RUN if [ -f bun.lock ] || [ -f bun.lockb ]; then bun install --frozen-lockfile; else bun install; fi
 
 FROM base AS builder
 WORKDIR /app
@@ -26,7 +28,7 @@ ENV VITE_SANITY_API_VERSION=${VITE_SANITY_API_VERSION}
 ENV VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
 ENV VITE_POSTHOG_KEY=${VITE_POSTHOG_KEY}
 ENV VITE_POSTHOG_HOST=${VITE_POSTHOG_HOST}
-RUN pnpm run build
+RUN bun run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app

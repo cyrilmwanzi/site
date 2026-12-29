@@ -15,24 +15,24 @@ For non-technical editing instructions, see [`CONTENT_GUIDE.md`](./CONTENT_GUIDE
 ## Local Development
 
 ```bash
-pnpm install
+bun install
 cp .env.example .env
-pnpm dev
+bun run dev
 ```
 
 The dev server starts on `http://localhost:3000`.
 
 ## Scripts
 
-| Command             | Description                                     |
-| ------------------- | ----------------------------------------------- |
-| `pnpm dev`          | Run Vite dev server on port 3000                |
-| `pnpm build`        | Build production SSR bundle                     |
-| `pnpm start`        | Start built Nitro server (`PORT=${PORT:-3000}`) |
-| `pnpm typecheck`    | Generate TanStack routes and run `tsc --noEmit` |
-| `pnpm lint`         | Run `oxlint` and `eslint`                       |
-| `pnpm format:check` | Check Prettier formatting                       |
-| `pnpm test`         | Run Vitest suite                                |
+| Command                | Description                                     |
+| ---------------------- | ----------------------------------------------- |
+| `bun run dev`          | Run Vite dev server on port 3000                |
+| `bun run build`        | Build production SSR bundle                     |
+| `bun run start`        | Start built Nitro server (`PORT=${PORT:-3000}`) |
+| `bun run typecheck`    | Generate TanStack routes and run `tsc --noEmit` |
+| `bun run lint`         | Run `oxlint` and `eslint`                       |
+| `bun run format:check` | Check Prettier formatting                       |
+| `bun run test`         | Run Vitest suite                                |
 
 ---
 
@@ -56,19 +56,19 @@ Copy `.env.example` to `.env`:
 Preview what would be created without writing anything:
 
 ```bash
-npx tsx scripts/seed-sanity.ts --dry-run
+bunx tsx scripts/seed-sanity.ts --dry-run
 ```
 
 Create missing documents and fill empty fields (safe to run repeatedly):
 
 ```bash
-SANITY_API_TOKEN=<your-write-token> npx tsx scripts/seed-sanity.ts
+SANITY_API_TOKEN=<your-write-token> bunx tsx scripts/seed-sanity.ts
 ```
 
 Force-overwrite all seeded documents with the local defaults:
 
 ```bash
-SANITY_API_TOKEN=<your-write-token> npx tsx scripts/seed-sanity.ts --force
+SANITY_API_TOKEN=<your-write-token> bunx tsx scripts/seed-sanity.ts --force
 ```
 
 > Never commit `SANITY_API_TOKEN`. After seeding, review and publish drafts inside `/studio`.

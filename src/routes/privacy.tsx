@@ -27,7 +27,8 @@ const ANDROID_PERMISSIONS = [
   },
   {
     permission: 'Biometric Hardware (Fingerprint / Face)',
-    purpose: 'Confirms your identity on-device before recording attendance or accessing shift logs.',
+    purpose:
+      'Confirms your identity on-device before recording attendance or accessing shift logs.',
     collection:
       'Processed strictly by the Android OS keystore. Raw biometric templates never leave your device.',
   },
@@ -117,8 +118,8 @@ function PrivacyPage() {
             <p className="font-body text-body-md text-brand-ink-muted max-w-[65ch] leading-relaxed text-pretty">
               This policy explains how {settings.brandName} Operations Cloud (&ldquo;Scace&rdquo;,
               &ldquo;we&rdquo;, &ldquo;our&rdquo;) handles personal information across{' '}
-              <span className="text-brand-ink font-medium">scace.io</span>, our cloud ERP, POS,
-              and production applications, and the{' '}
+              <span className="text-brand-ink font-medium">scace.io</span>, our cloud ERP, POS, and
+              production applications, and the{' '}
               <span className="text-brand-ink font-medium">Scace Workforce Android app</span>.
             </p>
 
@@ -251,7 +252,9 @@ function PrivacyPage() {
                     references, and KRA eTIMS fiscal receipt metadata entered by your business.
                   </li>
                   <li>
-                    <span className="text-brand-ink font-medium">Demo &amp; Support Inquiries:</span>{' '}
+                    <span className="text-brand-ink font-medium">
+                      Demo &amp; Support Inquiries:
+                    </span>{' '}
                     Details you submit via our demo request form (name, work email, company name,
                     branch count, industry focus, and selected Scace options) or email support.
                   </li>
@@ -316,10 +319,10 @@ function PrivacyPage() {
               <div className="bg-brand-surface-sage border-brand-border mt-4 flex items-start gap-3 rounded-lg border p-4">
                 <MapPin className="text-brand-forest mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p className="font-body text-body-sm text-brand-ink-muted leading-relaxed">
-                  <span className="text-brand-ink font-medium">Background Location Notice:</span> The
-                  Scace Workforce Android app does not track employees continuously in the background
-                  for advertising or unrelated profiling. Location checks occur when you actively
-                  verify branch presence to clock in or out of a shift.
+                  <span className="text-brand-ink font-medium">Background Location Notice:</span>{' '}
+                  The Scace Workforce Android app does not track employees continuously in the
+                  background for advertising or unrelated profiling. Location checks occur when you
+                  actively verify branch presence to clock in or out of a shift.
                 </p>
               </div>
             </section>
@@ -329,7 +332,9 @@ function PrivacyPage() {
                 4. How We Use Information
               </h2>
               <ul className="font-body text-body-md text-brand-ink-muted flex list-disc flex-col gap-2 pl-5 leading-relaxed">
-                <li>Provide, operate, and synchronize Scace ERP, POS, Production, and Workforce apps.</li>
+                <li>
+                  Provide, operate, and synchronize Scace ERP, POS, Production, and Workforce apps.
+                </li>
                 <li>
                   Verify branch attendance, automate POS terminal PIN permissions during active
                   shifts, and replay offline queues reliably once devices reconnect.
@@ -338,7 +343,9 @@ function PrivacyPage() {
                   Process M-Pesa payment callbacks, fiscalize KRA eTIMS receipts, and synchronize
                   accounting or store connectors that your organization enables.
                 </li>
-                <li>Respond to demo requests, onboarding inquiries, and technical support tickets.</li>
+                <li>
+                  Respond to demo requests, onboarding inquiries, and technical support tickets.
+                </li>
                 <li>
                   Monitor system uptime, prevent fraud or unauthorized access, debug crashes, and
                   improve product usability.
