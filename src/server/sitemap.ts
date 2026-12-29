@@ -18,6 +18,7 @@ export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
   {path: '/pos', changefreq: 'weekly', priority: 0.7},
   {path: '/production', changefreq: 'weekly', priority: 0.7},
   {path: '/workforce', changefreq: 'weekly', priority: 0.7},
+  {path: '/privacy', changefreq: 'monthly', priority: 0.6},
 ];
 
 export function buildPublicSitemapEntries(
@@ -137,6 +138,7 @@ export function buildLlmsTxt(baseUrl: string): string {
 - [Pricing](${b}/pricing): Starter Ksh 6,500, Growth Ksh 18,500, Enterprise Ksh 45,000 per month
 - [Blog](${b}/blogs): guides on M-Pesa reconciliation, eTIMS, stock transfers and production BOMs
 - [Book a demo](${b}/demo)
+- [Privacy Policy](${b}/privacy): data handling for Scace web, POS, ERP, and Android Workforce app
 
 ## Contact
 info@scace.io, +254 712 409 419 (Nairobi)

@@ -378,6 +378,16 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     expect(container.textContent).toContain('macOS Universal (.dmg)');
 
     await act(async () => {
+      await router.navigate({to: '/privacy'});
+    });
+    expect(container.textContent).toContain('Privacy Policy for Scace Web, POS & Android App');
+    expect(container.textContent).toContain('Scace Android App Permissions & Device Data');
+    expect(container.textContent).toContain('How to Request Account or Data Deletion');
+    expect(container.querySelector('img[src="/apple-touch-icon.png"]')).toBeTruthy();
+    expect(container.querySelector('a[href="/privacy"]')).toBeTruthy();
+    expect(container.textContent).not.toContain('Something interrupted this view');
+
+    await act(async () => {
       await router.navigate({to: '/studio/$', params: {_splat: ''}});
     });
     expect(container.textContent).toContain('SANITY STUDIO');

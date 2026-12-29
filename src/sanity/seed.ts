@@ -86,6 +86,7 @@ export const SEED_SITE_SETTINGS: SiteSettingsData = {
         {label: 'Operations Blog', href: '/blogs'},
         {label: 'Pricing', href: '/pricing'},
         {label: 'Book Live Demo', href: '/demo'},
+        {label: 'Privacy Policy', href: '/privacy'},
         {label: 'Free Trial', href: 'https://auth.scace.io/sign-up'},
       ],
     },
@@ -99,6 +100,7 @@ export const SEED_SITE_SETTINGS: SiteSettingsData = {
     {label: 'Blogs', href: '/blogs'},
     {label: 'Downloads', href: '/downloads'},
     {label: 'Get a Demo', href: '/demo'},
+    {label: 'Privacy', href: '/privacy'},
   ],
   socialLinks: [],
   preFooter: {
@@ -148,6 +150,20 @@ export const SEED_PAGE_SEO: Record<string, PageSeoDocument> = {
       'bakery production BOM software',
     ],
     canonicalPath: '/',
+  },
+  '/privacy': {
+    routePath: '/privacy',
+    pageLabel: 'Privacy Policy',
+    metaTitle: 'Privacy Policy — Scace Web Platform & Android App',
+    metaDescription:
+      'How Scace Operations Cloud collects, uses, protects, and deletes personal data across our website, cloud ERP/POS platform, and Scace Workforce Android app.',
+    focusKeywords: [
+      'Scace privacy policy',
+      'Scace Android app privacy',
+      'Scace data protection',
+      'Kenya Data Protection Act',
+    ],
+    canonicalPath: '/privacy',
   },
   '/solutions': {
     routePath: '/solutions',

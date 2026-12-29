@@ -79,6 +79,7 @@ export default defineConfig({
         {path: '/pos', sitemap: {priority: 0.7, changefreq: 'weekly'}},
         {path: '/production', sitemap: {priority: 0.7, changefreq: 'weekly'}},
         {path: '/workforce', sitemap: {priority: 0.7, changefreq: 'weekly'}},
+        {path: '/privacy', sitemap: {priority: 0.6, changefreq: 'monthly'}},
         {path: '/studio', sitemap: {exclude: true}},
       ],
     }),
