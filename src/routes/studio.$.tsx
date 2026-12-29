@@ -52,10 +52,8 @@ function StudioRoutePage() {
       <div className="bg-brand-surface-sage hero-grid flex min-h-screen flex-col">
         <header className="bg-brand-surface border-brand-border flex h-16 items-center justify-between border-b px-4 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <ScaceLogo alt="" size="md" />
-            <span className="font-headline text-headline-sm text-brand-ink">
-              Scace Sanity Studio
-            </span>
+            <ScaceLogo alt="Scace" size="md" />
+            <span className="font-headline text-headline-sm text-brand-ink">Sanity Studio</span>
           </Link>
           <Link
             to="/"

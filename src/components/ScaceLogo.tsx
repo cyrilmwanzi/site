@@ -1,4 +1,4 @@
-export const SCACE_LOGO_SRC = '/apple-touch-icon.png';
+export const SCACE_LOGO_SRC = '/assets/aistudio/logo_bb241547.jpeg';
 
 interface ScaceLogoProps {
   alt?: string;
@@ -8,8 +8,8 @@ interface ScaceLogoProps {
 }
 
 /**
- * Displays the Scace "S" app icon as a compact square badge matching
- * the site favicons and header/footer icon sizing.
+ * Displays the uploaded scace.io wordmark logo cropped cleanly to its
+ * horizontal band on a solid black badge for header and footer navigation.
  */
 export function ScaceLogo({
   alt = 'Scace',
@@ -17,7 +17,7 @@ export function ScaceLogo({
   tone = 'light-surface',
   className = '',
 }: ScaceLogoProps) {
-  const sizeClass = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
+  const sizeClass = size === 'sm' ? 'h-7 w-[84px]' : 'h-8 w-[100px]';
   const ringClass = tone === 'dark-surface' ? 'ring-1 ring-white/10' : '';
 
   return (
@@ -27,10 +27,10 @@ export function ScaceLogo({
       <img
         src={SCACE_LOGO_SRC}
         alt={alt}
-        width={180}
-        height={180}
+        width={1024}
+        height={1024}
         decoding="async"
-        className="h-full w-full object-cover select-none"
+        className="h-full w-full object-cover object-[50%_47%] select-none"
       />
     </span>
   );

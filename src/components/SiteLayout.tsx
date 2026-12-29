@@ -70,15 +70,12 @@ export function SiteLayout({
       {/* Top Navigation Bar */}
       <header className="bg-brand-surface-sage/95 border-brand-border sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b px-4 backdrop-blur-sm sm:px-8 lg:px-12">
         <div className="flex min-w-0 items-center gap-6 lg:gap-10">
-          <Link to="/" className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+          <Link to="/" className="group flex shrink-0 items-center whitespace-nowrap">
             <ScaceLogo
-              alt=""
+              alt={settings.brandName}
               size="md"
               className="transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-headline text-headline-sm text-brand-ink">
-              {settings.brandName}
-            </span>
           </Link>
 
           <nav
@@ -206,15 +203,8 @@ export function SiteLayout({
             >
               <div className="flex flex-col">
                 <div className="border-brand-border bg-brand-surface-sage flex h-16 items-center justify-between border-b px-4">
-                  <Link
-                    to="/"
-                    onClick={() => setOpenedPath(null)}
-                    className="flex items-center gap-2.5"
-                  >
-                    <ScaceLogo alt="" size="md" />
-                    <span className="font-headline text-headline-sm text-brand-ink">
-                      {settings.brandName}
-                    </span>
+                  <Link to="/" onClick={() => setOpenedPath(null)} className="flex items-center">
+                    <ScaceLogo alt={settings.brandName} size="md" />
                   </Link>
                   <button
                     type="button"
@@ -346,11 +336,8 @@ export function SiteLayout({
           <div className="mx-auto flex max-w-[1060px] flex-col gap-10">
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
               <div className="flex flex-col gap-3 lg:col-span-3">
-                <div className="flex items-center gap-2.5">
-                  <ScaceLogo alt="" size="sm" tone="dark-surface" />
-                  <span className="font-headline text-headline-sm text-brand-on-dark">
-                    {settings.brandName}
-                  </span>
+                <div className="flex items-center">
+                  <ScaceLogo alt={settings.brandName} size="sm" tone="dark-surface" />
                 </div>
                 {settings.contactEmail && (
                   <p className="font-body text-body-sm text-brand-on-dark-muted">
@@ -411,11 +398,8 @@ export function SiteLayout({
         <footer className="bg-brand-forest-deep text-brand-on-dark px-6 pt-12 pb-8 sm:px-8 lg:px-12">
           <div className="mx-auto flex max-w-[1060px] flex-col gap-8">
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-2.5">
-                <ScaceLogo alt="" size="sm" tone="dark-surface" />
-                <span className="font-headline text-headline-sm text-brand-on-dark">
-                  {settings.brandName}
-                </span>
+              <div className="flex items-center">
+                <ScaceLogo alt={settings.brandName} size="sm" tone="dark-surface" />
               </div>
               <div className="flex flex-wrap items-center gap-5 sm:gap-6">
                 {compactFooterLinks.map((link) => {
