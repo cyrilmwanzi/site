@@ -1,4 +1,4 @@
-export const SCACE_LOGO_SRC = '/scace-logo.png';
+export const SCACE_LOGO_SRC = '/scace-logo.jpeg';
 
 interface ScaceLogoProps {
   alt?: string;
@@ -22,15 +22,15 @@ export function ScaceLogo({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm bg-black ${sizeClass} ${ringClass} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm`}
     >
       <img
         src={SCACE_LOGO_SRC}
         alt={alt}
-        width={512}
-        height={160}
+        width={40}
+        height={120}
         decoding="async"
-        className="block h-full w-full object-contain object-center select-none"
+        className="block object-contain object-center select-none"
       />
     </span>
   );
