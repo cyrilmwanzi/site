@@ -13,13 +13,10 @@ interface ScaceLogoProps {
  */
 export function ScaceLogo({
   alt = 'Scace',
-  size = 'md',
-  tone = 'light-surface',
-  className = '',
+  size: _size = 'md',
+  tone: _tone = 'light-surface',
+  className: _className = '',
 }: ScaceLogoProps) {
-  const sizeClass = size === 'sm' ? 'h-7 w-[90px]' : 'h-8 w-[102px]';
-  const ringClass = tone === 'dark-surface' ? 'ring-1 ring-white/10' : '';
-
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm`}
