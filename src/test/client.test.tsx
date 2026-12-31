@@ -17,6 +17,7 @@ import {
   SEED_WORKFORCE_PAGE,
 } from '@/sanity/seed';
 import {FALLBACK_APP_RELEASES} from '@/server/releases';
+import {SCACE_LOGO_SRC} from '@/components/ScaceLogo';
 
 vi.mock('@/server/cms.functions', () => ({
   getPublicRuntimeEnvFn: vi.fn(async () => ({
@@ -383,7 +384,7 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
     expect(container.textContent).toContain('Privacy Policy for Scace Web, POS & Android App');
     expect(container.textContent).toContain('Scace Android App Permissions & Device Data');
     expect(container.textContent).toContain('How to Request Account or Data Deletion');
-    expect(container.querySelector('img[src="/scace-logo.png"]')).toBeTruthy();
+    expect(container.querySelector(`img[src="${SCACE_LOGO_SRC}"]`)).toBeTruthy();
     expect(container.querySelector('a[href="/privacy"]')).toBeTruthy();
     expect(container.textContent).not.toContain('Something interrupted this view');
 
