@@ -18,9 +18,7 @@ export function ScaceLogo({
   className: _className = '',
 }: ScaceLogoProps) {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm`}
-    >
+    <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm`}>
       <img
         src={SCACE_LOGO_SRC}
         alt={alt}
