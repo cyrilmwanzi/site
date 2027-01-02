@@ -302,23 +302,26 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
       await router.navigate({to: '/pos'});
     });
     expect(container.textContent).toContain('End three-hour till audits');
-    expect(container.textContent).toContain('Active Ticket');
+    expect(container.textContent).toContain('Preloaded Cart');
+    expect(container.textContent).toContain('Empty Cart');
 
-    const cashTab = Array.from(container.querySelectorAll('button')).find(
-      (btn) => btn.textContent?.trim() === 'Cash',
+    const posIframe = container.querySelector('iframe[title="Scace POS Interactive Demo"]');
+    expect(posIframe).toBeTruthy();
+    expect(posIframe?.getAttribute('src')).toBe(
+      '/pos-demo/index.html?demo=true&embedded=true',
     );
-    expect(cashTab).toBeTruthy();
-    await act(async () => {
-      cashTab?.click();
-    });
-    const settleCashBtn = Array.from(container.querySelectorAll('button')).find((btn) =>
-      btn.textContent?.includes('Settle Cash'),
+
+    const emptyCartBtn = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.trim() === 'Empty Cart',
     );
-    expect(settleCashBtn).toBeTruthy();
+    expect(emptyCartBtn).toBeTruthy();
     await act(async () => {
-      settleCashBtn?.click();
+      emptyCartBtn?.click();
     });
-    expect(container.textContent).toContain('Payment Settled & KRA eTIMS Signed');
+    const updatedIframe = container.querySelector('iframe[title="Scace POS Interactive Demo"]');
+    expect(updatedIframe?.getAttribute('src')).toBe(
+      '/pos-demo/index.html?demo=true&embedded=true&scenario=empty',
+    );
 
     await act(async () => {
       await router.navigate({to: '/production'});

@@ -107,6 +107,69 @@ export default defineConfig({
         }
       },
     },
+    {
+      name: 'serve-pos-dist',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const rawUrl = req.url || '';
+          const [pathname, search] = rawUrl.split('?');
+          const params = new URLSearchParams(search || '');
+          const posDemoDir = path.resolve(import.meta.dirname, 'public/pos-demo');
+          const serveIndex = () => {
+            const htmlPath = path.resolve(posDemoDir, 'index.html');
+            if (fs.existsSync(htmlPath)) {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.setHeader('Cache-Control', 'no-cache');
+              res.end(fs.readFileSync(htmlPath, 'utf8'));
+              return true;
+            }
+            return false;
+          };
+
+          if (
+            pathname === '/pos-demo' ||
+            pathname === '/pos-demo/' ||
+            pathname === '/pos-demo/index.html' ||
+            ((pathname === '/pos' || pathname === '/pos/') && params.get('demo') === 'true')
+          ) {
+            if (serveIndex()) {
+              return;
+            }
+          }
+
+          if (pathname.startsWith('/pos-demo/')) {
+            const rel = pathname.slice('/pos-demo/'.length);
+            const filePath = path.resolve(posDemoDir, rel);
+            if (
+              filePath.startsWith(posDemoDir + path.sep) &&
+              fs.existsSync(filePath) &&
+              fs.statSync(filePath).isFile()
+            ) {
+              const ext = path.extname(filePath).toLowerCase();
+              const mimeTypes: Record<string, string> = {
+                '.js': 'application/javascript; charset=utf-8',
+                '.css': 'text/css; charset=utf-8',
+                '.html': 'text/html; charset=utf-8',
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.svg': 'image/svg+xml',
+                '.ico': 'image/x-icon',
+                '.json': 'application/json; charset=utf-8',
+                '.webmanifest': 'application/manifest+json; charset=utf-8',
+                '.woff': 'font/woff',
+                '.woff2': 'font/woff2',
+              };
+              res.setHeader('Content-Type', mimeTypes[ext] || 'application/octet-stream');
+              res.setHeader('Cache-Control', 'public, max-age=3600');
+              res.end(fs.readFileSync(filePath));
+              return;
+            }
+          }
+          next();
+        });
+      },
+    },
   ],
   server: {
     host: '0.0.0.0',
