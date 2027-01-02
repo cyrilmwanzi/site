@@ -307,9 +307,7 @@ describe('Client Router, Solutions Redesign, Industries & Sentry Mounting', () =
 
     const posIframe = container.querySelector('iframe[title="Scace POS Interactive Demo"]');
     expect(posIframe).toBeTruthy();
-    expect(posIframe?.getAttribute('src')).toBe(
-      '/pos-demo/index.html?demo=true&embedded=true',
-    );
+    expect(posIframe?.getAttribute('src')).toBe('/pos-demo/index.html?demo=true&embedded=true');
 
     const emptyCartBtn = Array.from(container.querySelectorAll('button')).find(
       (btn) => btn.textContent?.trim() === 'Empty Cart',

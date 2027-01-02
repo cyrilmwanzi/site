@@ -4,6 +4,7 @@ dist/
 .nitro/
 node_modules/
 public/assets/aistudio/
+public/pos-demo/
 src/routeTree.gen.ts
 package-lock.json
 bun.lock
